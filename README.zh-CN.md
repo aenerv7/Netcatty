@@ -333,18 +333,20 @@ nix run github:binaricat/Netcatty
 声明式安装时，将 Netcatty flake 添加为输入，并在 NixOS 或 Home Manager 的软件包列表中使用 `inputs.netcatty.packages.${pkgs.system}.default`。
 
 ### 前置条件
-- Node.js 18+ 和 npm
+- Node.js 22+ 和 npm（建议使用最新的 22.x）
 - macOS、Windows 10+ 或 Linux
 
 ### 开发
+
+[中文开发指南](docs/development.zh-CN.md)：项目结构、SSH 会话链路、测试、macOS 打包与签名验证。
 
 ```bash
 # 克隆仓库
 git clone https://github.com/binaricat/Netcatty.git
 cd Netcatty
 
-# 安装依赖
-npm install
+# 按锁文件安装依赖
+npm ci
 
 # 启动开发模式（Vite + Electron）
 npm run dev
@@ -375,10 +377,10 @@ npm run pack:linux   # Linux (AppImage + DEB + RPM)
 
 | 分类 | 技术 |
 |-----|-----|
-| 框架 | Electron 40 |
+| 框架 | Electron 45 |
 | 前端 | React 19, TypeScript |
 | 构建工具 | Vite 7 |
-| 终端 | xterm.js 5 |
+| 终端 | xterm.js 6 |
 | 样式 | Tailwind CSS 4 |
 | SSH/SFTP | ssh2, ssh2-sftp-client |
 | PTY | node-pty |
