@@ -271,10 +271,40 @@ function getWindowBoundsState(win, overrideBounds) {
 }
 
 const MENU_LABELS = {
-  en: { edit: "Edit", view: "View", plugins: "Plugins", window: "Window", reload: "Reload", closeWindow: "Close Window" },
-  ru: { edit: "Правка", view: "Вид", plugins: "Плагины", window: "Окно", reload: "Перезагрузить", closeWindow: "Закрыть окно" },
-  "zh-CN": { edit: "编辑", view: "视图", plugins: "插件", window: "窗口", reload: "重新加载", closeWindow: "关闭窗口" },
-  "zh-TW": { edit: "編輯", view: "檢視", plugins: "外掛程式", window: "視窗", reload: "重新載入", closeWindow: "關閉視窗" },
+  en: {
+    edit: "Edit", view: "View", plugins: "Plugins", window: "Window", reload: "Reload", closeWindow: "Close Window",
+    dock: {
+      openMainWindow: "Open Main Window", newConnection: "New Connection",
+      noSavedHosts: "No Saved Hosts", untitledHost: "Untitled Host",
+    },
+  },
+  es: {
+    dock: {
+      openMainWindow: "Abrir ventana principal", newConnection: "Nueva conexión",
+      noSavedHosts: "No hay hosts guardados", untitledHost: "Host sin nombre",
+    },
+  },
+  ru: {
+    edit: "Правка", view: "Вид", plugins: "Плагины", window: "Окно", reload: "Перезагрузить", closeWindow: "Закрыть окно",
+    dock: {
+      openMainWindow: "Открыть главное окно", newConnection: "Новое подключение",
+      noSavedHosts: "Нет сохранённых хостов", untitledHost: "Хост без имени",
+    },
+  },
+  "zh-CN": {
+    edit: "编辑", view: "视图", plugins: "插件", window: "窗口", reload: "重新加载", closeWindow: "关闭窗口",
+    dock: {
+      openMainWindow: "打开主窗口", newConnection: "新建连接",
+      noSavedHosts: "暂无已保存的主机", untitledHost: "未命名主机",
+    },
+  },
+  "zh-TW": {
+    edit: "編輯", view: "檢視", plugins: "外掛程式", window: "視窗", reload: "重新載入", closeWindow: "關閉視窗",
+    dock: {
+      openMainWindow: "開啟主視窗", newConnection: "新增連線",
+      noSavedHosts: "尚無已儲存的主機", untitledHost: "未命名主機",
+    },
+  },
 };
 
 function tMenu(language, key) {
@@ -285,6 +315,10 @@ function tMenu(language, key) {
   const baseMatchKey = Object.keys(MENU_LABELS).find((k) => k === base || k.startsWith(`${base}-`));
   const baseMatch = baseMatchKey ? MENU_LABELS[baseMatchKey]?.[key] : undefined;
   return baseMatch ?? MENU_LABELS.en[key] ?? key;
+}
+
+function getDockMenuLabels() {
+  return tMenu(currentLanguage, "dock");
 }
 
 function rebuildApplicationMenu() {
@@ -1334,8 +1368,12 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   });
 
   ipcMain.handle("netcatty:setLanguage", (_event, language) => {
+    const previousLanguage = currentLanguage;
     currentLanguage = typeof language === "string" && language.length ? language : "en";
     rebuildApplicationMenu();
+    if (process.platform === "darwin" && previousLanguage !== currentLanguage) {
+      getGlobalShortcutBridge().onLanguageChanged();
+    }
     broadcastLanguageChanged();
     return true;
   });
@@ -1665,6 +1703,7 @@ module.exports = {
   prewarmSettingsWindow,
   buildAppMenu,
   getCurrentLanguage,
+  getDockMenuLabels,
   setPluginApplicationMenuProvider,
   getMainWindow,
   getMainWindows: getMainWindowList,

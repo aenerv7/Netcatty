@@ -1265,11 +1265,13 @@ function buildTrayMenuTemplate() {
   return menuTemplate;
 }
 
-function getDockHostLabel(host) {
+function getDockHostLabel(host, fallback) {
   const label = typeof host?.label === "string" ? host.label.trim() : "";
-  if (label) return label;
+  if (label) {
+    return label;
+  }
   const hostname = typeof host?.hostname === "string" ? host.hostname.trim() : "";
-  return hostname || "Untitled Host";
+  return hostname || fallback;
 }
 
 function getDockHostLastConnectedAt(host) {
@@ -1277,7 +1279,7 @@ function getDockHostLastConnectedAt(host) {
   return Number.isFinite(value) ? value : 0;
 }
 
-function getDockMenuHosts() {
+function getDockMenuHosts(untitledHost) {
   return (Array.isArray(trayMenuData.hosts) ? trayMenuData.hosts : [])
     .filter((host) => host && typeof host.id === "string" && host.id.length > 0)
     .slice()
@@ -1285,13 +1287,17 @@ function getDockMenuHosts() {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
       const recentDiff = getDockHostLastConnectedAt(b) - getDockHostLastConnectedAt(a);
       if (recentDiff !== 0) return recentDiff;
-      return getDockHostLabel(a).localeCompare(getDockHostLabel(b), undefined, { sensitivity: "base" });
+      const label = getDockHostLabel(a, untitledHost);
+      return label.localeCompare(getDockHostLabel(b, untitledHost), undefined, { sensitivity: "base" });
     });
 }
 
 function buildDockMenuTemplate() {
-  const hostItems = (isAppRuntimeLocked() ? [] : getDockMenuHosts()).map((host) => ({
-    label: getDockHostLabel(host),
+  // Read the current locale on every rebuild, including lock and host changes.
+  const labels = require("./windowManager.cjs").getDockMenuLabels();
+  const hosts = isAppRuntimeLocked() ? [] : getDockMenuHosts(labels.untitledHost);
+  const hostItems = hosts.map((host) => ({
+    label: getDockHostLabel(host, labels.untitledHost),
     click: async () => {
       await connectToHostFromSystemMenu(host.id);
     },
@@ -1299,18 +1305,18 @@ function buildDockMenuTemplate() {
 
   return [
     {
-      label: "Open Main Window",
+      label: labels.openMainWindow,
       click: async () => {
         await openMainWindowReady();
       },
     },
     { type: "separator" },
     {
-      label: "New Connection",
+      label: labels.newConnection,
       enabled: hostItems.length > 0,
       submenu: hostItems.length > 0
         ? hostItems
-        : [{ label: "No Saved Hosts", enabled: false }],
+        : [{ label: labels.noSavedHosts, enabled: false }],
     },
   ];
 }
@@ -1641,6 +1647,9 @@ module.exports = {
   clearPendingFullscreenHide,
   cleanup,
   createTray,
+  onLanguageChanged() {
+    updateDockMenu();
+  },
   updateTrayIcon: applyWindowsTrayImage,
   __cropTransparentMarginForTests: cropTransparentMargin,
   pinTrayForHiddenLaunch,

@@ -924,6 +924,61 @@ test("native tray sends an explicit stop for a runtime-present error rule", asyn
   });
 });
 
+test("mac dock uses the current UI language on startup and follows language changes", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electronModule = createElectronStub();
+    const ipcMain = createIpcMainStub();
+    const manager = require("./windowManager.cjs");
+    manager.registerWindowHandlers({ ...ipcMain, on() {} }, {});
+    const setLanguage = ipcMain.handlers.get("netcatty:setLanguage");
+    const originalLanguage = manager.getCurrentLanguage();
+    const lock = createAppLockControllerStub();
+    const labels = () => {
+      const [open, , connect] = electronModule.app.dock.menu.template;
+      return [open.label, connect.label, ...connect.submenu.map((item) => item.label)];
+    };
+
+    try {
+      setLanguage(null, "zh-CN");
+      bridge.init({ electronModule, getAppLockController: () => lock });
+      bridge.registerHandlers(ipcMain);
+      assert.deepEqual(labels(), ["打开主窗口", "新建连接", "暂无已保存的主机"]);
+
+      // Language-only changes must refresh the menu without a new host snapshot.
+      for (const [locale, ...expected] of [
+        ["zh-TW", "開啟主視窗", "新增連線", "尚無已儲存的主機"],
+        ["es", "Abrir ventana principal", "Nueva conexión", "No hay hosts guardados"],
+        ["ru", "Открыть главное окно", "Новое подключение", "Нет сохранённых хостов"],
+        ["unknown", "Open Main Window", "New Connection", "No Saved Hosts"],
+        ["es-MX", "Abrir ventana principal", "Nueva conexión", "No hay hosts guardados"],
+        ["en", "Open Main Window", "New Connection", "No Saved Hosts"],
+      ]) {
+        setLanguage(null, locale);
+        assert.deepEqual(labels(), expected, locale);
+      }
+
+      await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+        hosts: [{ id: "a", label: "Office", pinned: true }, { id: "b" }],
+      });
+      setLanguage(null, "zh-CN");
+      assert.deepEqual(labels(), ["打开主窗口", "新建连接", "Office", "未命名主机"]);
+      const menu = electronModule.app.dock.menu;
+      setLanguage(null, "zh-CN");
+      assert.equal(electronModule.app.dock.menu, menu, "unchanged language should not rebuild host items");
+
+      lock.setLocked("manual");
+      setLanguage(null, "zh-TW");
+      assert.deepEqual(labels(), ["開啟主視窗", "新增連線", "尚無已儲存的主機"]);
+      lock.unlock();
+      assert.deepEqual(labels(), ["開啟主視窗", "新增連線", "Office", "未命名主機"]);
+    } finally {
+      setLanguage(null, originalLanguage);
+      bridge.cleanup();
+    }
+  });
+});
+
 test("mac dock menu lists saved hosts and forwards connect actions", async () => {
   await withPlatform("darwin", async () => {
     const bridge = loadBridge();
