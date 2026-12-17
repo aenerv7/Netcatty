@@ -125,6 +125,34 @@ function getFriendlyCustomShell(shell: string): Pick<DiscoveredShell, "name" | "
   }
 }
 
+// Resolve display metadata only. An empty setting must still let the backend
+// choose the executable and its login arguments.
+export function getLocalShellDisplay(
+  setting: string | undefined,
+  shells: DiscoveredShell[],
+): Pick<DiscoveredShell, "name" | "icon"> | undefined {
+  if (!setting) {
+    return shells.find((shell) => shell.isDefault);
+  }
+
+  // Prefer the profile ID to preserve distinct names for each WSL distro.
+  const profile = shells.find((shell) => shell.id === setting);
+  if (profile) {
+    return profile;
+  }
+
+  // A shared launcher alone cannot identify a profile (e.g. wsl.exe).
+  if (/[\\/]/.test(setting)) {
+    const matches = shells.filter((shell) => shell.command === setting);
+    if (matches.length === 1) {
+      return matches[0];
+    }
+  }
+
+  const filename = setting.trim().split(/[\\/]/).pop()?.replace(/\.exe$/i, "");
+  return filename ? getFriendlyCustomShell(filename) : undefined;
+}
+
 function findConfiguredShellTarget(
   discoveredShells: DiscoveredShell[],
   localShell: string,

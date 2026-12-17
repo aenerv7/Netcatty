@@ -5,6 +5,7 @@ import type { PassphraseRequest } from '../../components/PassphraseModal';
 import type { TerminalPopupPayload } from '../../domain/systemManager/types';
 import { getEffectiveHostDistro, classifyDistroId, hostRestrictsExtraSshChannels, shouldProbeSessionCwd } from '../../domain/host';
 import { resolveHostDefaultLocalShell } from '../../domain/localShellHost';
+import { getLocalShellDisplay } from '../../lib/useDiscoveredShells';
 import { getAvailablePaneMagnificationController } from '../../domain/paneMagnification';
 import { sanitizeHostIconFields } from '../../domain/hostIcon';
 import { resolveEffectiveTerminalProtocol } from '../../domain/terminalProtocol';
@@ -597,19 +598,28 @@ export function handleFidoPromptCancelImpl(getCtx: AppContextGetter, requestId: 
   setFidoPromptQueue((prev: { requestId: string }[]) => prev.filter((r) => r.requestId !== requestId));
 }
 
+type LocalShellChoice = { command: string; args?: string[]; name?: string; icon?: string };
+
+function getLocalShellOptions(ctx: ReturnType<AppContextGetter>, shell?: LocalShellChoice) {
+  const { classifyLocalShellType, discoveredShells, resolveShellSetting, terminalSettings } = ctx;
+  // An onClick handler may receive a MouseEvent instead of a shell (#4085).
+  const explicit = typeof shell?.command === 'string' ? shell : undefined;
+  const { localShell, localShellArgs } = terminalSettings;
+  const resolved = explicit ?? resolveShellSetting(localShell, discoveredShells, localShellArgs);
+  const display = getLocalShellDisplay(explicit?.command ?? localShell, discoveredShells);
+
+  return {
+    shellType: classifyLocalShellType(resolved?.command || localShell, navigator.userAgent),
+    shell: resolved?.command,
+    shellArgs: resolved?.args,
+    shellName: explicit?.name || display?.name,
+    shellIcon: explicit?.icon ?? display?.icon,
+  };
+}
+
 export function createLocalTerminalWithCurrentShellImpl(getCtx: AppContextGetter) {
-  const { classifyLocalShellType, createLocalTerminal, discoveredShells, resolveShellSetting, terminalSettings } = getCtx();
-{
-    const resolved = resolveShellSetting(terminalSettings.localShell, discoveredShells, terminalSettings.localShellArgs);
-    const matchedShell = discoveredShells.find(s => s.id === terminalSettings.localShell);
-    return createLocalTerminal({
-      shellType: classifyLocalShellType(resolved?.command || terminalSettings.localShell, navigator.userAgent),
-      shell: resolved?.command,
-      shellArgs: resolved?.args,
-      shellName: matchedShell?.name,
-      shellIcon: matchedShell?.icon,
-    });
-  }
+  const ctx = getCtx();
+  return ctx.createLocalTerminal(getLocalShellOptions(ctx));
 }
 
 async function captureCtxInheritedCwd(getCtx: AppContextGetter, sessionId: string): Promise<string | undefined> {
@@ -1375,45 +1385,25 @@ export function executeHotkeyActionImpl(getCtx: AppContextGetter, action: string
 
 export function handleCreateLocalTerminalImpl(
   getCtx: AppContextGetter,
-  shell?: { command: string; args?: string[]; name?: string; icon?: string },
+  shell?: LocalShellChoice,
   options?: { localStartDir?: string },
 ) {
-  const { addConnectionLog, classifyLocalShellType, createLocalTerminal, discoveredShells, resolveShellSetting, systemInfoRef, terminalSettings } = getCtx();
-{
-    const { username, hostname } = systemInfoRef.current;
-    // Vault/header buttons historically wired `onClick={handleCreateLocalTerminal}`.
-    // React then passes the MouseEvent as the first arg; treat only real shell
-    // objects (string command) as explicit so Settings localShell still applies (#4085).
-    const explicitShell = shell && typeof shell.command === 'string' ? shell : undefined;
-    const resolved = explicitShell
-      ?? resolveShellSetting(terminalSettings.localShell, discoveredShells, terminalSettings.localShellArgs);
-    // Match by ID (not command) to avoid WSL distros all sharing wsl.exe
-    const matchedShell = !explicitShell
-      ? discoveredShells.find(s => s.id === terminalSettings.localShell)
-      : undefined;
-    const shellName = explicitShell?.name ?? matchedShell?.name;
-    const shellIcon = explicitShell?.icon ?? matchedShell?.icon;
-    const sessionId = createLocalTerminal({
-      shellType: classifyLocalShellType(resolved?.command || terminalSettings.localShell, navigator.userAgent),
-      shell: resolved?.command,
-      shellArgs: resolved?.args,
-      shellName,
-      shellIcon,
-      localStartDir: options?.localStartDir,
-    });
-    addConnectionLog({
-      sessionId,
-      hostId: '',
-      hostLabel: shellName || 'Local Terminal',
-      hostname: 'localhost',
-      username: username,
-      protocol: 'local',
-      startTime: Date.now(),
-      localUsername: username,
-      localHostname: hostname,
-      saved: false,
-    });
-  }
+  const ctx = getCtx();
+  const { username, hostname } = ctx.systemInfoRef.current;
+  const launch = getLocalShellOptions(ctx, shell);
+  const sessionId = ctx.createLocalTerminal({ ...launch, localStartDir: options?.localStartDir });
+  ctx.addConnectionLog({
+    sessionId,
+    hostId: '',
+    hostLabel: launch.shellName || 'Local Terminal',
+    hostname: 'localhost',
+    username,
+    protocol: 'local',
+    startTime: Date.now(),
+    localUsername: username,
+    localHostname: hostname,
+    saved: false,
+  });
 }
 
 export function handleConnectToHostImpl(getCtx: AppContextGetter, host: Host, hidden = false) {
