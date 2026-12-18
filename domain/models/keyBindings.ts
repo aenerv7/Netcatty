@@ -240,6 +240,8 @@ export const matchesKeyBinding = (e: KeyboardEvent, keyStr: string, isMac: boole
     else if (normalizedKey === 'Escape') normalizedKey = 'Esc';
     else if (normalizedKey === 'Backspace') normalizedKey = '⌫';
     else if (normalizedKey === 'Delete') normalizedKey = 'Del';
+    else if (normalizedKey === 'Enter') normalizedKey = '↵';
+    else if (normalizedKey === 'Tab') normalizedKey = '⇥';
     else if (normalizedKey === '[') normalizedKey = '[';
     else if (normalizedKey === ']') normalizedKey = ']';
     else if (normalizedKey === 'Del') normalizedKey = 'Del';

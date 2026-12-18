@@ -88,3 +88,29 @@ test('stored shortcut strings rebuild matching keyboard events', () => {
   assert.equal(macEvent.metaKey, true);
   assert.equal(matchesKeyBinding(macEvent, '⌘ + B', true), true);
 });
+
+test('recorded Tab and Enter shortcuts match live keyboard events on macOS and PC', () => {
+  const macCtrlTab = keyboardEvent('Tab', 'Tab', { ctrlKey: true });
+  const macCtrlTabBinding = keyEventToString(macCtrlTab, true);
+  assert.equal(macCtrlTabBinding, '⌃ + ⇥');
+  assert.equal(matchesKeyBinding(macCtrlTab, macCtrlTabBinding, true), true);
+  assert.equal(matchesKeyBinding(macCtrlTab, '⌃ + Tab', true), true);
+
+  const macCtrlShiftTab = keyboardEvent('Tab', 'Tab', { ctrlKey: true, shiftKey: true });
+  const macCtrlShiftTabBinding = keyEventToString(macCtrlShiftTab, true);
+  assert.equal(macCtrlShiftTabBinding, '⌃ + Shift + ⇥');
+  assert.equal(matchesKeyBinding(macCtrlShiftTab, macCtrlShiftTabBinding, true), true);
+  assert.equal(matchesKeyBinding(macCtrlShiftTab, '⌃ + Shift + Tab', true), true);
+
+  const pcCtrlTab = keyboardEvent('Tab', 'Tab', { ctrlKey: true });
+  const pcCtrlTabBinding = keyEventToString(pcCtrlTab, false);
+  assert.equal(pcCtrlTabBinding, 'Ctrl + ⇥');
+  assert.equal(matchesKeyBinding(pcCtrlTab, pcCtrlTabBinding, false), true);
+  assert.equal(matchesKeyBinding(pcCtrlTab, 'Ctrl + Tab', false), true);
+
+  const macCmdEnter = keyboardEvent('Enter', 'Enter', { metaKey: true });
+  const macCmdEnterBinding = keyEventToString(macCmdEnter, true);
+  assert.equal(macCmdEnterBinding, '⌘ + ↵');
+  assert.equal(matchesKeyBinding(macCmdEnter, macCmdEnterBinding, true), true);
+  assert.equal(matchesKeyBinding(macCmdEnter, '⌘ + Enter', true), true);
+});
