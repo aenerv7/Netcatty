@@ -24,6 +24,7 @@ interface ComboboxProps {
     icon?: React.ReactNode;
     className?: string;
     triggerClassName?: string;
+    triggerStyle?: React.CSSProperties;
     inputStyle?: React.CSSProperties;
     onInputValueChange?: (value: string) => void;
     disabled?: boolean;
@@ -203,6 +204,7 @@ export function Combobox({
     icon,
     className,
     triggerClassName,
+    triggerStyle,
     inputStyle,
     onInputValueChange,
     disabled = false,
@@ -501,6 +503,7 @@ export function Combobox({
             <PopoverTrigger asChild disabled={disabled}>
                 <div
                     aria-disabled={disabled}
+                    style={triggerStyle}
                     className={cn(
                         "flex h-10 w-full items-center rounded-md border border-input bg-background text-sm min-w-0 overflow-hidden",
                         "hover:bg-secondary/50 transition-colors",

@@ -909,7 +909,7 @@ export const zhCNVaultMessages: Messages = {
   'cloudSync.unlock.unlockButton': '解锁',
   'cloudSync.header.vaultReady': 'Vault 已就绪',
   'cloudSync.header.preparingVault': '正在准备 Vault...',
-  'cloudSync.header.providersConnected': '已连接 {count} 个 provider',
+  'cloudSync.header.providersConnected': '已连接 {count} 个云服务',
   'cloudSync.githubFlow.title': '连接到 GitHub',
   'cloudSync.githubFlow.desc': '复制下面的 code，并在 GitHub 页面输入以授权 Netcatty。',
   'cloudSync.githubFlow.copyCode': '复制 code',

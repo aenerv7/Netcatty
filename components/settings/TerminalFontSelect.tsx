@@ -14,6 +14,7 @@ interface TerminalFontSelectProps {
   fonts: TerminalFont[];
   onChange: (value: string) => void;
   className?: string;
+  autoWidth?: boolean;
   disabled?: boolean;
   ariaLabel: string;
 }
@@ -23,6 +24,7 @@ export const TerminalFontSelect: React.FC<TerminalFontSelectProps> = ({
   fonts,
   onChange,
   className,
+  autoWidth,
   disabled,
   ariaLabel,
 }) => {
@@ -63,6 +65,7 @@ export const TerminalFontSelect: React.FC<TerminalFontSelectProps> = ({
       value={value}
       onChange={onChange}
       className={className}
+      autoWidth={autoWidth}
       disabled={disabled}
       ariaLabel={ariaLabel}
     />

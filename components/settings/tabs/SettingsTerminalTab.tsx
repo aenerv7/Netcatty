@@ -570,7 +570,8 @@ function SettingsTerminalTab(props: {
             )}
             fonts={availableFonts}
             onChange={(id) => setTerminalFontFamilyId(id)}
-            className="w-48"
+            className="min-w-48 max-w-full"
+            autoWidth
             ariaLabel={t("settings.terminal.font.family")}
           />
         </SettingRow>

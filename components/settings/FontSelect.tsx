@@ -13,6 +13,7 @@ interface FontSelectProps {
   fonts: SelectableFont[];
   onChange: (value: string) => void;
   className?: string;
+  autoWidth?: boolean;
   disabled?: boolean;
   ariaLabel: string;
 }
@@ -22,6 +23,7 @@ export const FontSelect: React.FC<FontSelectProps> = ({
   fonts,
   onChange,
   className,
+  autoWidth = false,
   disabled,
   ariaLabel,
 }) => {
@@ -32,6 +34,17 @@ export const FontSelect: React.FC<FontSelectProps> = ({
     label: font.name,
     labelStyle: { fontFamily: font.family },
   })), [fonts]);
+  const triggerStyle = useMemo<React.CSSProperties | undefined>(() => {
+    if (!autoWidth) return undefined;
+    const label = selectedFont?.name ?? '';
+    let units = 0;
+    for (const ch of label) {
+      units += ch.charCodeAt(0) > 0x7f ? 2 : 1;
+    }
+    return {
+      width: `clamp(12rem, calc(${Math.max(units, 12)}ch + 4.5rem), 26rem)`,
+    };
+  }, [autoWidth, selectedFont?.name]);
 
   return (
     <Combobox
@@ -41,6 +54,7 @@ export const FontSelect: React.FC<FontSelectProps> = ({
       placeholder={t('common.searchPlaceholder')}
       emptyText={t('common.noResultsFound')}
       triggerClassName={className}
+      triggerStyle={triggerStyle}
       inputStyle={{ fontFamily: selectedFont?.family }}
       disabled={disabled}
       clearable={false}
