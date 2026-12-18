@@ -89,7 +89,7 @@ export const zhCNVaultMessages: Messages = {
   // Quick Connect
   'quickConnect.knownHost.title': '确认要连接吗？',
   'quickConnect.knownHost.authenticity': '无法验证 {hostname} 的真实性。',
-  'quickConnect.knownHost.fingerprintLabel': '{keyType} fingerprint (SHA256):',
+  'quickConnect.knownHost.fingerprintLabel': '{keyType} 指纹 (SHA-256)：',
   'quickConnect.knownHost.addQuestion': '是否将它加入 Known Hosts？',
   'quickConnect.knownHost.addAndContinue': '加入并继续',
   'quickConnect.addKey': '添加 key',
@@ -452,7 +452,7 @@ export const zhCNVaultMessages: Messages = {
   'hostForm.field.osType': '操作系统类型',
   'hostForm.field.group': '分组',
   'hostForm.field.tags': '标签',
-  'hostForm.auth.selectKey': '选择 SSH密钥',
+  'hostForm.auth.selectKey': '选择 SSH 密钥',
   'hostForm.saveHost': '保存主机',
 
   // Connection logs
@@ -644,7 +644,7 @@ export const zhCNVaultMessages: Messages = {
   'terminal.hostKey.changedTitle': '主机指纹已变化',
   'terminal.hostKey.unknownDescription': '尚未确认 {host} 的真实性。',
   'terminal.hostKey.changedDescription': '{host} 的已保存指纹与当前服务器不一致。',
-  'terminal.hostKey.fingerprintLabel': '{keyType} 指纹为 SHA256：',
+  'terminal.hostKey.fingerprintLabel': '{keyType} 指纹为 SHA-256：',
   'terminal.hostKey.savedFingerprintLabel': '已保存的指纹',
   'terminal.hostKey.unknownHint': '如果这个指纹属于你预期连接的服务器，可以记住它。',
   'terminal.hostKey.changedHint': '只有在你确认这台主机确实变更过时才继续。',

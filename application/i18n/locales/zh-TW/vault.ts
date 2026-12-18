@@ -89,7 +89,7 @@ export const zhTWVaultMessages: Messages = {
   // Quick Connect
   'quickConnect.knownHost.title': '確認要連線嗎？',
   'quickConnect.knownHost.authenticity': '無法驗證 {hostname} 的真實性。',
-  'quickConnect.knownHost.fingerprintLabel': '{keyType} fingerprint (SHA256):',
+  'quickConnect.knownHost.fingerprintLabel': '{keyType} 指紋 (SHA-256)：',
   'quickConnect.knownHost.addQuestion': '是否將它加入 Known Hosts？',
   'quickConnect.knownHost.addAndContinue': '加入並繼續',
   'quickConnect.addKey': '新增 key',
@@ -452,7 +452,7 @@ export const zhTWVaultMessages: Messages = {
   'hostForm.field.osType': '作業系統型別',
   'hostForm.field.group': '群組',
   'hostForm.field.tags': '標籤',
-  'hostForm.auth.selectKey': '選擇 SSH金鑰',
+  'hostForm.auth.selectKey': '選擇 SSH 金鑰',
   'hostForm.saveHost': '儲存主機',
 
   // Connection logs
@@ -644,7 +644,7 @@ export const zhTWVaultMessages: Messages = {
   'terminal.hostKey.changedTitle': '主機指紋已變化',
   'terminal.hostKey.unknownDescription': '尚未確認 {host} 的真實性。',
   'terminal.hostKey.changedDescription': '{host} 的已儲存指紋與目前伺服器不一致。',
-  'terminal.hostKey.fingerprintLabel': '{keyType} 指紋為 SHA256：',
+  'terminal.hostKey.fingerprintLabel': '{keyType} 指紋為 SHA-256：',
   'terminal.hostKey.savedFingerprintLabel': '已儲存的指紋',
   'terminal.hostKey.unknownHint': '如果這個指紋屬於你預期連線的伺服器，可以記住它。',
   'terminal.hostKey.changedHint': '只有在你確認這台主機確實變更過時才繼續。',

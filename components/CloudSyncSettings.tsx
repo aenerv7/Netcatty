@@ -710,7 +710,15 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
             }
 
             if (result.success) {
-                toast.success(t('cloudSync.sync.success', { provider }));
+                const providerDisplayNames: Partial<Record<CloudProvider, string>> = {
+                    github: 'GitHub Gist',
+                    google: 'Google Drive',
+                    onedrive: 'Microsoft OneDrive',
+                    webdav: t('cloudSync.provider.webdav'),
+                    s3: t('cloudSync.provider.s3'),
+                };
+                const providerLabel = providerDisplayNames[provider] ?? provider;
+                toast.success(t('cloudSync.sync.success', { provider: providerLabel }));
             } else if (result.conflictDetected) {
                 // Conflict modal will show automatically
             } else {
