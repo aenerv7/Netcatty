@@ -308,29 +308,6 @@ export const zhCNCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': '收起',
   'settings.system.crashLogs.expand': '查看详情',
 
-  // Settings > System > Software Update
-  'settings.update.title': '软件更新',
-  'settings.update.currentVersion': '当前版本',
-  'settings.update.checkForUpdates': '检查更新',
-  'settings.update.checking': '检查中...',
-  'settings.update.upToDate': '当前已是最新版本。',
-  'settings.update.available': '新版本 {version} 已发布。',
-  'settings.update.download': '下载更新',
-  'settings.update.downloading': '正在下载... {percent}%',
-  'settings.update.readyToInstall': '更新已下载，准备安装。',
-  'settings.update.restartNow': '重启并更新',
-  'settings.update.error': '检查更新失败。',
-  'settings.update.downloadError': '下载失败。',
-  'settings.update.manualDownload': '前往 GitHub 下载',
-  'settings.update.manualDownloadHint': '当前平台不支持自动更新，请前往 GitHub 下载最新版本。',
-  'settings.update.hint': 'Netcatty 从 GitHub Releases 检查更新。',
-  'settings.update.lastCheckedJustNow': '刚刚',
-  'settings.update.lastCheckedMinutesAgo': '{n} 分钟前',
-  'settings.update.lastCheckedHoursAgo': '{n} 小时前',
-  'settings.update.lastCheckedPrefix': '上次检查：',
-  'settings.update.autoUpdateEnabled': '自动更新',
-  'settings.update.autoUpdateEnabledDesc': '有新版本时自动检查并下载更新。',
-
   // Settings > Session Restore
   'settings.sessionRestore.title': '会话恢复',
   'settings.sessionRestore.startupLanding': '启动时打开',
@@ -417,7 +394,6 @@ export const zhCNCoreMessages: Messages = {
   'vault.sidebar.resize': '调整侧边栏宽度',
 
   // Settings > Application
-  'settings.application.checkUpdates': '检查更新',
   'settings.application.reportProblem': '反馈问题',
   'settings.application.reportProblem.subtitle': '生成预填的 GitHub issue',
   'settings.application.community': '社区',
@@ -449,23 +425,6 @@ export const zhCNCoreMessages: Messages = {
   'settings.vault.notesFontSizeDesc': '自定义笔记正文字体大小',
   'settings.vault.notesCodeFontSize': '代码字号',
   'settings.vault.notesCodeFontSizeDesc': '自定义笔记中代码块与行内代码的字体大小',
-
-  // Update notifications
-  'update.available.title': '发现新版本',
-  'update.available.message': '新版本 {version} 已发布，点击前往下载。',
-  'update.checking': '正在检查更新...',
-  'update.upToDate.title': '已是最新版本',
-  'update.upToDate.message': '当前版本 ({version}) 已是最新。',
-  'update.error': '检查更新失败',
-  'update.downloadNow': '立即下载',
-  'update.viewInSettings': '在设置中查看',
-  'update.readyToInstall.title': '更新已就绪',
-  'update.readyToInstall.message': '版本 {version} 已下载完成，准备安装。',
-  'update.restartNow': '立即重启',
-  'update.downloadFailed.title': '更新失败',
-  'update.downloadFailed.message': '下载更新失败，可前往 GitHub 手动下载。',
-  'update.needsSave.title': '有未保存内容',
-  'update.needsSave.message': '请先保存已打开的编辑器，然后再次点击「立即重启」以安装更新。',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': '界面主题',

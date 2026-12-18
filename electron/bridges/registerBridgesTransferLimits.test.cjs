@@ -105,7 +105,6 @@ function createBridgeRegistrarForTest({
     getCompressUploadBridge: () => noopBridge,
     getGlobalShortcutBridge: () => noopBridge,
     getCredentialBridge: () => noopBridge,
-    getAutoUpdateBridge: () => noopBridge,
     getAiBridge: () => noopBridge,
     getHttpNetworkProxyBridge: () => noopBridge,
     getWindowManager: () => ({}),

@@ -308,29 +308,6 @@ export const zhTWCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': '收起',
   'settings.system.crashLogs.expand': '檢視詳情',
 
-  // Settings > System > Software Update
-  'settings.update.title': '軟體更新',
-  'settings.update.currentVersion': '目前版本',
-  'settings.update.checkForUpdates': '檢查更新',
-  'settings.update.checking': '檢查中...',
-  'settings.update.upToDate': '目前已是最新版本。',
-  'settings.update.available': '新版本 {version} 已釋出。',
-  'settings.update.download': '下載更新',
-  'settings.update.downloading': '正在下載... {percent}%',
-  'settings.update.readyToInstall': '更新已下載，準備安裝。',
-  'settings.update.restartNow': '重新啟動並更新',
-  'settings.update.error': '檢查更新失敗。',
-  'settings.update.downloadError': '下載失敗。',
-  'settings.update.manualDownload': '前往 GitHub 下載',
-  'settings.update.manualDownloadHint': '目前平台不支援自動更新，請前往 GitHub 下載最新版本。',
-  'settings.update.hint': 'Netcatty 從 GitHub Releases 檢查更新。',
-  'settings.update.lastCheckedJustNow': '剛剛',
-  'settings.update.lastCheckedMinutesAgo': '{n} 分鐘前',
-  'settings.update.lastCheckedHoursAgo': '{n} 小時前',
-  'settings.update.lastCheckedPrefix': '上次檢查：',
-  'settings.update.autoUpdateEnabled': '自動更新',
-  'settings.update.autoUpdateEnabledDesc': '有新版本時自動檢查並下載更新。',
-
   // Settings > Session Restore
   'settings.sessionRestore.title': '工作階段恢復',
   'settings.sessionRestore.startupLanding': '啟動時開啟',
@@ -417,7 +394,6 @@ export const zhTWCoreMessages: Messages = {
   'vault.sidebar.resize': '調整側邊欄寬度',
 
   // Settings > Application
-  'settings.application.checkUpdates': '檢查更新',
   'settings.application.reportProblem': '反饋問題',
   'settings.application.reportProblem.subtitle': '產生預填的 GitHub issue',
   'settings.application.community': '社群',
@@ -449,23 +425,6 @@ export const zhTWCoreMessages: Messages = {
   'settings.vault.notesFontSizeDesc': '自訂筆記內文字型大小',
   'settings.vault.notesCodeFontSize': '程式碼字級',
   'settings.vault.notesCodeFontSizeDesc': '自訂筆記中程式碼區塊與行內程式碼的文字大小',
-
-  // Update notifications
-  'update.available.title': '發現新版本',
-  'update.available.message': '新版本 {version} 已釋出，點選前往下載。',
-  'update.checking': '正在檢查更新...',
-  'update.upToDate.title': '已是最新版本',
-  'update.upToDate.message': '目前版本 ({version}) 已是最新。',
-  'update.error': '檢查更新失敗',
-  'update.downloadNow': '立即下載',
-  'update.viewInSettings': '在設定中檢視',
-  'update.readyToInstall.title': '更新已就緒',
-  'update.readyToInstall.message': '版本 {version} 已下載完成，準備安裝。',
-  'update.restartNow': '立即重新啟動',
-  'update.downloadFailed.title': '更新失敗',
-  'update.downloadFailed.message': '下載更新失敗，可前往 GitHub 手動下載。',
-  'update.needsSave.title': '有未儲存內容',
-  'update.needsSave.message': '請先儲存已開啟的編輯器，然後再次點選「立即重新啟動」以安裝更新。',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': '介面主題',

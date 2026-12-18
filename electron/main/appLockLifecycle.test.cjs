@@ -264,9 +264,6 @@ test("handleBeforeQuit commits quit after clean dirty-editor check and locks bac
       setIsQuitting(value) {
         calls.push(`setIsQuitting:${value}`);
       },
-      isQuittingForUpdate() {
-        return false;
-      },
     },
     app: {
       quit() {
@@ -327,12 +324,6 @@ test("handleBeforeQuit cancels quit without locking when dirty editors exist", a
       setIsQuitting(value) {
         calls.push(`setIsQuitting:${value}`);
       },
-      isQuittingForUpdate() {
-        return true;
-      },
-      setQuittingForUpdate(value) {
-        calls.push(`setQuittingForUpdate:${value}`);
-      },
       showAndFocusMainWindow(win) {
         calls.push(`showAndFocus:${win === mainWindow}`);
       },
@@ -359,7 +350,6 @@ test("handleBeforeQuit cancels quit without locking when dirty editors exist", a
     "preventDefault",
     "quitGuardBusy:false",
     "showAndFocus:true",
-    "setQuittingForUpdate:false",
   ]);
 });
 
@@ -411,9 +401,6 @@ test("handleBeforeQuit focuses only dirty windows when multiple renderers reply"
       // used when the window manager helper is unavailable.
       setIsQuitting(value) {
         calls.push(`setIsQuitting:${value}`);
-      },
-      isQuittingForUpdate() {
-        return false;
       },
     },
     app: {

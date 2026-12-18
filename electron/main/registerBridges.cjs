@@ -280,7 +280,6 @@ function createBridgeRegistrar(context) {
     getCompressUploadBridge,
     getGlobalShortcutBridge,
     getCredentialBridge,
-    getAutoUpdateBridge,
     getAiBridge,
     getHttpNetworkProxyBridge,
     getWindowManager,
@@ -311,7 +310,6 @@ function createBridgeRegistrar(context) {
     const compressUploadBridge = getCompressUploadBridge();
     const globalShortcutBridge = getGlobalShortcutBridge();
     const credentialBridge = getCredentialBridge();
-    const autoUpdateBridge = getAutoUpdateBridge();
     const aiBridge = getAiBridge();
     const httpNetworkProxyBridge = getHttpNetworkProxyBridge();
     const vaultBackupBridge = getVaultBackupBridge();
@@ -806,8 +804,6 @@ function createBridgeRegistrar(context) {
     credentialBridge.registerHandlers(ipcMain, electronModule);
     const { registerTotpHandlers } = require("../bridges/totpBridge.cjs");
     registerTotpHandlers(ipcMain, electronModule);
-    autoUpdateBridge.init(deps);
-    autoUpdateBridge.registerHandlers(ipcMain);
     aiBridge.registerHandlers(ipcMain);
     httpNetworkProxyBridge.registerHandlers(ipcMain, electronModule);
     crashLogBridge.registerHandlers(ipcMain);

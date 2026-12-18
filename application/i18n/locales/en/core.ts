@@ -301,29 +301,6 @@ export const enCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': 'Collapse',
   'settings.system.crashLogs.expand': 'Show details',
 
-  // Settings > System > Software Update
-  'settings.update.title': 'Software Update',
-  'settings.update.currentVersion': 'Current version',
-  'settings.update.checkForUpdates': 'Check for Updates',
-  'settings.update.checking': 'Checking...',
-  'settings.update.upToDate': 'You are using the latest version.',
-  'settings.update.available': 'New version {version} is available.',
-  'settings.update.download': 'Download Update',
-  'settings.update.downloading': 'Downloading... {percent}%',
-  'settings.update.readyToInstall': 'Update downloaded and ready to install.',
-  'settings.update.restartNow': 'Restart to Update',
-  'settings.update.error': 'Failed to check for updates.',
-  'settings.update.downloadError': 'Download failed.',
-  'settings.update.manualDownload': 'Download from GitHub',
-  'settings.update.manualDownloadHint': 'Auto-update is not available on this platform. Download the latest version from GitHub.',
-  'settings.update.hint': 'Netcatty checks for updates from GitHub Releases.',
-  'settings.update.lastCheckedJustNow': 'just now',
-  'settings.update.lastCheckedMinutesAgo': '{n} min ago',
-  'settings.update.lastCheckedHoursAgo': '{n} hr ago',
-  'settings.update.lastCheckedPrefix': 'Last checked: ',
-  'settings.update.autoUpdateEnabled': 'Automatic Updates',
-  'settings.update.autoUpdateEnabledDesc': 'Automatically check and download updates when available.',
-
   // Settings > Session Restore
   'settings.sessionRestore.title': 'Session Restore',
   'settings.sessionRestore.startupLanding': 'On launch',
@@ -410,7 +387,6 @@ export const enCoreMessages: Messages = {
   'vault.sidebar.resize': 'Resize sidebar',
 
   // Settings > Application
-  'settings.application.checkUpdates': 'Check for updates',
   'settings.application.reportProblem': 'Report a problem',
   'settings.application.reportProblem.subtitle': 'Generate a pre-filled GitHub issue',
   'settings.application.community': 'Community',
@@ -442,23 +418,6 @@ export const enCoreMessages: Messages = {
   'settings.vault.notesFontSizeDesc': 'Font size used for note body text',
   'settings.vault.notesCodeFontSize': 'Code font size',
   'settings.vault.notesCodeFontSizeDesc': 'Font size used for code blocks and inline code in notes',
-
-  // Update notifications
-  'update.available.title': 'Update Available',
-  'update.available.message': 'A new version {version} is available. Click to download.',
-  'update.checking': 'Checking for updates...',
-  'update.upToDate.title': 'Up to Date',
-  'update.upToDate.message': 'You are running the latest version ({version}).',
-  'update.error': 'Failed to check for updates',
-  'update.downloadNow': 'Download Now',
-  'update.viewInSettings': 'View in Settings',
-  'update.readyToInstall.title': 'Update Ready',
-  'update.readyToInstall.message': 'Version {version} downloaded and ready to install.',
-  'update.restartNow': 'Restart Now',
-  'update.downloadFailed.title': 'Update Failed',
-  'update.downloadFailed.message': 'Failed to download update. You can download it manually.',
-  'update.needsSave.title': 'Unsaved Changes',
-  'update.needsSave.message': 'Save your open editors first, then click Restart Now again to install the update.',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': 'UI Theme',

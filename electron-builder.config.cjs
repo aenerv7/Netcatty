@@ -21,6 +21,8 @@ const REMOTE_DESKTOP_DUPLICATE_EXCLUSIONS = [
 module.exports = {
     appId: 'com.netcatty.app',
     productName: 'Netcatty',
+    // Electron derives the macOS Safe Storage keychain identity from this name.
+    extraMetadata: { name: 'Netcatty' },
     artifactName: '${productName}-${version}-${os}-${arch}.${ext}',
     protocols: [
         {

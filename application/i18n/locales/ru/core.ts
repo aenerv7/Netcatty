@@ -300,29 +300,6 @@ export const ruCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': 'Свернуть',
   'settings.system.crashLogs.expand': 'Показать детали',
 
-  // Settings > System > Software Update
-  'settings.update.title': 'Обновление программы',
-  'settings.update.currentVersion': 'Текущая версия',
-  'settings.update.checkForUpdates': 'Проверить обновления',
-  'settings.update.checking': 'Проверка...',
-  'settings.update.upToDate': 'Вы используете последнюю версию.',
-  'settings.update.available': 'Доступна новая версия {version}.',
-  'settings.update.download': 'Скачать обновление',
-  'settings.update.downloading': 'Загрузка... {percent}%',
-  'settings.update.readyToInstall': 'Обновление загружено и готово к установке.',
-  'settings.update.restartNow': 'Перезапустить для обновления',
-  'settings.update.error': 'Не удалось проверить наличие обновлений.',
-  'settings.update.downloadError': 'Не удалось загрузить обновление.',
-  'settings.update.manualDownload': 'Скачать с GitHub',
-  'settings.update.manualDownloadHint': 'Автообновление недоступно на этой платформе. Скачайте последнюю версию с GitHub.',
-  'settings.update.hint': 'Netcatty проверяет обновления через GitHub Releases.',
-  'settings.update.lastCheckedJustNow': 'только что',
-  'settings.update.lastCheckedMinutesAgo': '{n} мин назад',
-  'settings.update.lastCheckedHoursAgo': '{n} ч назад',
-  'settings.update.lastCheckedPrefix': 'Последняя проверка: ',
-  'settings.update.autoUpdateEnabled': 'Автоматические обновления',
-  'settings.update.autoUpdateEnabledDesc': 'Автоматически проверять и загружать обновления, когда они доступны.',
-
   // Settings > Session Restore
   'settings.sessionRestore.title': 'Восстановление сеансов',
   'settings.sessionRestore.startupLanding': 'При запуске',
@@ -409,7 +386,6 @@ export const ruCoreMessages: Messages = {
   'vault.sidebar.resize': 'Изменить ширину боковой панели',
 
   // Settings > Application
-  'settings.application.checkUpdates': 'Проверить обновления',
   'settings.application.reportProblem': 'Сообщить о проблеме',
   'settings.application.reportProblem.subtitle': 'Создать заранее заполненную задачу на GitHub',
   'settings.application.community': 'Сообщество',
@@ -441,23 +417,6 @@ export const ruCoreMessages: Messages = {
   'settings.vault.notesFontSizeDesc': 'Размер шрифта для основного текста заметок',
   'settings.vault.notesCodeFontSize': 'Размер шрифта кода',
   'settings.vault.notesCodeFontSizeDesc': 'Размер шрифта для блоков кода и встроенного кода в заметках',
-
-  // Update notifications
-  'update.available.title': 'Доступно обновление',
-  'update.available.message': 'Доступна новая версия {version}. Нажмите, чтобы скачать.',
-  'update.checking': 'Проверка обновлений...',
-  'update.upToDate.title': 'Актуальная версия',
-  'update.upToDate.message': 'У вас установлена последняя версия ({version}).',
-  'update.error': 'Не удалось проверить наличие обновлений',
-  'update.downloadNow': 'Скачать сейчас',
-  'update.viewInSettings': 'Открыть в настройках',
-  'update.readyToInstall.title': 'Обновление готово',
-  'update.readyToInstall.message': 'Версия {version} загружена и готова к установке.',
-  'update.restartNow': 'Перезапустить сейчас',
-  'update.downloadFailed.title': 'Ошибка обновления',
-  'update.downloadFailed.message': 'Не удалось скачать обновление. Вы можете скачать его вручную.',
-  'update.needsSave.title': 'Несохранённые изменения',
-  'update.needsSave.message': 'Сначала сохраните открытые редакторы, затем снова нажмите «Перезапустить сейчас», чтобы установить обновление.',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': 'Тема интерфейса',

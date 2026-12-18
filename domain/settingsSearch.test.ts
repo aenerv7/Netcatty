@@ -59,6 +59,17 @@ const ZH: Record<string, string> = {
 const tEn = (key: string) => EN[key] ?? key;
 const tZh = (key: string) => ZH[key] ?? key;
 
+test("application settings only expose the GitHub destination", () => {
+  const applicationEntries = SETTINGS_SEARCH_CATALOG.filter((entry) => entry.tab === "application");
+  assert.deepEqual(applicationEntries.map((entry) => entry.id), ["application-github"]);
+});
+
+test("application update settings are not indexed", () => {
+  const ids = new Set(SETTINGS_SEARCH_CATALOG.map((entry) => entry.id));
+  assert.equal(ids.has("system-update"), false);
+  assert.equal(ids.has("system-auto-update"), false);
+});
+
 test("settings search catalog has unique ids", () => {
   const ids = SETTINGS_SEARCH_CATALOG.map((entry) => entry.id);
   assert.equal(new Set(ids).size, ids.length);

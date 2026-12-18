@@ -5,7 +5,6 @@ import { resolveSupportedLocale } from '../../infrastructure/config/i18n';
 import {
   STORAGE_KEY_ACCENT_MODE,
   STORAGE_KEY_AUTO_LAUNCH_ENABLED,
-  STORAGE_KEY_AUTO_UPDATE_ENABLED,
   STORAGE_KEY_COLOR,
   STORAGE_KEY_CUSTOM_CSS,
   STORAGE_KEY_CUSTOM_KEY_BINDINGS,
@@ -108,7 +107,6 @@ interface UseSettingsIpcSyncParams {
   setWindowOpacity: (raw: unknown) => void;
   setWindowBackgroundBlur: Dispatch<SetStateAction<boolean>>;
   setAppIconVariant: Dispatch<SetStateAction<AppIconVariant>>;
-  setAutoUpdateEnabled: Dispatch<SetStateAction<boolean>>;
   setAutoLaunchEnabled: Dispatch<SetStateAction<boolean>>;
   setHttpNetworkProxy: Dispatch<SetStateAction<HttpNetworkProxySettings>>;
   setGlobalDefaultProxyProfileIdState: Dispatch<SetStateAction<string | undefined>>;
@@ -159,7 +157,6 @@ export function useSettingsIpcSync({
   setWindowOpacity,
   setWindowBackgroundBlur,
   setAppIconVariant,
-  setAutoUpdateEnabled,
   setAutoLaunchEnabled,
   setHttpNetworkProxy,
   setGlobalDefaultProxyProfileIdState,
@@ -299,9 +296,6 @@ export function useSettingsIpcSync({
         const nextVariant = resolveAppIconVariant(value);
         setAppIconVariant((prev) => (prev === nextVariant ? prev : nextVariant));
       }
-      if (key === STORAGE_KEY_AUTO_UPDATE_ENABLED && typeof value === 'boolean') {
-        setAutoUpdateEnabled((prev) => (prev === value ? prev : value));
-      }
       if (key === STORAGE_KEY_AUTO_LAUNCH_ENABLED && typeof value === 'boolean') {
         // Peer windows (main, tray panel, terminal popups) all mount
         // useSettingsState via AppLockGate even though the toggle is only
@@ -379,7 +373,6 @@ export function useSettingsIpcSync({
     enabled,
     applyIncomingCustomKeyBindings,
     mergeIncomingTerminalSettings,
-    setAutoUpdateEnabled,
     setAutoLaunchEnabled,
     setHttpNetworkProxy,
     setGlobalDefaultProxyProfileIdState,

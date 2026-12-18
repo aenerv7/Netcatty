@@ -11,11 +11,9 @@ import { useAvailableFonts } from "../application/state/fontStore";
 import { usePortForwardingState } from "../application/state/usePortForwardingState";
 import { useVaultState } from "../application/state/useVaultState";
 import { useWindowControls } from "../application/state/useWindowControls";
-import { useUpdateCheck } from "../application/state/useUpdateCheck";
 import { I18nProvider, useI18n } from "../application/i18n/I18nProvider";
 import { sanitizePortForwardingRulesForSync } from "../application/syncPayload";
 import { ReportRendererReady, type AppLockGateRenderContext } from "./AppLockGate";
-import { toast } from "./ui/toast";
 import { SettingsTabContent } from "./settings/settings-ui";
 import { SettingsFocusProvider, useSettingsFocus } from "./settings/SettingsFocusContext";
 import { SettingsSearchControl } from "./settings/SettingsSearchControl";
@@ -341,12 +339,6 @@ const SettingsPageContent: React.FC<{ settings: SettingsState; appLock?: AppLock
     const { t } = useI18n();
     const { request, clearFocus, openSearch } = useSettingsFocus();
     const { closeSettingsWindow, onWindowCommandCloseRequested } = useWindowControls();
-    const { updateState, checkNow, installUpdate, openReleasePage, startDownload, isUpdateDemoMode } = useUpdateCheck({
-        autoUpdateEnabled: settings.autoUpdateEnabled,
-        // Install blocked by unsaved editors in the main window — surface a toast
-        // here so a click from the Settings window isn't a silent no-op (#1215).
-        onNeedsSave: () => toast.warning(t('update.needsSave.message'), t('update.needsSave.title')),
-    });
     const [activeTab, setActiveTab] = useState("application");
     const [mountedTabs, setMountedTabs] = useState(() => new Set(["application"]));
     const { available: pluginRuntimeAvailable } = usePluginContributions();
@@ -534,14 +526,7 @@ const SettingsPageContent: React.FC<{ settings: SettingsState; appLock?: AppLock
                 <div className="flex-1 h-full flex flex-col min-h-0 min-w-0 bg-muted/10">
                     {mountedTabs.has("application") && (
                         <SettingsLazyTab value="application">
-                            <LazySettingsApplicationTab
-                                updateState={updateState}
-                                checkNow={checkNow}
-                                openReleasePage={openReleasePage}
-                                installUpdate={installUpdate}
-                                startDownload={startDownload}
-                                isUpdateDemoMode={isUpdateDemoMode}
-                            />
+                            <LazySettingsApplicationTab />
                         </SettingsLazyTab>
                     )}
 
@@ -713,13 +698,6 @@ const SettingsPageContent: React.FC<{ settings: SettingsState; appLock?: AppLock
                                 hotkeyRegistrationError={settings.hotkeyRegistrationError}
                                 globalHotkeyEnabled={settings.globalHotkeyEnabled}
                                 setGlobalHotkeyEnabled={settings.setGlobalHotkeyEnabled}
-                                autoUpdateEnabled={settings.autoUpdateEnabled}
-                                setAutoUpdateEnabled={settings.setAutoUpdateEnabled}
-                                updateState={updateState}
-                                checkNow={checkNow}
-                                installUpdate={installUpdate}
-                                openReleasePage={openReleasePage}
-                                startDownload={startDownload}
                             />
                         </SettingsLazyTab>
                     )}

@@ -2098,38 +2098,6 @@ function createPreloadApi(ctx) {
   previewTotp: (payload) => ipcRenderer.invoke("netcatty:totp:preview", payload),
   scanTotpQrFromScreen: () => ipcRenderer.invoke("netcatty:totp:scan-screen"),
 
-  // Auto-update
-  checkForUpdate: () => ipcRenderer.invoke("netcatty:update:check"),
-  downloadUpdate: () => ipcRenderer.invoke("netcatty:update:download"),
-  installUpdate: () => ipcRenderer.invoke("netcatty:update:install"),
-  getUpdateStatus: () => ipcRenderer.invoke("netcatty:update:getStatus"),
-  setAutoUpdate: (enabled) => ipcRenderer.invoke("netcatty:update:setAutoUpdate", { enabled }),
-  getAutoUpdate: () => ipcRenderer.invoke("netcatty:update:getAutoUpdate"),
-  onUpdateAvailable: (cb) => {
-    updateAvailableListeners.add(cb);
-    return () => updateAvailableListeners.delete(cb);
-  },
-  onUpdateNotAvailable: (cb) => {
-    updateNotAvailableListeners.add(cb);
-    return () => updateNotAvailableListeners.delete(cb);
-  },
-  onUpdateDownloadProgress: (cb) => {
-    updateDownloadProgressListeners.add(cb);
-    return () => updateDownloadProgressListeners.delete(cb);
-  },
-  onUpdateDownloaded: (cb) => {
-    updateDownloadedListeners.add(cb);
-    return () => updateDownloadedListeners.delete(cb);
-  },
-  onUpdateError: (cb) => {
-    updateErrorListeners.add(cb);
-    return () => updateErrorListeners.delete(cb);
-  },
-  onUpdateNeedsSave: (cb) => {
-    updateNeedsSaveListeners.add(cb);
-    return () => updateNeedsSaveListeners.delete(cb);
-  },
-
   // ── AI Bridge ──
   aiSyncProviders: async (providers) => {
     return ipcRenderer.invoke("netcatty:ai:sync-providers", { providers });

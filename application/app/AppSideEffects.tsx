@@ -5,7 +5,6 @@ import { activeTabStore, toEditorTabId, fromEditorTabId, isEditorTabId } from '.
 import { useAutoSync } from '../state/useAutoSync';
 import { useManagedSourceSync } from '../state/useManagedSourceSync';
 import { usePortForwardingState } from '../state/usePortForwardingState';
-import { useUpdateCheck } from '../state/useUpdateCheck';
 import {
   useAppLockChrome,
   useAppSessionRuntime,
@@ -594,16 +593,7 @@ export function AppSideEffects() {
     return handleSyncNow({ trigger: 'manual' });
   }, [handleSyncNow]);
 
-  // Update check hook - checks for new versions on startup
-  const { updateState, dismissUpdate, installUpdate } = useUpdateCheck({
-    enabled: !isPeerSessionWindow,
-    // Install blocked because an editor has unsaved changes (#1215). The main
-    // process broadcasts this; show an actionable toast telling the user to save
-    // and click "Restart Now" again.
-    onNeedsSave: () => toast.warning(t('update.needsSave.message'), t('update.needsSave.title')),
-  });
-
-  // Window controls - must be before update toast effect which uses openSettingsWindow
+  // Window controls.
   const { openSettingsWindow, isFullscreen, onFullscreenChanged } = useWindowControls();
 
   // Sync host platform and fullscreen state to DOM so platform-aware chrome
@@ -657,25 +647,21 @@ export function AppSideEffects() {
   // Vault hosts for tray / auto-start; terminalHosts (vault + ephemeral) only for
   // dedicated transfer resume so quick-connect rows do not break tray connect.
   useAppStartupEffects({
-    dismissUpdate,
     enabled: !isPeerSessionWindow,
     groupConfigs,
     hasRuntimeTunnel,
     hosts,
     resumeHosts: terminalHosts,
     identities,
-    installUpdate,
     isVaultInitialized,
     keys,
     knownHosts: effectiveKnownHosts,
-    openSettingsWindow,
     portForwardingRules,
     proxyProfiles,
     sessions,
     setKeyboardInteractiveQueue,
     t,
     terminalSettings,
-    updateState,
     workspaces,
   });
 

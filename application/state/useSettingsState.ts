@@ -81,7 +81,6 @@ import {
   STORAGE_KEY_WINDOW_OPACITY,
   STORAGE_KEY_WINDOW_BACKGROUND_BLUR,
   STORAGE_KEY_APP_ICON_VARIANT,
-  STORAGE_KEY_AUTO_UPDATE_ENABLED,
   STORAGE_KEY_WORKSPACE_FOCUS_STYLE,
   STORAGE_KEY_SHOW_RECENT_HOSTS,
   STORAGE_KEY_HOST_CLICK_BEHAVIOR,
@@ -904,11 +903,6 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
       return areHttpNetworkProxySettingsEqual(prev, next) ? prev : next;
     });
   }, []);
-  const [autoUpdateEnabled, setAutoUpdateEnabled] = useState<boolean>(() => {
-    const stored = readStoredString(STORAGE_KEY_AUTO_UPDATE_ENABLED);
-    if (stored === null) return true; // Default to enabled
-    return stored === 'true';
-  });
   const [hotkeyRegistrationError, setHotkeyRegistrationError] = useState<string | null>(null);
   const [globalHotkeyEnabled, setGlobalHotkeyEnabled] = useState<boolean>(() => {
     const stored = readStoredString(STORAGE_KEY_GLOBAL_HOTKEY_ENABLED);
@@ -1692,7 +1686,6 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     setWindowOpacity: applyIncomingWindowOpacity,
     setWindowBackgroundBlur,
     setAppIconVariant,
-    setAutoUpdateEnabled,
     setAutoLaunchEnabled,
     setHttpNetworkProxy,
     setGlobalDefaultProxyProfileIdState,
@@ -1800,7 +1793,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     editorWordWrap, sessionLogsEnabled, sessionLogsDir, sessionLogsFormat, sessionLogsTimestampsEnabled,
     remoteDesktopAutoRecord, remoteDesktopRecordingFps, remoteDesktopRecordingIncludeAudio, remoteDesktopRecordingMaxMb, remoteDesktopRecordingRetentionDays,
     sshDebugLogsEnabled, sshDeepLinkEnabled, jmsDeepLinkEnabled, jumpServerRdpLaunchMode, explorerContextMenuEnabled,
-    globalHotkeyEnabled, autoUpdateEnabled, windowOpacity, windowBackgroundBlur, appIconVariant,
+    globalHotkeyEnabled, windowOpacity, windowBackgroundBlur, appIconVariant,
     setTheme: applyIncomingTheme,
     setLightUiThemeId: applyIncomingLightUiThemeId,
     setDarkUiThemeId: applyIncomingDarkUiThemeId,
@@ -1822,7 +1815,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     setEditorWordWrapState, setSessionLogsEnabled, setSessionLogsDir, setSessionLogsFormat, setSessionLogsTimestampsEnabled,
     setRemoteDesktopAutoRecordState, setRemoteDesktopRecordingFpsState, setRemoteDesktopRecordingIncludeAudioState, setRemoteDesktopRecordingMaxMbState, setRemoteDesktopRecordingRetentionDaysState,
     setSshDebugLogsEnabled, setSshDeepLinkEnabledState: applyIncomingSshDeepLinkEnabled, setJmsDeepLinkEnabledState: applyIncomingJmsDeepLinkEnabled, setJumpServerRdpLaunchModeState, setExplorerContextMenuEnabledState: applyIncomingExplorerContextMenuEnabled,
-    setGlobalHotkeyEnabled, setWindowOpacity: applyIncomingWindowOpacity, setWindowBackgroundBlur, setAppIconVariant, setAutoUpdateEnabled, setWorkspaceFocusStyleState,
+    setGlobalHotkeyEnabled, setWindowOpacity: applyIncomingWindowOpacity, setWindowBackgroundBlur, setAppIconVariant, setWorkspaceFocusStyleState,
     setSftpTransferConcurrencyState, setSshTransportIdleTtlMsState,
     applyIncomingCustomKeyBindings, mergeIncomingTerminalSettings,
   });
@@ -2451,11 +2444,9 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     windowOpacityMutationSourceRef,
     windowBackgroundBlur,
     appIconVariant,
-    autoUpdateEnabled,
     httpNetworkProxy,
     persistMountedRef,
     setHotkeyRegistrationError,
-    setAutoUpdateEnabled,
     setAppIconVariant,
     setAutoLaunchEnabled,
     setAutoLaunchSupported,
@@ -2851,8 +2842,6 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     setHttpNetworkProxy,
     globalDefaultProxyProfileId,
     setGlobalDefaultProxyProfileId,
-    autoUpdateEnabled,
-    setAutoUpdateEnabled,
     hotkeyRegistrationError,
     globalHotkeyEnabled,
     setGlobalHotkeyEnabled,

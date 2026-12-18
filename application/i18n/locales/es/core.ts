@@ -301,29 +301,6 @@ export const esCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': 'Contraer',
   'settings.system.crashLogs.expand': 'Mostrar detalles',
 
-  // Settings > System > Software Update
-  'settings.update.title': 'Actualización de software',
-  'settings.update.currentVersion': 'Versión actual',
-  'settings.update.checkForUpdates': 'Buscar actualizaciones',
-  'settings.update.checking': 'Comprobando...',
-  'settings.update.upToDate': 'Estás usando la última versión.',
-  'settings.update.available': 'Hay disponible una nueva versión: {version}.',
-  'settings.update.download': 'Descargar actualización',
-  'settings.update.downloading': 'Descargando... {percent}%',
-  'settings.update.readyToInstall': 'La actualización se descargó y está lista para instalar.',
-  'settings.update.restartNow': 'Reiniciar para actualizar',
-  'settings.update.error': 'No se pudo buscar actualizaciones.',
-  'settings.update.downloadError': 'La descarga falló.',
-  'settings.update.manualDownload': 'Descargar desde GitHub',
-  'settings.update.manualDownloadHint': 'La actualización automática no está disponible en esta plataforma. Descarga la última versión desde GitHub.',
-  'settings.update.hint': 'Netcatty busca actualizaciones en GitHub Releases.',
-  'settings.update.lastCheckedJustNow': 'ahora mismo',
-  'settings.update.lastCheckedMinutesAgo': 'hace {n} min',
-  'settings.update.lastCheckedHoursAgo': 'hace {n} h',
-  'settings.update.lastCheckedPrefix': 'Última comprobación: ',
-  'settings.update.autoUpdateEnabled': 'Actualizaciones automáticas',
-  'settings.update.autoUpdateEnabledDesc': 'Comprueba y descarga actualizaciones automáticamente cuando estén disponibles.',
-
   // Settings > Session Restore
   'settings.sessionRestore.title': 'Restauración de sesión',
   'settings.sessionRestore.startupLanding': 'Al iniciar',
@@ -410,7 +387,6 @@ export const esCoreMessages: Messages = {
   'vault.sidebar.resize': 'Cambiar tamaño de la barra lateral',
 
   // Settings > Application
-  'settings.application.checkUpdates': 'Buscar actualizaciones',
   'settings.application.reportProblem': 'Reportar un problema',
   'settings.application.reportProblem.subtitle': 'Generar un issue de GitHub ya rellenado',
   'settings.application.community': 'Comunidad',
@@ -442,23 +418,6 @@ export const esCoreMessages: Messages = {
   'settings.vault.notesFontSizeDesc': 'Tamaño de fuente para el cuerpo de texto de las notas',
   'settings.vault.notesCodeFontSize': 'Tamaño de fuente de código',
   'settings.vault.notesCodeFontSizeDesc': 'Tamaño de fuente para bloques de código y código en línea en notas',
-
-  // Update notifications
-  'update.available.title': 'Actualización disponible',
-  'update.available.message': 'Hay disponible una nueva versión: {version}. Haz clic para descargarla.',
-  'update.checking': 'Buscando actualizaciones...',
-  'update.upToDate.title': 'Actualizado',
-  'update.upToDate.message': 'Estás ejecutando la última versión ({version}).',
-  'update.error': 'No se pudo buscar actualizaciones',
-  'update.downloadNow': 'Descargar ahora',
-  'update.viewInSettings': 'Ver en configuración',
-  'update.readyToInstall.title': 'Actualización lista',
-  'update.readyToInstall.message': 'La versión {version} se descargó y está lista para instalar.',
-  'update.restartNow': 'Reiniciar ahora',
-  'update.downloadFailed.title': 'Actualización fallida',
-  'update.downloadFailed.message': 'No se pudo descargar la actualización. Puedes descargarla manualmente.',
-  'update.needsSave.title': 'Cambios sin guardar',
-  'update.needsSave.message': 'Primero guarda los editores abiertos y luego haz clic en Reiniciar ahora de nuevo para instalar la actualización.',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': 'Tema de la interfaz',

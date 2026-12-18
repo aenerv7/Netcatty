@@ -55,9 +55,9 @@ export function removeKeyboardInteractiveRequest<T extends KeyboardInteractiveQu
 }
 
 export function useAppStartupEffects(ctx: StartupEffectsContext) {
-  const {dismissUpdate, enabled = true, groupConfigs, hosts, resumeHosts, identities,
-    hasRuntimeTunnel, installUpdate, isVaultInitialized, keys, knownHosts, openSettingsWindow, portForwardingRules, proxyProfiles, sessions, setKeyboardInteractiveQueue,
-    t, terminalSettings, updateState, workspaces,
+  const {enabled = true, groupConfigs, hosts, resumeHosts, identities,
+    hasRuntimeTunnel, isVaultInitialized, keys, knownHosts, portForwardingRules, proxyProfiles, sessions, setKeyboardInteractiveQueue,
+    t, terminalSettings, workspaces,
   } = ctx;
   // Vault hosts for tray/menu; resumeHosts may include ephemeral quick-connect rows.
   const dedicatedResumeHosts = resumeHosts ?? hosts;
@@ -214,71 +214,6 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
     });
     return () => sftpTransferCenterStore.setDedicatedResumeHandler(null);
   }, [dedicatedResumeHosts, enabled, identities, isVaultInitialized, keys, knownHosts, terminalSettings]);
-
-  // Show toast notification when update is available (only when auto-download is idle)
-  const toastedUpdateVersionRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    // Skip "update available" toast if auto-download has already started or completed
-    if (updateState.autoDownloadStatus !== 'idle') return;
-    // Don't show automatic notification when auto-update is disabled
-    if (localStorageAdapter.readString('netcatty_auto_update_enabled_v1') === 'false') return;
-    if (updateState.hasUpdate && updateState.latestRelease) {
-      const version = updateState.latestRelease.version;
-      if (toastedUpdateVersionRef.current === version) return;
-      toastedUpdateVersionRef.current = version;
-      toast.info(
-        t('update.available.message', { version }),
-        {
-          title: t('update.available.title'),
-          duration: 8000, // Show longer for update notifications
-          onClick: () => {
-            void openSettingsWindow();
-            // Dismiss the update so the toast doesn't re-fire on every render.
-            // On unsupported platforms (where autoDownloadStatus stays 'idle')
-            // this is the only way to suppress the notification for this version.
-            // On supported platforms this toast only shows before auto-download
-            // starts, and the Settings window's own useUpdateCheck will pick up
-            // the download state via IPC events independently of the dismiss.
-            dismissUpdate();
-          },
-          actionLabel: t('update.viewInSettings'),
-        }
-      );
-    }
-  }, [enabled, updateState.hasUpdate, updateState.latestRelease, updateState.autoDownloadStatus, t, openSettingsWindow, dismissUpdate]);
-
-  // Track previous autoDownloadStatus so toast effects fire only on actual transitions,
-  // not when unrelated deps (installUpdate, openSettingsWindow) change their reference.
-  const prevAutoDownloadStatusRef = useRef(updateState.autoDownloadStatus);
-  useEffect(() => {
-    if (!enabled) return;
-    const prev = prevAutoDownloadStatusRef.current;
-    prevAutoDownloadStatusRef.current = updateState.autoDownloadStatus;
-    if (prev === updateState.autoDownloadStatus) return;
-
-    if (updateState.autoDownloadStatus === 'ready') {
-      const version = updateState.latestRelease?.version ?? '';
-      toast.info(
-        t('update.readyToInstall.message', { version }),
-        {
-          title: t('update.readyToInstall.title'),
-          duration: 0,
-          actionLabel: t('update.restartNow'),
-          onClick: () => installUpdate(),
-        }
-      );
-    } else if (updateState.autoDownloadStatus === 'error') {
-      toast.error(
-        t('update.downloadFailed.message'),
-        {
-          title: t('update.downloadFailed.title'),
-          actionLabel: t('update.viewInSettings'),
-          onClick: () => void openSettingsWindow(),
-        }
-      );
-    }
-  }, [enabled, updateState.autoDownloadStatus, updateState.latestRelease?.version, t, installUpdate, openSettingsWindow]);
 
   // Auto-start port forwarding rules on app launch
   usePortForwardingAutoStart({

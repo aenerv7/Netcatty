@@ -5,6 +5,10 @@ const path = require("node:path");
 
 const config = require("../electron-builder.config.cjs");
 
+test("packaged app uses the capitalized Safe Storage identity", () => {
+  assert.equal(config.extraMetadata?.name, "Netcatty");
+});
+
 test("unpacked MCP server includes its shared CommonJS dependencies", () => {
   assert.ok(
     config.asarUnpack.includes("electron/mcp/**/*"),

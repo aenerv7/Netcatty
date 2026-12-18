@@ -60,12 +60,6 @@ const passphraseAuthFailedListeners = new Set();
 const fidoPromptListeners = new Set();
 const fidoPromptTimeoutListeners = new Set();
 const fidoPromptCancelledListeners = new Set();
-const updateDownloadProgressListeners = new Set();
-const updateDownloadedListeners = new Set();
-const updateAvailableListeners = new Set();
-const updateNotAvailableListeners = new Set();
-const updateErrorListeners = new Set();
-const updateNeedsSaveListeners = new Set();
 const terminalPopupConfigState = {
   pending: null,
   // Keep the last delivered payload so StrictMode remount (unsubscribe →
@@ -762,68 +756,6 @@ ipcRenderer.on("netcatty:fido-prompt-cancelled", (_event, payload) => {
   });
 });
 
-// Auto-update events
-ipcRenderer.on("netcatty:update:update-available", (_event, payload) => {
-  updateAvailableListeners.forEach((cb) => {
-    try {
-      cb(payload);
-    } catch (err) {
-      console.error("onUpdateAvailable callback failed", err);
-    }
-  });
-});
-
-ipcRenderer.on("netcatty:update:update-not-available", () => {
-  updateNotAvailableListeners.forEach((cb) => {
-    try {
-      cb();
-    } catch (err) {
-      console.error("onUpdateNotAvailable callback failed", err);
-    }
-  });
-});
-
-ipcRenderer.on("netcatty:update:download-progress", (_event, payload) => {
-  updateDownloadProgressListeners.forEach((cb) => {
-    try {
-      cb(payload);
-    } catch (err) {
-      console.error("Update download-progress callback failed", err);
-    }
-  });
-});
-
-ipcRenderer.on("netcatty:update:downloaded", () => {
-  updateDownloadedListeners.forEach((cb) => {
-    try {
-      cb();
-    } catch (err) {
-      console.error("Update downloaded callback failed", err);
-    }
-  });
-});
-
-ipcRenderer.on("netcatty:update:error", (_event, payload) => {
-  updateErrorListeners.forEach((cb) => {
-    try {
-      cb(payload);
-    } catch (err) {
-      console.error("Update error callback failed", err);
-    }
-  });
-});
-
-// Update can't install yet because there are unsaved editors (#1215).
-ipcRenderer.on("netcatty:update:needs-save", () => {
-  updateNeedsSaveListeners.forEach((cb) => {
-    try {
-      cb();
-    } catch (err) {
-      console.error("Update needs-save callback failed", err);
-    }
-  });
-});
-
 ipcRenderer.on("netcatty:sftp:global-transfer", (_event, payload) => {
   dispatchGlobalSftpTransferEvent(payload);
 });
@@ -948,12 +880,6 @@ const api = createPreloadApi({
   fidoPromptListeners,
   fidoPromptTimeoutListeners,
   fidoPromptCancelledListeners,
-  updateDownloadProgressListeners,
-  updateDownloadedListeners,
-  updateAvailableListeners,
-  updateNotAvailableListeners,
-  updateErrorListeners,
-  updateNeedsSaveListeners,
   terminalPopupConfigState,
   editorOpenTabState,
   portForwardStatusListeners,

@@ -110,7 +110,6 @@ test("session peer windows do not run main-window startup effects", () => {
   const appRootSource = readFileSync(new URL("../../App.tsx", import.meta.url), "utf8");
   const autoSyncSource = readFileSync(new URL("./useAutoSync.ts", import.meta.url), "utf8");
   const startupEffectsSource = readFileSync(new URL("../app/useAppStartupEffects.ts", import.meta.url), "utf8");
-  const updateCheckSource = readFileSync(new URL("./useUpdateCheck.ts", import.meta.url), "utf8");
   const appLockGateSource = readFileSync(new URL("../../components/AppLockGate.tsx", import.meta.url), "utf8");
   const indexSource = readFileSync(new URL("../../index.tsx", import.meta.url), "utf8");
   const settingsStateSource = readFileSync(new URL("./useSettingsState.ts", import.meta.url), "utf8");
@@ -134,15 +133,12 @@ test("session peer windows do not run main-window startup effects", () => {
     /useSettingsState\(/,
   );
   assert.match(appSource, /useAppStartupEffects\(\{[^}]*enabled: !isPeerSessionWindow/s);
-  assert.match(appSource, /useUpdateCheck\(\{[^}]*enabled: !isPeerSessionWindow/s);
+  assert.doesNotMatch(appSource, /useUpdateCheck\(/);
   assert.match(appSource, /if \(isPeerSessionWindow \|\| !isVaultInitialized \|\| versionBackupAttemptedRef\.current\) return;/);
   assert.match(appSource, /useAutoSync\(\{[^}]*enabled: !isPeerSessionWindow/s);
   assert.match(autoSyncSource, /enabled\?: boolean/);
   assert.match(autoSyncSource, /const enabled = config\.enabled !== false/);
   assert.match(autoSyncSource, /if \(!enabled\) return;/);
-  assert.match(updateCheckSource, /enabled\?: boolean/);
-  assert.match(updateCheckSource, /const enabled = options\?\.enabled !== false/);
-  assert.match(updateCheckSource, /if \(!enabled\) return;/);
   assert.match(settingsStateSource, /enableSystemEffects\?: boolean/);
   assert.match(settingsStateSource, /enableSettingsSync\?: boolean/);
   assert.match(settingsStateSource, /const enableSettingsSync = options\.enableSettingsSync !== false/);

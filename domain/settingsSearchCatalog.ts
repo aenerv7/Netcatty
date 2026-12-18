@@ -84,37 +84,11 @@ export function isSettingsEntryAvailableOn(
 export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
   // Application
   {
-    id: "application-check-updates",
-    tab: "application",
-    labelKey: "settings.application.checkUpdates",
-    keywords: ["update", "version", "更新"],
-  },
-  {
-    id: "application-report-problem",
-    tab: "application",
-    labelKey: "settings.application.reportProblem",
-    descriptionKey: "settings.application.reportProblem.subtitle",
-    keywords: ["bug", "issue", "反馈"],
-  },
-  {
-    id: "application-community",
-    tab: "application",
-    labelKey: "settings.application.community",
-    descriptionKey: "settings.application.community.subtitle",
-  },
-  {
     id: "application-github",
     tab: "application",
     labelKey: "settings.application.github",
     descriptionKey: "settings.application.github.subtitle",
     keywords: ["github", "repo"],
-  },
-  {
-    id: "application-whats-new",
-    tab: "application",
-    labelKey: "settings.application.whatsNew",
-    descriptionKey: "settings.application.whatsNew.subtitle",
-    keywords: ["changelog", "release"],
   },
 
   // Appearance
@@ -1447,21 +1421,6 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
     descriptionKey: "cloudSync.clearLocal.desc",
   },
 
-  // System
-  {
-    id: "system-update",
-    tab: "system",
-    labelKey: "settings.update.title",
-    descriptionKey: "settings.update.hint",
-    keywords: ["update", "升级"],
-  },
-  {
-    id: "system-auto-update",
-    tab: "system",
-    labelKey: "settings.update.autoUpdateEnabled",
-    descriptionKey: "settings.update.autoUpdateEnabledDesc",
-    sectionKey: "settings.update.title",
-  },
   {
     id: "system-auto-launch",
     tab: "system",

@@ -223,7 +223,6 @@ const getSessionLogsBridge = createLazyModule("./bridges/sessionLogsBridge.cjs")
 const getCompressUploadBridge = createLazyModule("./bridges/compressUploadBridge.cjs");
 const getGlobalShortcutBridge = createLazyModule("./bridges/globalShortcutBridge.cjs");
 const getCredentialBridge = createLazyModule("./bridges/credentialBridge.cjs");
-const getAutoUpdateBridge = createLazyModule("./bridges/autoUpdateBridge.cjs");
 const getAiBridge = createLazyModule("./bridges/aiBridge.cjs");
 const getHttpNetworkProxyBridge = createLazyModule("./bridges/httpNetworkProxyBridge.cjs");
 const getWindowManager = createLazyModule("./bridges/windowManager.cjs");
@@ -658,7 +657,6 @@ const registerBridges = createBridgeRegistrar({
   getCompressUploadBridge,
   getGlobalShortcutBridge,
   getCredentialBridge,
-  getAutoUpdateBridge,
   getAiBridge,
   getHttpNetworkProxyBridge,
   getWindowManager,
@@ -1621,11 +1619,6 @@ if (!gotLock) {
       await drainColdStartLaunchIntents();
       notifyColdStartIntentsSettled(win);
 
-      // Trigger auto-update check 5 s after window creation.
-      // startAutoCheck() is a no-op on unsupported platforms (for example Linux
-      // Snap or an unmarked development build).
-      getAutoUpdateBridge().startAutoCheck(5000);
-
       // Settings prewarm is opt-in: a hidden BrowserWindow holds a full renderer.
       // Enable with NETCATTY_PREWARM_SETTINGS=1 (delayed so first paint is undisturbed).
       if (process.env.NETCATTY_PREWARM_SETTINGS === "1") {
@@ -1786,10 +1779,6 @@ if (!gotLock) {
       // Plugin shutdown is asynchronous, so commit paths must cancel the
       // original quit and re-enter app.quit() through commitQuit.
       commitQuit,
-      // Cancel a pending update install when the user aborts quit to save
-      // dirty editors (#1215 review) — the install bridge owns its in-flight
-      // state, so clear it alongside the window-manager flag.
-      cancelPendingUpdateInstall: () => getAutoUpdateBridge().cancelPendingInstall?.(),
     }).catch((err) => {
       console.warn("[Main] dirty-editor quit guard failed:", err);
       quitGuardChannelBusy = false;
