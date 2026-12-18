@@ -6,6 +6,7 @@
  */
 import { Check, Search, Terminal } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../application/i18n/I18nProvider';
 import { usePinyinMatcherVersion } from '../../application/state/usePinyinMatcherVersion';
 import { matchesWorkspaceHostPickerQuery } from '../../domain/searchMatcher';
 import { Host } from '../../types';
@@ -71,6 +72,7 @@ export const AddToWorkspaceDialog: React.FC<AddToWorkspaceDialogProps> = ({
   workspaceTitle,
   onAdd,
 }) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -304,7 +306,7 @@ export const AddToWorkspaceDialog: React.FC<AddToWorkspaceDialogProps> = ({
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Search hosts, tags, or local shells..."
+            placeholder={t('workspace.addDialog.searchPlaceholder')}
             className="flex-1 h-8 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-0 text-sm"
           />
           {workspaceTitle && (
@@ -321,7 +323,7 @@ export const AddToWorkspaceDialog: React.FC<AddToWorkspaceDialogProps> = ({
         <div className="min-h-0 flex-1 overflow-hidden" data-host-picker-virtual="add-workspace">
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-muted-foreground">
-              No matches
+              {t('snippets.search.noResults.title')}
             </div>
           ) : (
             <VariableSizeVirtualList<VisualRow>
@@ -340,10 +342,10 @@ export const AddToWorkspaceDialog: React.FC<AddToWorkspaceDialogProps> = ({
             QuickSwitcher's chrome with a single action strip tacked on. */}
         <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-border">
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button size="sm" disabled={count === 0} onClick={handleCommit}>
-            {count === 0 ? 'Add' : `Add ${count}`}
+            {count === 0 ? t('common.add') : t('workspace.addDialog.addCount', { count })}
           </Button>
         </div>
       </div>

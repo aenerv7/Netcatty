@@ -1543,5 +1543,17 @@ Resalta el panel dividido enfocado:
   'settings.externalEditor.trust.deny': 'Denegar siempre',
   'settings.externalEditor.trustedHosts.host': 'Equipo',
   'settings.externalEditor.trustedHosts.policy': 'Política',
+  'common.selectPlaceholder': 'Seleccionar...',
+  'common.addPlaceholder': 'Añadir...',
+  'hostKey.confirmTitle': 'Confirmar clave de host',
+  'plugins.agentHost.title': 'Elige terminales para esta conversación del agente',
+  'plugins.agentHost.desc': 'La conversación es independiente de la pestaña o espacio de trabajo activo. Solo los terminales seleccionados aquí son destinos válidos. Las acciones siguen el ajuste Permitir / Preguntar / Denegar de este complemento.',
+  'plugins.agentHost.empty': 'No hay terminales conectados. Puedes continuar sin destinos.',
+  'plugins.agentHost.confirm': 'Usar terminales seleccionados',
+  'plugins.aiContextHost.title': 'Elige una referencia para el complemento',
+  'plugins.aiContextHost.desc': 'Comparte un resumen de nota y los resúmenes del espacio de trabajo, pestaña, sesión y host seleccionados. El acceso al contenido sigue los ajustes de Permitir / Preguntar / Denegar de este complemento; este selector solo comparte resúmenes.',
+  'plugins.aiContextHost.noteLabel': 'Nota',
+  'plugins.aiContextHost.noNote': 'Sin nota',
+  'plugins.aiContextHost.confirm': 'Compartir resúmenes seleccionados',
 
 };

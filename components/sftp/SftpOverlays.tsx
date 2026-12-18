@@ -208,7 +208,7 @@ export const SftpOverlays: React.FC<SftpOverlaysProps> = React.memo(({
         }}
       >
         <DialogContent className="max-w-lg" hideCloseButton>
-          <DialogTitle className="sr-only">Confirm host key</DialogTitle>
+          <DialogTitle className="sr-only">{t("hostKey.confirmTitle")}</DialogTitle>
           {sftp.hostKeyVerification && (
             <TerminalHostKeyVerification
               hostKeyInfo={sftp.hostKeyVerification.hostKeyInfo}

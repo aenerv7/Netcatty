@@ -182,7 +182,7 @@ export const HostDetailsAdvancedSections: React.FC<HostDetailsAdvancedSectionsPr
           </div>
 
           {/* Font Size */}
-          <HostDetailsSettingRow label="Font Size">
+          <HostDetailsSettingRow label={t("vault.groups.details.fontSize")}>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5">
                 <Button

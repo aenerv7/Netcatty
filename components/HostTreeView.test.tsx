@@ -108,7 +108,7 @@ test("HostTreeView renders the host edit action beside the host label", () => {
 
   const labelIndex = markup.indexOf("Router");
   const editButtonIndex = markup.indexOf('data-host-tree-host-edit-button="host-1"');
-  const notesIndex = markup.indexOf('aria-label="Host notes"', labelIndex);
+  const notesIndex = markup.indexOf('aria-label="hostDetails.notes.indicator"', labelIndex);
   const protocolIndex = markup.indexOf("TELNET", labelIndex);
 
   assert.ok(labelIndex >= 0);
@@ -189,7 +189,7 @@ test("HostTreeView shows selected groups in multi-select mode", () => {
     />,
   );
 
-  assert.match(markup, /aria-label="Group notes"/);
+  assert.match(markup, /aria-label="vault\.groups\.notesIndicator"/);
   assert.match(markup, /data-selected="true"/);
   assert.match(markup, /data-group-path="production"/);
   assert.match(markup, /role="tree"/);

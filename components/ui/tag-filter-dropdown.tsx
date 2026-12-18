@@ -1,5 +1,6 @@
 import { Check,ChevronDown,ChevronUp,Pencil,Search,Tag,Trash2,X } from 'lucide-react';
 import React from 'react';
+import { useI18n } from '../../application/i18n/I18nProvider';
 import { cn } from '../../lib/utils';
 import { Button } from './button';
 import { Dropdown,DropdownContent,DropdownTrigger } from './dropdown';
@@ -23,6 +24,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
     onDeleteTag,
     className,
 }) => {
+    const { t } = useI18n();
     const [open, setOpen] = React.useState(false);
     const [searchQuery, setSearchQuery] = React.useState('');
     const [editingTag, setEditingTag] = React.useState<string | null>(null);
@@ -130,7 +132,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
             <DropdownContent className="w-64" align="end">
                 {allTags.length === 0 ? (
                     <div className="px-3 py-4 text-center text-sm text-muted-foreground">
-                        No tags available
+                        {t('terminal.layer.hostTree.tagsEmpty')}
                     </div>
                 ) : (
                     <>
@@ -139,7 +141,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                             <div className="relative">
                                 <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search tags"
+                                    placeholder={t('vault.tags.searchPlaceholder')}
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     className="h-8 pl-7 text-sm"
@@ -153,7 +155,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                                 className="w-full justify-start gap-2 h-8 text-muted-foreground"
                                 onClick={clearAll}
                             >
-                                Clear selection
+                                {t('terminal.layer.hostTree.clearTags')}
                             </Button>
                         )}
 
@@ -163,7 +165,7 @@ export const TagFilterDropdown: React.FC<TagFilterDropdownProps> = ({
                             <div className="space-y-0.5">
                                 {filteredTags.length === 0 ? (
                                     <div className="px-3 py-2 text-center text-sm text-muted-foreground">
-                                        No matching tags
+                                        {t('vault.tags.noMatching')}
                                     </div>
                                 ) : (
                                     filteredTags.map(tag => {

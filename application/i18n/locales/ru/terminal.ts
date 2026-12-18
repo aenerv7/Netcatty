@@ -1038,4 +1038,8 @@ export const ruTerminalMessages: Messages = {
   'terminal.externalEditor.prompt.allowOnce': 'Разрешить один раз',
   'terminal.externalEditor.prompt.alwaysTrust': 'Всегда доверять хосту',
   'terminal.externalEditor.autoSetupConfigured': 'Команды удалённого редактора настроены ({editor})',
+  'terminal.layer.searchTerminals': 'Поиск терминалов...',
+  'terminal.layer.openRdpSplit': 'Открыть RDP в разделённой панели',
+  'terminal.layer.openVncSplit': 'Открыть VNC в разделённой панели',
+  'terminal.themeModal.previewTitle': 'Предпросмотр терминала',
 };

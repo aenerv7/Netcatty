@@ -606,7 +606,7 @@ const TerminalFocusSidebarInner: React.FC<TerminalFocusSidebarProps> = ({
           <Input
             value={focusSidebarSearch}
             onChange={(event) => setFocusSidebarSearch(event.target.value)}
-            placeholder="Search terminals..."
+            placeholder={t('terminal.layer.searchTerminals')}
             className="h-7 pl-6 pr-1 text-xs bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
             style={{ color: theme.termFg }}
           />

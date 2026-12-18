@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Plus, X } from "lucide-react"
 import * as React from "react"
+import { useI18n } from "../../application/i18n/I18nProvider"
 import { cn } from "../../lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 
@@ -194,11 +195,11 @@ export function Combobox({
     options,
     value,
     onValueChange,
-    placeholder = "Select...",
-    emptyText = "No results found",
+    placeholder,
+    emptyText,
     allowCreate = false,
     onCreateNew,
-    createText = "Create",
+    createText,
     icon,
     className,
     triggerClassName,
@@ -209,6 +210,10 @@ export function Combobox({
     selectValueOnFocus = false,
     ariaLabel,
 }: ComboboxProps) {
+    const { t } = useI18n()
+    const resolvedPlaceholder = placeholder ?? t("common.selectPlaceholder")
+    const resolvedEmptyText = emptyText ?? t("common.noResultsFound")
+    const resolvedCreateText = createText ?? t("common.create")
     const [open, setOpen] = React.useState(false)
     const [inputValue, setInputValue] = React.useState("")
     const [activeIndex, setActiveIndex] = React.useState(-1)
@@ -522,7 +527,7 @@ export function Combobox({
                                 ? `${listboxId}-option-${activeIndex}`
                                 : undefined
                         }
-                        placeholder={placeholder}
+                        placeholder={resolvedPlaceholder}
                         style={inputStyle}
                         className="flex-1 min-w-0 h-full px-3 bg-transparent outline-none placeholder:text-muted-foreground"
                         disabled={disabled}
@@ -550,7 +555,7 @@ export function Combobox({
                 <ComboboxOptionsList id={listboxId} listbox scrollRef={optionsScrollRef} onScrollCapture={handleOptionsScrollCapture}>
                     {filteredOptions.length === 0 && !showCreateOption ? (
                         <div className="py-4 text-center text-sm text-muted-foreground">
-                            {emptyText}
+                            {resolvedEmptyText}
                         </div>
                     ) : (
                         <>
@@ -573,7 +578,7 @@ export function Combobox({
                                     onMouseEnter={() => setActiveIndex(0)}
                                 >
                                     <Plus size={16} className="text-primary shrink-0" />
-                                    <span className="text-muted-foreground">{createText}</span>
+                                    <span className="text-muted-foreground">{resolvedCreateText}</span>
                                     <span className="font-medium text-foreground">{inputValue}</span>
                                 </button>
                             )}
@@ -652,16 +657,20 @@ export function MultiCombobox({
     options,
     values,
     onValuesChange,
-    placeholder = "Add...",
-    emptyText = "No results found",
+    placeholder,
+    emptyText,
     allowCreate = false,
     onCreateNew,
-    createText = "Create Tag",
+    createText,
     icon,
     className,
     triggerClassName,
     disabled = false,
 }: MultiComboboxProps) {
+    const { t } = useI18n()
+    const resolvedPlaceholder = placeholder ?? t("common.addPlaceholder")
+    const resolvedEmptyText = emptyText ?? t("common.noResultsFound")
+    const resolvedCreateText = createText ?? t("hostDetails.createTag")
     const [open, setOpen] = React.useState(false)
     const [inputValue, setInputValue] = React.useState("")
     const inputRef = React.useRef<HTMLInputElement>(null)
@@ -758,7 +767,7 @@ export function MultiCombobox({
                                 if (!open) setOpen(true)
                             }}
                             onKeyDown={handleInputKeyDown}
-                            placeholder={values.length === 0 ? placeholder : ""}
+                            placeholder={values.length === 0 ? resolvedPlaceholder : ""}
                             className="flex-1 min-w-[60px] h-6 bg-transparent outline-none placeholder:text-muted-foreground text-sm"
                             disabled={disabled}
                         />
@@ -776,7 +785,7 @@ export function MultiCombobox({
                 <ComboboxOptionsList>
                     {filteredOptions.length === 0 && !showCreateOption ? (
                         <div className="py-4 text-center text-sm text-muted-foreground">
-                            {emptyText}
+                            {resolvedEmptyText}
                         </div>
                     ) : (
                         <>
@@ -788,7 +797,7 @@ export function MultiCombobox({
                                     onClick={handleCreate}
                                 >
                                     <Plus size={16} className="text-primary shrink-0" />
-                                    <span className="text-muted-foreground">{createText}</span>
+                                    <span className="text-muted-foreground">{resolvedCreateText}</span>
                                     <span className="font-medium text-foreground">{inputValue}</span>
                                 </button>
                             )}

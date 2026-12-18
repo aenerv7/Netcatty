@@ -1543,5 +1543,17 @@ Highlight the focused split pane:
   'settings.externalEditor.trust.deny': 'Always deny',
   'settings.externalEditor.trustedHosts.host': 'Host',
   'settings.externalEditor.trustedHosts.policy': 'Policy',
+  'common.selectPlaceholder': 'Select...',
+  'common.addPlaceholder': 'Add...',
+  'hostKey.confirmTitle': 'Confirm host key',
+  'plugins.agentHost.title': 'Choose terminals for this Agent conversation',
+  'plugins.agentHost.desc': "The conversation is independent of the active tab or workspace. Only the terminals selected here are eligible targets. Tool actions follow this plugin's Allow / Ask / Deny setting.",
+  'plugins.agentHost.empty': 'No connected terminals. You can continue without targets.',
+  'plugins.agentHost.confirm': 'Use selected terminals',
+  'plugins.aiContextHost.title': 'Choose a reference for the plugin',
+  'plugins.aiContextHost.desc': "Share a Note summary and the current selected workspace, tab, session, and host summaries. Content access follows this plugin's Allow / Ask / Deny settings; this chooser shares summaries only.",
+  'plugins.aiContextHost.noteLabel': 'Note',
+  'plugins.aiContextHost.noNote': 'No Note',
+  'plugins.aiContextHost.confirm': 'Share selected summaries',
 
 };

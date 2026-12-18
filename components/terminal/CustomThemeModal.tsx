@@ -24,7 +24,9 @@ interface CustomThemeModalProps {
 }
 
 // Minimal terminal preview for the right panel
-const MiniPreview: React.FC<{ theme: TerminalTheme }> = ({ theme }) => (
+const MiniPreview: React.FC<{ theme: TerminalTheme }> = ({ theme }) => {
+    const { t } = useI18n();
+    return (
     <div
         className="rounded-lg border border-border/50 overflow-hidden font-mono text-[11px] leading-relaxed flex-1"
         style={{ backgroundColor: theme.colors.background, color: theme.colors.foreground }}
@@ -34,7 +36,7 @@ const MiniPreview: React.FC<{ theme: TerminalTheme }> = ({ theme }) => (
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
             <div className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
-            <span className="flex-1 text-center text-[10px] opacity-50">Terminal Preview</span>
+            <span className="flex-1 text-center text-[10px] opacity-50">{t('terminal.themeModal.previewTitle')}</span>
         </div>
         <div className="p-3 space-y-0.5">
             <div>
@@ -88,7 +90,8 @@ const MiniPreview: React.FC<{ theme: TerminalTheme }> = ({ theme }) => (
             </div>
         </div>
     </div>
-);
+    );
+};
 
 export const CustomThemeModal: React.FC<CustomThemeModalProps> = ({
     open,

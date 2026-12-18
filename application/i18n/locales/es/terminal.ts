@@ -1026,4 +1026,8 @@ export const esTerminalMessages: Messages = {
   'terminal.externalEditor.prompt.allowOnce': 'Permitir una vez',
   'terminal.externalEditor.prompt.alwaysTrust': 'Confiar siempre en este equipo',
   'terminal.externalEditor.autoSetupConfigured': 'Comandos de editor remoto configurados ({editor})',
+  'terminal.layer.searchTerminals': 'Buscar terminales...',
+  'terminal.layer.openRdpSplit': 'Abrir RDP en panel dividido',
+  'terminal.layer.openVncSplit': 'Abrir VNC en panel dividido',
+  'terminal.themeModal.previewTitle': 'Vista previa de terminal',
 };

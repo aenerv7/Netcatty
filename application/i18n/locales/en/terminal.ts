@@ -1024,4 +1024,8 @@ export const enTerminalMessages: Messages = {
   'terminal.externalEditor.prompt.allowOnce': 'Allow Once',
   'terminal.externalEditor.prompt.alwaysTrust': 'Always Trust Host',
   'terminal.externalEditor.autoSetupConfigured': 'Remote editor commands configured ({editor})',
+  'terminal.layer.searchTerminals': 'Search terminals...',
+  'terminal.layer.openRdpSplit': 'Open RDP in split pane',
+  'terminal.layer.openVncSplit': 'Open VNC in split pane',
+  'terminal.themeModal.previewTitle': 'Terminal Preview',
 };

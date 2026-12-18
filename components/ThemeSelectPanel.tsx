@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../application/i18n/I18nProvider';
 import {
     AsidePanel,
     AsidePanelContent,
@@ -32,11 +33,12 @@ const ThemeSelectPanel: React.FC<ThemeSelectPanelPropsWithResize> = ({
     persistWidthStorageKey,
     resizeAriaLabel,
 }) => {
+    const { t } = useI18n();
     return (
         <AsidePanel
             open={open}
             onClose={onClose}
-            title="Select Color Theme"
+            title={t('hostDetails.theme.selectTitle')}
             showBackButton={showBackButton}
             onBack={onBack}
             layout={layout}
