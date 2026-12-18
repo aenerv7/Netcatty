@@ -1422,6 +1422,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.externalEditor.desc': '直接在本機編輯器（如 Zed、VS Code 或 Cursor）中開啟遠端 SSH 專案與檔案。',
   'settings.externalEditor.preferredEditor': '偏好編輯器',
   'settings.externalEditor.preferredEditor.desc': 'SFTP 右鍵選單與終端機開啟請求預設使用的本機編輯器。',
+  'settings.externalEditor.preset.custom': '自訂編輯器',
   'settings.externalEditor.executablePath': '編輯器執行檔',
   'settings.externalEditor.executablePath.desc': '留空以自動偵測，或手動選擇本機程式路徑。',
   'settings.externalEditor.executablePath.placeholder': '自動偵測執行檔路徑',

@@ -1511,6 +1511,7 @@ Highlight the focused split pane:
   'settings.externalEditor.desc': 'Open remote SSH projects and files directly in local editors such as Zed, VS Code, or Cursor.',
   'settings.externalEditor.preferredEditor': 'Preferred editor',
   'settings.externalEditor.preferredEditor.desc': 'Default local editor used for SFTP context menu actions and terminal open requests.',
+  'settings.externalEditor.preset.custom': 'Custom Editor',
   'settings.externalEditor.executablePath': 'Editor executable',
   'settings.externalEditor.executablePath.desc': 'Leave empty to auto-detect, or choose the local binary manually.',
   'settings.externalEditor.executablePath.placeholder': 'Auto-detect executable path',

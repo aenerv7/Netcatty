@@ -1421,6 +1421,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.externalEditor.desc': '直接在本地编辑器（如 Zed、VS Code 或 Cursor）中打开远程 SSH 项目和文件。',
   'settings.externalEditor.preferredEditor': '首选编辑器',
   'settings.externalEditor.preferredEditor.desc': 'SFTP 右键菜单和终端打开请求默认使用的本地编辑器。',
+  'settings.externalEditor.preset.custom': '自定义编辑器',
   'settings.externalEditor.executablePath': '编辑器可执行文件',
   'settings.externalEditor.executablePath.desc': '留空以自动检测，或手动选择本地程序路径。',
   'settings.externalEditor.executablePath.placeholder': '自动检测可执行文件路径',

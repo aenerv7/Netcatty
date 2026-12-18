@@ -127,7 +127,7 @@ const SftpPaneViewInner: React.FC<SftpPaneViewProps> = ({
 
   const { t } = useI18n();
   const { settings: externalEditorSettings } = useExternalEditorSettings();
-  const externalEditorLabel = getExternalEditorLabel(externalEditorSettings.defaultEditor);
+  const externalEditorLabel = getExternalEditorLabel(externalEditorSettings.defaultEditor, t);
   const hostId = pane.connection?.hostId;
   const paneHost = useMemo(
     () => (hostId ? hosts.find((h) => h.id === hostId) : undefined),

@@ -186,7 +186,13 @@ export function normalizeExternalEditorSettings(
   };
 }
 
-export function getExternalEditorLabel(id: ExternalEditorPresetId): string {
+export function getExternalEditorLabel(
+  id: ExternalEditorPresetId,
+  t?: (key: string) => string,
+): string {
+  if (id === 'custom' && t) {
+    return t('settings.externalEditor.preset.custom');
+  }
   return EXTERNAL_EDITOR_PRESETS[id]?.label ?? 'External Editor';
 }
 

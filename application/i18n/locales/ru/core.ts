@@ -1452,6 +1452,7 @@ export const ruCoreMessages: Messages = {
   'settings.externalEditor.desc': 'Открывайте удалённые SSH-проекты и файлы напрямую в локальных редакторах, таких как Zed, VS Code или Cursor.',
   'settings.externalEditor.preferredEditor': 'Предпочитаемый редактор',
   'settings.externalEditor.preferredEditor.desc': 'Локальный редактор по умолчанию для контекстного меню SFTP и запросов из терминала.',
+  'settings.externalEditor.preset.custom': 'Другой редактор',
   'settings.externalEditor.executablePath': 'Исполняемый файл редактора',
   'settings.externalEditor.executablePath.desc': 'Оставьте пустым для автоопределения или выберите локальный файл вручную.',
   'settings.externalEditor.executablePath.placeholder': 'Автоопределение пути к файлу',

@@ -1511,6 +1511,7 @@ Resalta el panel dividido enfocado:
   'settings.externalEditor.desc': 'Abre proyectos y archivos SSH remotos directamente en editores locales como Zed, VS Code o Cursor.',
   'settings.externalEditor.preferredEditor': 'Editor preferido',
   'settings.externalEditor.preferredEditor.desc': 'Editor local predeterminado para el menú contextual de SFTP y las solicitudes desde el terminal.',
+  'settings.externalEditor.preset.custom': 'Editor personalizado',
   'settings.externalEditor.executablePath': 'Ejecutable del editor',
   'settings.externalEditor.executablePath.desc': 'Déjalo vacío para detectarlo automáticamente o elige el binario local manualmente.',
   'settings.externalEditor.executablePath.placeholder': 'Detectar ruta del ejecutable automáticamente',

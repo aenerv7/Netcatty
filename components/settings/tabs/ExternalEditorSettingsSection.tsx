@@ -11,7 +11,7 @@ import {
 } from '../../../application/state/useExternalEditorSettings';
 import {
   EXTERNAL_EDITOR_PRESET_IDS,
-  EXTERNAL_EDITOR_PRESETS,
+  getExternalEditorLabel,
   type ExternalEditorConnectionMode,
   type ExternalEditorHostTrustPolicy,
   type ExternalEditorPresetId,
@@ -136,7 +136,7 @@ export function ExternalEditorSettingsSection() {
             value={selectedEditor}
             options={EXTERNAL_EDITOR_PRESET_IDS.map((id) => ({
               value: id,
-              label: EXTERNAL_EDITOR_PRESETS[id].label,
+              label: getExternalEditorLabel(id, t),
             }))}
             onChange={(value) => setDefaultEditor(value as ExternalEditorPresetId)}
             className="w-48"
