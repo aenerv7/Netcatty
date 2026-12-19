@@ -2,6 +2,10 @@
 
 This project is wired around three layers: domain (pure logic), application state (React hooks orchestrating the domain), and UI (components). Use this document as a quick guide for extending or reusing the codebase.
 
+## Fork maintenance
+
+This is a personal Netcatty fork. The latest upstream Release's `<version>-fix` branch (e.g. `1.2.3-fix`) is the primary branch, not `main`. For each new Release, follow the [upgrade checklist](docs/development.zh-CN.md#定制版维护规则): preserve all previous customizations and fixes, porting only what upstream does not already cover with identical or equivalent behavior.
+
 ## Current Agents (Roles)
 - **Domain** (`domain/`): Models and pure helpers. Examples:
   - `models.ts` defines Host/SSHKey/Snippet/Workspace entities.

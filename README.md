@@ -4,6 +4,8 @@
 
 <h1 align="center">Netcatty</h1>
 
+> This is a personal fork of [Netcatty](https://github.com/binaricat/Netcatty). The latest `<version>-fix` branch is the primary branch. See [fork maintenance](docs/development.zh-CN.md#定制版维护规则) (Chinese).
+
 <p align="center">
   <strong>🔥 AI-Powered SSH Client, SFTP Browser & Terminal Manager 🚀</strong><br/>
   <a href="https://netcatty.app"><strong>netcatty.app</strong></a>

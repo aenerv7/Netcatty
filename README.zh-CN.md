@@ -4,6 +4,8 @@
 
 <h1 align="center">Netcatty</h1>
 
+> 本仓库是 [Netcatty](https://github.com/binaricat/Netcatty) 的个性化定制版，以最新版本的 `<版本号>-fix` 分支为主分支。详见[定制版维护规则](docs/development.zh-CN.md#定制版维护规则)。
+
 <p align="center">
   <strong>🔥 AI 驱动的 SSH 客户端、SFTP 浏览器 & 终端管理器 🚀</strong><br/>
   <a href="https://netcatty.app"><strong>netcatty.app</strong></a>
