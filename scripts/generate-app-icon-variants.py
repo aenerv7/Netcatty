@@ -1,246 +1,120 @@
 #!/usr/bin/env python3
-"""Generate runtime app icon variants from public/icon.svg.
-
-Outputs desktop PNGs under public/icons/variants/ and HIG-sized macOS PNGs
-under public/icons/variants/macos/ for Electron dock/taskbar switching.
-Run: python3 scripts/generate-app-icon-variants.py
-Requires: rsvg-convert (librsvg)
-"""
-from __future__ import annotations
-
-import re
-import subprocess
+# /// script
+# dependencies = ["pillow==13.0.0", "resvg-py==0.5.0"]
+# ///
+"""Run `uv run scripts/generate-app-icon-variants.py` to rebuild PiTTY artwork."""
+from base64 import b64encode
+from io import BytesIO
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE_SVG = ROOT / "public" / "icon.svg"
-OUT_DIR = ROOT / "public" / "icons" / "variants"
-MACOS_OUT_DIR = OUT_DIR / "macos"
-MACOS_RUNTIME_VIEWBOX = "0 0 1024 1024"
+from PIL import Image, ImageChops, ImageOps
+from resvg_py import svg_to_bytes
 
-DETAIL_COLORS = [
-    "#1f2657",
-    "#18214c",
-    "#0c1943",
-    "#505c83",
-    "#919ab0",
-    "#022551",
-    "#032551",
-    "#0c1a4d",
-    "#98a2bf",
-    "#9ea6be",
-    "#132152",
-    "#6c7794",
-    "#6f7b97",
-    "#a8aec5",
-    "#677393",
-    "#01103f",
-    "#7581a0",
-    "#a7aec3",
-    "#adb2c9",
-    "#bec4d7",
-    "#9ba0b8",
-    "#9aa5bc",
-    "#adb1c6",
-    "#c9d0dc",
-    "#b5bfcb",
-    "#8193aa",
-]
-
-RAINBOW_GRADIENT = """
-    <linearGradient id="netcatty-rainbow" x1="180" y1="1020" x2="1080" y2="260" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#EF4444"/>
-      <stop offset="16%" stop-color="#F97316"/>
-      <stop offset="33%" stop-color="#EAB308"/>
-      <stop offset="50%" stop-color="#22C55E"/>
-      <stop offset="66%" stop-color="#06B6D4"/>
-      <stop offset="83%" stop-color="#3B82F6"/>
-      <stop offset="100%" stop-color="#A855F7"/>
-    </linearGradient>
-"""
-
-WHITE_BG = {
-    "bg": "#FFFFFF",
-    "border_color": "#CBD5E1",
-    "border_opacity": "0.85",
+PUBLIC = Path(__file__).resolve().parents[1] / 'public'
+VARIANTS = PUBLIC / 'icons/variants'
+DESKTOP = '44 44 936 936'
+MACOS = '0 0 1024 1024'
+FULL_BLEED = '100 100 824 824'
+NAVY = '#002551'
+WHITE = '#FFFFFF'
+# Background, highlight opacity, optional fur tint.
+CLASSIC = {
+    'original': (NAVY, 0.4, None),
+    'bright': ('#0EA5E9', 0.55, None),
+    'dark': ('#0F172A', 0.35, None),
+    'colorful': ('#EA580C', 0.5, None),
+    'high-contrast': ('#000000', 0.9, '#FACC15'),
 }
-
-WHITE_CAT_FACE = "#FFFFFF"
-
-VARIANTS: dict[str, dict[str, str] | None] = {
-    "original": None,
-    "bright": {
-        "bg": "#0EA5E9",
-        "cat": "#FFFFFF",
-        "cat_alt": "#F0F9FF",
-        "detail": "#0369A1",
-        "border_color": "#ffffff",
-        "border_opacity": "0.55",
-    },
-    "dark": {
-        "bg": "#0F172A",
-        "cat": "#F8FAFC",
-        "cat_alt": "#E2E8F0",
-        "detail": "#334155",
-        "border_color": "#ffffff",
-        "border_opacity": "0.35",
-    },
-    "colorful": {
-        "bg": "#EA580C",
-        "cat": "#FFFFFF",
-        "cat_alt": "#FFF7ED",
-        "detail": "#C2410C",
-        "border_color": "#ffffff",
-        "border_opacity": "0.5",
-    },
-    "high-contrast": {
-        "bg": "#000000",
-        "cat": "#FACC15",
-        "cat_alt": "#FDE047",
-        "detail": "#A16207",
-        "border_color": "#ffffff",
-        "border_opacity": "0.9",
-    },
-    "white-navy": {
-        **WHITE_BG,
-        "cat": "#002551",
-        "cat_alt": "#0B3D78",
-        "detail": WHITE_CAT_FACE,
-    },
-    "white-sky": {
-        **WHITE_BG,
-        "cat": "#0284C7",
-        "cat_alt": "#38BDF8",
-        "detail": WHITE_CAT_FACE,
-    },
-    "white-rose": {
-        **WHITE_BG,
-        "cat": "#E11D48",
-        "cat_alt": "#FB7185",
-        "detail": WHITE_CAT_FACE,
-    },
-    "white-emerald": {
-        **WHITE_BG,
-        "cat": "#059669",
-        "cat_alt": "#34D399",
-        "detail": WHITE_CAT_FACE,
-    },
-    "white-amber": {
-        **WHITE_BG,
-        "cat": "#D97706",
-        "cat_alt": "#FBBF24",
-        "detail": WHITE_CAT_FACE,
-    },
-    "white-violet": {
-        **WHITE_BG,
-        "cat": "#7C3AED",
-        "cat_alt": "#A78BFA",
-        "detail": WHITE_CAT_FACE,
-    },
-    "rainbow": {
-        **WHITE_BG,
-        "mode": "rainbow",
-        "detail": WHITE_CAT_FACE,
-    },
+TINTS = {
+    'white-navy': NAVY, 'white-sky': '#0284C7', 'white-rose': '#E11D48',
+    'white-emerald': '#059669', 'white-amber': '#D97706', 'white-violet': '#7C3AED',
 }
+RAINBOW = ['#EF4444', '#F97316', '#EAB308', '#22C55E', '#06B6D4', '#3B82F6', '#A855F7']
 
 
-def load_template() -> str:
-    if not SOURCE_SVG.exists():
-        raise SystemExit(f"source svg not found: {SOURCE_SVG}")
-    return SOURCE_SVG.read_text(encoding="utf-8")
+def embed(image: Image.Image) -> str:
+    # Self-contained assets also work in the macOS icon converter and CSS masks.
+    data = BytesIO()
+    image.save(data, 'PNG')
+    return 'data:image/png;base64,' + b64encode(data.getvalue()).decode('ascii')
 
 
-def set_viewbox(svg: str, viewbox: str) -> str:
-    out, count = re.subn(r'viewBox="[^"]+"', f'viewBox="{viewbox}"', svg, count=1)
-    if count != 1:
-        raise SystemExit("source svg is missing a root viewBox")
-    return out
+def tile(rabbit, viewbox, background, opacity, border=WHITE):
+    # Keep the original rounded frame and the removable highlight for small ICNS sizes.
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="{viewbox}" width="1024" height="1024">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="{background}"/>
+  <image x="166" y="166" width="692" height="692" xlink:href="{embed(rabbit)}"/>
+  <rect x="104.0" y="104.0" width="816" height="816" rx="181" fill="none" stroke="{border}" stroke-opacity="{opacity}" stroke-width="8"/>
+</svg>
+'''
 
 
-def inject_rainbow_gradient(svg: str) -> str:
-    if "id=\"netcatty-rainbow\"" in svg:
-        return svg
-    return svg.replace("<defs>", f"<defs>{RAINBOW_GRADIENT}", 1)
+def tint_rabbit(rabbit, color):
+    # Invert the eye and nose on colored silhouettes so they remain readable.
+    if color == 'rainbow':
+        strip = Image.new('RGB', (len(RAINBOW), 1))
+        for index, stop in enumerate(RAINBOW):
+            strip.paste(stop, (index, 0, index + 1, 1))
+        side = max(rabbit.size) * 2
+        field = strip.resize((side, side), Image.Resampling.BILINEAR).rotate(40)
+        tint = ImageOps.fit(field, rabbit.size)
+    else:
+        tint = Image.new('RGB', rabbit.size, color)
+    detail = 'black' if color == '#FACC15' else 'white'
+    image = Image.composite(tint, Image.new('RGB', rabbit.size, detail), rabbit.convert('L'))
+    image.putalpha(rabbit.getchannel('A'))
+    return image
 
 
-def apply_solid_variant(svg: str, spec: dict[str, str]) -> str:
-    out = svg
-    out = out.replace('fill="#002551"', f'fill="{spec["bg"]}"', 1)
-    out = out.replace('fill="#f9f9f9"', f'fill="{spec["cat"]}"')
-    out = out.replace('fill="#f8f8f9"', f'fill="{spec["cat_alt"]}"')
-    for color in DETAIL_COLORS:
-        out = out.replace(f'fill="{color}"', f'fill="{spec["detail"]}"')
-    border_color = spec.get("border_color", "#ffffff")
-    border_opacity = spec.get("border_opacity", "0.4")
-    out = re.sub(
-        r'stroke="#ffffff" stroke-opacity="[^"]+"',
-        f'stroke="{border_color}" stroke-opacity="{border_opacity}"',
-        out,
-        count=1,
-    )
-    return out
+def save_variant(name, rabbit, background, opacity, border=WHITE):
+    for viewbox, folder in [(DESKTOP, VARIANTS), (MACOS, VARIANTS / 'macos')]:
+        svg = tile(rabbit, viewbox, background, opacity, border)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f'{name}.png').write_bytes(svg_to_bytes(svg_string=svg))
+        if name == 'original':
+            filename = 'icon.svg' if viewbox == DESKTOP else 'logo.svg'
+            (PUBLIC / filename).write_text(svg, encoding='utf-8')
 
 
-def apply_rainbow_variant(svg: str, spec: dict[str, str]) -> str:
-    out = inject_rainbow_gradient(svg)
-    out = out.replace('fill="#002551"', f'fill="{spec["bg"]}"', 1)
-    rainbow_fill = 'fill="url(#netcatty-rainbow)"'
-    out = out.replace('fill="#f9f9f9"', rainbow_fill)
-    out = out.replace('fill="#f8f8f9"', rainbow_fill)
-    face_color = spec.get("detail", WHITE_CAT_FACE)
-    for color in DETAIL_COLORS:
-        out = out.replace(f'fill="{color}"', f'fill="{face_color}"')
-    border_color = spec.get("border_color", "#CBD5E1")
-    border_opacity = spec.get("border_opacity", "0.85")
-    out = re.sub(
-        r'stroke="#ffffff" stroke-opacity="[^"]+"',
-        f'stroke="{border_color}" stroke-opacity="{border_opacity}"',
-        out,
-        count=1,
-    )
-    return out
+def save_silhouettes(rabbit):
+    # Cut out dark details; only the alpha channel survives macOS template tinting.
+    luminance = rabbit.convert('L')
+    details = luminance.point(lambda v: min(255, max(0, (v - 60) * 2)))
+    mask = ImageChops.multiply(rabbit.getchannel('A'), details)
+    silhouette = Image.new('RGBA', rabbit.size)
+    silhouette.putalpha(mask)
+    for path, size, inset in [('tray-iconTemplate.svg', 22, 1), ('ai/agents/catty.svg', 32, 0)]:
+        extent = size - 2 * inset
+        svg = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
+  <image x="{inset}" y="{inset}" width="{extent}" height="{extent}" xlink:href="{embed(silhouette)}"/>
+</svg>
+'''
+        (PUBLIC / path).write_text(svg, encoding='utf-8')
+    for scale, suffix in [(1, ''), (2, '@2x')]:
+        canvas = Image.new('RGBA', (22 * scale, 22 * scale))
+        mark = ImageOps.contain(silhouette, (20 * scale, 20 * scale), Image.Resampling.LANCZOS)
+        canvas.paste(mark, ((canvas.width - mark.width) // 2, scale))
+        canvas.save(PUBLIC / f'tray-iconTemplate{suffix}.png')
 
 
-def apply_variant(svg: str, spec: dict[str, str]) -> str:
-    if spec.get("mode") == "rainbow":
-        return apply_rainbow_variant(svg, spec)
-    return apply_solid_variant(svg, spec)
+def main():
+    source = Image.open(PUBLIC / 'rabbit.webp').convert('RGBA')
+    rabbit = source.crop(source.getbbox())
+    for name, (background, opacity, tint) in CLASSIC.items():
+        artwork = tint_rabbit(rabbit, tint) if tint else rabbit
+        save_variant(name, artwork, background, opacity)
+    for name, color in {**TINTS, 'rainbow': 'rainbow'}.items():
+        save_variant(name, tint_rabbit(rabbit, color), WHITE, 0.85, '#CBD5E1')
+
+    (PUBLIC / 'icon.png').write_bytes((VARIANTS / 'original.png').read_bytes())
+    full = svg_to_bytes(svg_string=tile(rabbit, FULL_BLEED, NAVY, 0.4))
+    (PUBLIC / 'icon-win.png').write_bytes(full)
+    desktop = Image.open(BytesIO(full))
+    for size, suffix in [(16, ''), (32, '@2x')]:
+        tray = desktop.resize((size, size), Image.Resampling.LANCZOS)
+        tray.save(PUBLIC / f'tray-icon{suffix}.png')
+    save_silhouettes(rabbit)
 
 
-def render_png(svg_content: str, target: Path) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        ["rsvg-convert", "-w", "1024", "-h", "1024", "-o", str(target)],
-        input=svg_content.encode("utf-8"),
-        check=True,
-    )
-
-
-def main() -> None:
-    desktop_template = load_template()
-    macos_template = set_viewbox(desktop_template, MACOS_RUNTIME_VIEWBOX)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    MACOS_OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    for variant_id, spec in VARIANTS.items():
-        if spec is None:
-            desktop_path = OUT_DIR / f"{variant_id}.png"
-            render_png(desktop_template, desktop_path)
-            print(f"wrote {desktop_path.relative_to(ROOT)}")
-
-            macos_path = MACOS_OUT_DIR / f"{variant_id}.png"
-            render_png(macos_template, macos_path)
-            print(f"wrote {macos_path.relative_to(ROOT)}")
-            continue
-        desktop_path = OUT_DIR / f"{variant_id}.png"
-        render_png(apply_variant(desktop_template, spec), desktop_path)
-        print(f"wrote {desktop_path.relative_to(ROOT)}")
-
-        macos_path = MACOS_OUT_DIR / f"{variant_id}.png"
-        render_png(apply_variant(macos_template, spec), macos_path)
-        print(f"wrote {macos_path.relative_to(ROOT)}")
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

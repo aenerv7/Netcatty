@@ -34,4 +34,4 @@ npm run dev
 
 ## 致謝與授權
 
-以 binaricat 和貢獻者開發的 Netcatty 為基礎，採用 [GPL-3.0](LICENSE) 授權。沿用原貓咪圖示，產品截圖中的字標已更新為 PiTTY。第三方資源保留各自的授權條款。
+以 binaricat 和貢獻者開發的 Netcatty 為基礎，採用 [GPL-3.0](LICENSE) 授權。圖示使用 [Fenix](https://github.com/aenerv7/fenix) 的白兔與 Netcatty 原有的深藍底色。第三方資源保留各自的授權條款。

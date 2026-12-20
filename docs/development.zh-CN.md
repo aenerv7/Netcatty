@@ -15,7 +15,7 @@
 
 ### 回归检查
 
-- PiTTY 的应用 ID 为 `github.aenerv7.pitty`。数据目录和钥匙串条目独立，不读写 Netcatty 配置。保留猫图标，界面和产品截图统一使用正体 `PiTTY` 字标。保留插件 API、文件格式及云端数据的兼容标识。
+- PiTTY 的应用 ID 为 `github.aenerv7.pitty`。数据目录和钥匙串条目独立，不读写 Netcatty 配置。保留 [Fenix 白兔](https://github.com/aenerv7/fenix/blob/262051342106c526c54b4d260fc4476691483a30/mobile/android/fenix/app/src/main/res/drawable-nodpi/ic_launcher_rabbit_foreground.webp) 和原深蓝底色（`#002551`），无底图标使用兔子剪影。界面和产品截图统一使用正体 `PiTTY` 字标。保留插件 API、文件格式及云端数据的兼容标识。
 - 同步仅提供 WebDAV 和 S3。分别验证上传、下载和已有数据读取。
 - 文件管理器左右两栏和终端文件面板均可手动切换 SFTP、SCP。验证 Auto 优先使用 SFTP，无法使用时回退到 SCP。
 - 应用更新只指向 [PiTTY Releases](https://github.com/aenerv7/PiTTY/releases)；反馈只指向本仓库的 [Issues](https://github.com/aenerv7/PiTTY/issues) 和 [Discussions](https://github.com/aenerv7/PiTTY/discussions)。

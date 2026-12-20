@@ -34,4 +34,4 @@ npm run dev
 
 ## 謝辞とライセンス
 
-binaricat とコントリビューターによる Netcatty を基に、[GPL-3.0](LICENSE) で配布されます。元の猫のアイコンはそのまま使用し、製品スクリーンショットのロゴ表記は PiTTY に変更しています。第三者の素材にはそれぞれのライセンスが適用されます。
+binaricat とコントリビューターによる Netcatty を基に、[GPL-3.0](LICENSE) で配布されます。アイコンは [Fenix](https://github.com/aenerv7/fenix) の白いウサギと Netcatty の元の紺色の背景を組み合わせています。第三者の素材にはそれぞれのライセンスが適用されます。
