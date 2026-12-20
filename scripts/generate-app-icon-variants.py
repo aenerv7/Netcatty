@@ -16,10 +16,14 @@ DESKTOP = '44 44 936 936'
 MACOS = '0 0 1024 1024'
 FULL_BLEED = '100 100 824 824'
 NAVY = '#002551'
+# Match macOS Terminal's graphite face without changing the rabbit foreground.
+TERMINAL_BACKGROUND = 'url(#terminal-background)'
+TERMINAL_TOP = '#313131'
+TERMINAL_BOTTOM = '#141414'
 WHITE = '#FFFFFF'
 # Background, highlight opacity, optional fur tint.
 CLASSIC = {
-    'original': (NAVY, 0.4, None),
+    'original': (TERMINAL_BACKGROUND, 0.4, None),
     'bright': ('#0EA5E9', 0.55, None),
     'dark': ('#0F172A', 0.35, None),
     'colorful': ('#EA580C', 0.5, None),
@@ -41,7 +45,16 @@ def embed(image: Image.Image) -> str:
 
 def tile(rabbit, viewbox, background, opacity, border=WHITE):
     # Keep the original rounded frame and the removable highlight for small ICNS sizes.
+    gradient = ''
+    if background == TERMINAL_BACKGROUND:
+        gradient = f'''<defs>
+    <linearGradient id="terminal-background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{TERMINAL_TOP}"/>
+      <stop offset="100%" stop-color="{TERMINAL_BOTTOM}"/>
+    </linearGradient>
+  </defs>'''
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="{viewbox}" width="1024" height="1024">
+  {gradient}
   <rect x="100" y="100" width="824" height="824" rx="185" fill="{background}"/>
   <image x="166" y="166" width="692" height="692" xlink:href="{embed(rabbit)}"/>
   <rect x="104.0" y="104.0" width="816" height="816" rx="181" fill="none" stroke="{border}" stroke-opacity="{opacity}" stroke-width="8"/>
@@ -107,7 +120,7 @@ def main():
         save_variant(name, tint_rabbit(rabbit, color), WHITE, 0.85, '#CBD5E1')
 
     (PUBLIC / 'icon.png').write_bytes((VARIANTS / 'original.png').read_bytes())
-    full = svg_to_bytes(svg_string=tile(rabbit, FULL_BLEED, NAVY, 0.4))
+    full = svg_to_bytes(svg_string=tile(rabbit, FULL_BLEED, TERMINAL_BACKGROUND, 0.4))
     (PUBLIC / 'icon-win.png').write_bytes(full)
     desktop = Image.open(BytesIO(full))
     for size, suffix in [(16, ''), (32, '@2x')]:
