@@ -446,6 +446,22 @@ export const normalizeSshAutoReconnectInterval = (value: unknown): number => (
     : SSH_AUTO_RECONNECT_INTERVAL_MIN
 );
 
+// Apply the user's choice before normalization resolves conflicting saved modes.
+export function applyTerminalSetting<K extends keyof TerminalSettings>(
+  settings: TerminalSettings,
+  key: K,
+  value: TerminalSettings[K],
+): TerminalSettings {
+  const next = { ...settings, [key]: value };
+  if (key === 'autocompleteGhostText' && value === true) {
+    next.autocompletePopupMenu = false;
+  }
+  if (key === 'autocompletePopupMenu' && value === true) {
+    next.autocompleteGhostText = false;
+  }
+  return next;
+}
+
 export const normalizeTerminalSettings = (
   settings?: Partial<TerminalSettings> | null,
 ): TerminalSettings => {

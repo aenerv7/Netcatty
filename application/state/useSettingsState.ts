@@ -11,7 +11,7 @@ import {
   publishTerminalSettingsSnapshot,
   registerTerminalSettingsActions,
 } from './terminalSettingsStore';
-import { SyncConfig, TerminalSettings, HotkeyScheme, CustomKeyBindings, DEFAULT_KEY_BINDINGS, UILanguage, SessionLogFormat, normalizeTerminalSettings } from '../../domain/models';
+import { SyncConfig, TerminalSettings, HotkeyScheme, CustomKeyBindings, DEFAULT_KEY_BINDINGS, UILanguage, SessionLogFormat, applyTerminalSetting, normalizeTerminalSettings } from '../../domain/models';
 import {
   normalizeAppLockTimeoutMinutes,
   type AppLockSettings,
@@ -2539,7 +2539,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     key: K,
     value: TerminalSettings[K]
   ) => {
-    setTerminalSettings(prev => ({ ...prev, [key]: value }));
+    setTerminalSettings(prev => applyTerminalSetting(prev, key, value));
   }, [setTerminalSettings]);
 
   const applyAppTheme = useCallback(() => {

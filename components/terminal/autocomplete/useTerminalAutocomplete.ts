@@ -296,8 +296,8 @@ export function useTerminalAutocomplete(
     ...userSettings,
   };
   // Mutual-exclusivity guard matching the repo-wide contract:
-  //   - SettingsTerminalTab toggles one off when the other is enabled.
-  //   - domain/models.ts normalizes stored settings so popup wins.
+  //   - applyTerminalSetting disables the other mode in the same update.
+  //   - normalizeTerminalSettings gives popup priority in conflicting saved settings.
   // Keep the guard here too so callers that pass DEFAULT_AUTOCOMPLETE_SETTINGS
   // directly (e.g. tests or future embedders) don't end up rendering both
   // systems at once. In the normal Terminal.tsx → store path only one of
