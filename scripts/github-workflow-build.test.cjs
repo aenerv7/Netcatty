@@ -65,6 +65,30 @@ test("release preflight checks tag format and ancestry on the matching version b
   }
 });
 
+test("manual rebuild uses only the configured version branch and never publishes", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pitty-manual-ref-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const step = prepare.steps.find(({ id }) => id === "version");
+  for (const [event, branch, tag, expected] of [
+    ["workflow_dispatch", "1.2.3", "v1.2.3", "1.2.3"],
+    ["workflow_dispatch", "1.2.4", "v1.2.3", "0.0.0-sha-abcdef0"],
+    ["workflow_dispatch", "feature", "vfeature", "0.0.0-sha-abcdef0"],
+    ["push", "1.2.3", "v1.2.3", "0.0.0-sha-abcdef0"],
+  ]) {
+    const output = path.join(dir, `${event}-${branch}`);
+    const result = spawnSync("bash", ["-e", "-c", step.run], {
+      env: {
+        ...process.env, PUBLISH: "false", MANUAL_RELEASE_TAG: tag, GITHUB_EVENT_NAME: event,
+        GITHUB_REF: `refs/heads/${branch}`, GITHUB_REF_NAME: branch,
+        GITHUB_OUTPUT: output, GITHUB_SHA: "abcdef0123",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.readFileSync(output, "utf8").trim(), `version=${expected}\npublish=false`);
+  }
+});
+
 test("only native Apple Silicon and x64 NSIS packages are built with upstream clients", () => {
   assert.deepEqual(Object.keys(workflow.jobs), ["prepare", "build", "release"]);
   assert.deepEqual(build.strategy.matrix.include.map(({ os, targets, client }) => [os, targets, client]), [

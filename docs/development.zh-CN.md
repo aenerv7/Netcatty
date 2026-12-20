@@ -15,7 +15,7 @@
 
 ### 回归检查
 
-- PiTTY 的应用 ID 为 `github.aenerv7.pitty`。数据目录和钥匙串条目独立，不读写 Netcatty 配置。保留原图、插件 API、文件格式及云端数据的兼容标识。
+- PiTTY 的应用 ID 为 `github.aenerv7.pitty`。数据目录和钥匙串条目独立，不读写 Netcatty 配置。保留猫图标，界面和产品截图统一使用正体 `PiTTY` 字标。保留插件 API、文件格式及云端数据的兼容标识。
 - 同步仅提供 WebDAV 和 S3。分别验证上传、下载和已有数据读取。
 - 文件管理器左右两栏和终端文件面板均可手动切换 SFTP、SCP。验证 Auto 优先使用 SFTP，无法使用时回退到 SCP。
 - 应用更新只指向 [PiTTY Releases](https://github.com/aenerv7/PiTTY/releases)；反馈只指向本仓库的 [Issues](https://github.com/aenerv7/PiTTY/issues) 和 [Discussions](https://github.com/aenerv7/PiTTY/discussions)。
@@ -86,6 +86,8 @@ npm run build
 [发布工作流](../.github/workflows/build.yml)只在推送 `vX.Y.Z` 标签或从该标签手动选择发布时创建 Release。标签提交必须属于对应的 `X.Y.Z` 分支。普通分支推送只验证构建，不发布。不要推送 `upstream/` 下的标签。
 
 维护者需要手动组合本机与 CI 产物时，可在推送标签前将仓库 Actions 变量 `MANUAL_RELEASE_TAG` 设为完整标签名（含 `v`）。该标签的推送只构建，不读签名凭据、不自动发布；其余标签仍按正式签名流程处理。手动发布前检查提交、架构、版本、签名与更新清单，在 Release 中明确披露自签名、未公证或未签名的情况。首次发布 `v1.2.3` 使用本机自签的 macOS 包和 Actions 构建的未签名 Windows 包。
+
+同版本重发须先备份原标签和发布产物。设置 `MANUAL_RELEASE_TAG=vX.Y.Z` 后，在 `X.Y.Z` 分支执行 `gh workflow run build.yml --ref X.Y.Z`（不勾选发布），可在移动标签前构建同版本安装包。普通分支推送仍生成测试版本。核验两端产物后，确认远端未变化，再用指定旧标签对象的 `--force-with-lease` 更新标签，替换安装包、差分文件和更新清单。发布说明须提示同版本用户手动重装。
 
 正式签名发布前配置仓库 Actions secrets：macOS 使用 `MAC_CSC_LINK`、`MAC_CSC_KEY_PASSWORD`、`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`；Windows 使用 `WIN_CSC_LINK`、`WIN_CSC_KEY_PASSWORD`。签名或公证失败时不得改用未签名产物发布。
 
