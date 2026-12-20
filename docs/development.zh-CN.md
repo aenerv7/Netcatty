@@ -85,7 +85,9 @@ npm run build
 
 [发布工作流](../.github/workflows/build.yml)只在推送 `vX.Y.Z` 标签或从该标签手动选择发布时创建 Release。标签提交必须属于对应的 `X.Y.Z` 分支。普通分支推送只验证构建，不发布。不要推送 `upstream/` 下的标签。
 
-发布前配置仓库 Actions secrets：macOS 使用 `MAC_CSC_LINK`、`MAC_CSC_KEY_PASSWORD`、`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`；Windows 使用 `WIN_CSC_LINK`、`WIN_CSC_KEY_PASSWORD`。签名或公证失败时不得改用未签名产物发布。
+维护者需要手动组合本机与 CI 产物时，可在推送标签前将仓库 Actions 变量 `MANUAL_RELEASE_TAG` 设为完整标签名（含 `v`）。该标签的推送只构建，不读签名凭据、不自动发布；其余标签仍按正式签名流程处理。手动发布前检查提交、架构、版本、签名与更新清单，在 Release 中明确披露自签名、未公证或未签名的情况。首次发布 `v1.2.3` 使用本机自签的 macOS 包和 Actions 构建的未签名 Windows 包。
+
+正式签名发布前配置仓库 Actions secrets：macOS 使用 `MAC_CSC_LINK`、`MAC_CSC_KEY_PASSWORD`、`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`；Windows 使用 `WIN_CSC_LINK`、`WIN_CSC_KEY_PASSWORD`。签名或公证失败时不得改用未签名产物发布。
 
 在目标平台执行 `npm run build` 后，按需选择一条本地命令。以下示例以 `1.2.3` 为例，只写入 `release/`，不发布。
 

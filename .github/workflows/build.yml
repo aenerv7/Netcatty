@@ -86,7 +86,7 @@ jobs:
     env:
       PUBLISH: >-
         ${{ github.repository == 'aenerv7/PiTTY' && github.ref_type == 'tag' &&
-            ((github.event_name == 'push' && !github.event.deleted) ||
+            ((github.event_name == 'push' && !github.event.deleted && vars.MANUAL_RELEASE_TAG != github.ref_name) ||
              (github.event_name == 'workflow_dispatch' && inputs.publish_release)) }}
     outputs:
       publish: ${{ steps.version.outputs.publish }}
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ env.PUBLISH == 'true' && '0' || '1' }}
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
 
       - name: Validate release tag and branch
         id: version
@@ -111,7 +111,7 @@ jobs:
             echo '::error::Expected a stable vX.Y.Z release tag.'
             exit 1
           fi
-          if [[ "$PUBLISH" == true ]] && ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$version"; then
+          if [[ "$GITHUB_REF" =~ $stable ]] && ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$version"; then
             echo "::error::Release tag must point to a commit on branch $version."
             exit 1
           fi

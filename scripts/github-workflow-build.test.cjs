@@ -35,7 +35,7 @@ test("only stable PiTTY tags can publish, never branch builds or PRs", () => {
   assert.equal(workflow.on.workflow_dispatch.inputs.publish_release.default, false);
   assert.match(prepare.env.PUBLISH, /github.repository == 'aenerv7\/PiTTY'/);
   assert.match(prepare.env.PUBLISH, /github.ref_type == 'tag'/);
-  assert.match(prepare.env.PUBLISH, /github.event_name == 'push' && !github.event.deleted/);
+  assert.match(prepare.env.PUBLISH, /github.event_name == 'push' && !github.event.deleted && vars.MANUAL_RELEASE_TAG != github.ref_name/);
   assert.match(prepare.env.PUBLISH, /github.event_name == 'workflow_dispatch' && inputs.publish_release/);
   assert.equal(release.if, "needs.prepare.outputs.publish == 'true'");
   assert.deepEqual(release.needs, ["prepare", "build"]);
