@@ -97,6 +97,7 @@ function handleActivateWithMainWindow({
   }
 
   try {
+    globalShortcutBridge?.restoreBackgroundWindows?.(mainWindow);
     globalShortcutBridge?.clearPendingFullscreenHide?.(mainWindow);
   } catch {
     // ignore
@@ -154,6 +155,7 @@ async function handleBeforeQuit({
   setQuitGuardChannelBusy,
   setQuitConfirmed,
   commitQuit,
+  backgroundOnQuit,
   cancelPendingUpdateInstall,
   dialog: injectedDialog,
 }) {
@@ -161,6 +163,12 @@ async function handleBeforeQuit({
   if (quitGuardChannelBusy) {
     event?.preventDefault?.();
     return { committed: false, skipped: "busy" };
+  }
+
+  // Update installs and explicit shutdowns must never be converted into a background.
+  if (backgroundOnQuit?.()) {
+    event?.preventDefault?.();
+    return { committed: false, skipped: "background" };
   }
 
   // When the caller provides commitQuit (async plugin shutdown before the real

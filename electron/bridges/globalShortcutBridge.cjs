@@ -21,8 +21,8 @@ let tray = null;
 let closeToTray = false;
 // User preference for whether the tray/menu bar icon is shown at all.
 // Independent of close-to-tray: the app keeps running in the background with
-// the icon hidden, and window close still hides (not quits) when close-to-tray
-// was explicitly enabled.
+// the icon hidden; on Windows, closing the last main window still hides it
+// when background mode is enabled.
 let showTrayIcon = true;
 let windowsTrayScaleListener = null;
 let currentHotkey = null;
@@ -57,8 +57,9 @@ let trayPanelWindow = null;
 let appLockController = null;
 /** @type {null | (() => void)} */
 let unsubscribeAppLockRuntime = null;
-/** Queued tray port-forward toggles deferred while the runtime is locked. */
 let pendingPortForwardToggles = [];
+/** Dock/menu-bar quit may keep the live renderer windows running in background. */
+const backgroundWindows = new Set();
 /** Dock host connections deferred until App Lock is unlocked. */
 let pendingHostConnections = [];
 
@@ -313,11 +314,77 @@ function startPendingFullscreenHideWatchdog(win) {
   }, FULLSCREEN_LEAVE_WATCHDOG_MS);
 }
 
+function restoreBackgroundWindows(preferredWindow = null) {
+  for (const win of backgroundWindows) {
+    if (win.isDestroyed?.()) {
+      backgroundWindows.delete(win);
+      continue;
+    }
+    try {
+      clearPendingFullscreenHide(win);
+      win.show();
+      if (win === preferredWindow) win.focus();
+    } catch {
+      // Ignore windows destroyed during restore.
+    }
+    backgroundWindows.delete(win);
+  }
+}
+
+function backgroundApplication() {
+  const windows = electronModule?.BrowserWindow?.getAllWindows?.() ?? [];
+  for (const win of windows) {
+    if (!win || win === trayPanelWindow || win.isDestroyed?.() || !win.isVisible?.()) continue;
+    backgroundWindows.add(win);
+    try {
+      hideWindowRespectingMacFullscreen(win);
+    } catch {
+      // A closing window is already leaving the foreground.
+    }
+  }
+
+  if (process.platform === "darwin") {
+    try {
+      void electronModule?.app?.dock?.hide?.();
+    } catch {
+      // Dock may be unavailable in development/test environments.
+    }
+  }
+  lockAppForBackground();
+  return true;
+}
+
+function requestTrayQuit() {
+  if (closeToTray) {
+    backgroundApplication();
+    hideTrayPanel();
+    return { success: true, background: true };
+  }
+  electronModule?.app?.quit?.();
+  return { success: true, background: false };
+}
+
 function bringMainWindowToForeground(win) {
   if (!win || win.isDestroyed?.()) return false;
+  restoreBackgroundWindows(win);
+  if (process.platform === "darwin") {
+    try {
+      void electronModule?.app?.dock?.show?.();
+    } catch {
+      // Dock may be unavailable in development/test environments.
+    }
+  }
   clearPendingFullscreenHide(win);
   const windowManager = require("./windowManager.cjs");
   const focused = windowManager.showAndFocusMainWindow?.(win) ?? false;
+  if (!focused) {
+    try {
+      win.show();
+      win.focus();
+    } catch {
+      // The window may have closed during foregrounding.
+    }
+  }
   notifyAppLockReopen(win);
   try {
     electronModule?.app?.focus?.({ steal: true });
@@ -1000,11 +1067,15 @@ function toElectronAccelerator(hotkeyStr) {
 /**
  * Toggle the main window visibility
  */
-function toggleWindowVisibility() {
-  const win = getMainWindow();
-  if (!win) return;
-
+async function toggleWindowVisibility() {
   try {
+    const { win, created } = await getOrCreateMainWindow();
+    if (!win) return;
+    if (created || pendingFullscreenHideByWindow.has(win) || backgroundWindows.has(win)) {
+      bringMainWindowToForeground(win);
+      return;
+    }
+
     // Check if window is minimized first - minimized windows may still report isVisible() = true
     if (win.isMinimized()) {
       bringMainWindowToForeground(win);
@@ -1257,8 +1328,7 @@ function buildTrayMenuTemplate() {
   menuTemplate.push({
     label: "Quit",
     click: () => {
-      closeToTray = false;
-      app.quit();
+      requestTrayQuit();
     },
   });
 
@@ -1412,8 +1482,8 @@ function setCloseToTray(enabled) {
 }
 
 /**
- * Force-create the tray for a hidden auto-launch cold start and keep it
- * alive even if close-to-tray is later disabled, until the pin is released.
+ * Force-create the tray for a hidden auto-launch cold start. Keep it alive
+ * even if close-to-tray is later disabled, until the pin is released.
  */
 function pinTrayForHiddenLaunch() {
   hiddenLaunchTrayPinned = true;
@@ -1483,9 +1553,7 @@ function getHotkeyStatus() {
  * Handle window close event - hide to tray instead of closing
  */
 function handleWindowClose(event, win) {
-  // With the tray icon hidden by preference there is no `tray` object, but a
-  // user who enabled close-to-tray still expects the window to hide (app
-  // stays in the background), not to quit.
+  // A hidden tray icon still allows background mode via the global hotkey.
   if (closeToTray && (tray || !showTrayIcon)) {
     event.preventDefault();
     hideWindowRespectingMacFullscreen(win);
@@ -1591,12 +1659,7 @@ function registerHandlers(ipcMain) {
       : { success: false, error: "Main window is not available" };
   });
 
-  ipcMain.handle("netcatty:trayPanel:quitApp", async () => {
-    const { app } = electronModule;
-    closeToTray = false;
-    app.quit();
-    return { success: true };
-  });
+  ipcMain.handle("netcatty:trayPanel:quitApp", async () => requestTrayQuit());
 
   console.log("[GlobalShortcut] IPC handlers registered");
 }
@@ -1610,6 +1673,7 @@ function cleanup() {
   destroyTray();
   pendingPortForwardToggles = [];
   pendingHostConnections = [];
+  backgroundWindows.clear();
   if (typeof unsubscribeAppLockRuntime === "function") {
     try {
       unsubscribeAppLockRuntime();
@@ -1645,6 +1709,9 @@ module.exports = {
   registerHandlers,
   handleWindowClose,
   clearPendingFullscreenHide,
+  backgroundOnQuit: () => closeToTray,
+  backgroundApplication,
+  restoreBackgroundWindows,
   cleanup,
   createTray,
   onLanguageChanged() {

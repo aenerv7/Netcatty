@@ -472,7 +472,7 @@ function installFidoAgentQuitHook() {
   process.once("exit", shutdown);
   try {
     const { app } = require("electron");
-    app.once("before-quit", shutdown);
+    // before-quit can be cancelled or converted to a background request.
     app.once("will-quit", shutdown);
   } catch {
     // non-electron / utility process

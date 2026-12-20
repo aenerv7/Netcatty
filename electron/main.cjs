@@ -93,6 +93,16 @@ const { execFile } = require("node:child_process");
 // builds serving dist/ still need a non-production profile.
 const { configureAppProfile } = require("./appProfile.cjs");
 const { isDev, effectiveDevServerUrl } = configureAppProfile(app, process.env.VITE_DEV_SERVER_URL);
+let forceFullQuit = false;
+function quitForShutdown() {
+  forceFullQuit = true;
+  try {
+    app.quit();
+  } finally {
+    setImmediate(() => { forceFullQuit = false; });
+  }
+}
+
 const { getCliDiscoveryFilePath } = require("./cli/discoveryPath.cjs");
 const {
   SSH_DEEP_LINK_CHANNEL,
@@ -532,12 +542,14 @@ function registerMediaProtocol() {
 
 function focusMainWindow() {
   try {
+    if (isMac) void app.dock?.show?.();
     const win = getReusableMainWindow({ getWindowManager });
     if (!win) return false;
 
     // Cancel any in-flight close-to-tray hide so second-instance / dock-click
     // re-entry beats a pending leave-full-screen → hide sequence.
     try {
+      getGlobalShortcutBridge().restoreBackgroundWindows?.(win);
       getGlobalShortcutBridge().clearPendingFullscreenHide?.(win);
     } catch {}
 
@@ -1400,7 +1412,7 @@ if (!gotLock) {
         console.error("[Main] Failed to recreate window on second-instance:", err);
         showStartupError(err);
         if (!hasUsableWindow()) {
-          try { app.quit(); } catch {}
+          try { quitForShutdown(); } catch {}
         }
       });
     }
@@ -1636,12 +1648,17 @@ if (!gotLock) {
       console.error("[Main] Failed to create main window:", err);
       showStartupError(err);
       try {
-        app.quit();
+        quitForShutdown();
       } catch {}
     });
 
     // Re-create or focus window on macOS dock click
     app.on("activate", () => {
+      try {
+        void app.dock?.show?.();
+      } catch {
+        // Dock may be unavailable outside packaged macOS.
+      }
       // If the main window was hidden (e.g. "close to tray"), clicking the Dock icon
       // should bring it back. Fallback to creating a new window if none exists.
       try {
@@ -1668,7 +1685,7 @@ if (!gotLock) {
         console.error("[Main] Failed to create window on activate:", err);
         showStartupError(err);
         if (!hasUsableWindow()) {
-          try { app.quit(); } catch {}
+          try { quitForShutdown(); } catch {}
         }
       });
     });
@@ -1775,8 +1792,17 @@ if (!gotLock) {
       setQuitConfirmed(value) {
         quitConfirmed = value;
       },
-      // Plugin shutdown is asynchronous, so commit paths must cancel the
-      // original quit and re-enter app.quit() through commitQuit.
+      backgroundOnQuit: () => {
+        if (
+          forceFullQuit ||
+          getWindowManager().getIsQuitting?.() ||
+          getWindowManager().isQuittingForUpdate?.() ||
+          !getGlobalShortcutBridge().backgroundOnQuit?.()
+        ) {
+          return false;
+        }
+        return getGlobalShortcutBridge().backgroundApplication();
+      },
       commitQuit,
       // Cancel a pending update install when the user aborts quit to save
       // dirty editors (#1215 review) — the install bridge owns its in-flight
@@ -1830,7 +1856,7 @@ if (!gotLock) {
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
     console.log(`[Main] Received ${sig}, quitting…`);
-    app.quit();
+    quitForShutdown();
   });
 }
 

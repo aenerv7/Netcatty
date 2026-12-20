@@ -84,6 +84,7 @@ function createElectronStub() {
   }
 
   const electronModule = {
+    BrowserWindow: { getAllWindows: () => [] },
     Tray: FakeTray,
     Menu: {
       buildFromTemplate(template) {
@@ -275,6 +276,119 @@ async function enableCloseToTray(bridge, electronModule = createElectronStub(), 
   return { ipcMain, electronModule };
 }
 
+for (const platform of ["darwin", "win32"]) {
+  test(`${platform} tray quit preserves sessions and restores only previously visible windows`, async () => {
+    await withPlatform(platform, async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow();
+      const peer = new FakeWindow();
+      const hidden = new FakeWindow();
+      hidden.visible = false;
+      electron.BrowserWindow.getAllWindows = () => [main, peer, hidden];
+      const calls = [];
+      electron.app.quit = () => calls.push("quit");
+      electron.app.dock.hide = () => calls.push("hide");
+      electron.app.dock.show = async () => calls.push("show");
+      const lock = createAppLockControllerStub();
+      const { ipcMain } = await enableCloseToTray(bridge, electron, { getAppLockController: () => lock });
+      const tray = bridge.getTray();
+      const quit = ipcMain.handlers.get("netcatty:trayPanel:quitApp");
+      await quit();
+      assert.equal(main.visible, false);
+      assert.equal(peer.visible, false);
+      assert.equal(lock.state.locked, true);
+      assert.equal(bridge.getTray(), tray);
+      assert.deepEqual(calls, platform === "darwin" ? ["hide"] : []);
+
+      await ipcMain.handlers.get("netcatty:trayPanel:openMainWindow")();
+      assert.equal(main.visible, true);
+      assert.equal(peer.visible, true);
+      assert.equal(hidden.visible, false);
+      assert.deepEqual(calls, platform === "darwin" ? ["hide", "show"] : []);
+      await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
+      await quit();
+      assert.equal(calls.at(-1), "quit");
+      bridge.cleanup();
+    });
+  });
+}
+
+test("macOS quit without a tray restores the main window instead of toggling it hidden beside Settings", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const calls = [];
+    let toggle;
+    electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+    electron.app.dock.hide = () => calls.push("hide");
+    electron.app.dock.show = async () => calls.push("show");
+    const settings = new FakeWindow();
+    const main = new FakeWindow();
+    electron.BrowserWindow.getAllWindows = () => [settings];
+    const { ipcMain } = await enableCloseToTray(bridge, electron, {
+      getMainWindow: () => null,
+      ensureMainWindow: async () => main,
+    });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
+    await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+    assert.equal(bridge.backgroundOnQuit(), true);
+    bridge.backgroundApplication();
+    assert.equal(bridge.getTray(), null);
+    toggle();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(calls, ["hide", "show"]);
+    assert.equal(settings.visible, true);
+    assert.equal(main.visible, true);
+    assert.ok(main.focusCalls > 0);
+    bridge.cleanup();
+  });
+});
+
+test("global hotkey restores instead of hiding again during a fullscreen exit", async () => {
+  await withPatchedTimers(async ({ getPendingTimerCount }) => {
+    await withPlatform("darwin", async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow({ fullscreen: true });
+      electron.BrowserWindow.getAllWindows = () => [main];
+      let toggle;
+      electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+      const { ipcMain } = await enableCloseToTray(bridge, electron);
+      await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+
+      await toggle();
+      assert.equal(getPendingTimerCount(), 1);
+      await toggle();
+      assert.equal(getPendingTimerCount(), 0);
+      assert.equal(main.visible, true);
+      assert.ok(main.focusCalls > 0);
+      bridge.cleanup();
+    });
+  });
+});
+
+test("restoring macOS background windows cancels every pending fullscreen hide", async () => {
+  await withPatchedTimers(async ({ getPendingTimerCount }) => {
+    await withPlatform("darwin", async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow();
+      const peer = new FakeWindow({ fullscreen: true });
+      electron.BrowserWindow.getAllWindows = () => [main, peer];
+      await enableCloseToTray(bridge, electron);
+
+      bridge.backgroundApplication();
+      assert.equal(getPendingTimerCount(), 1);
+      bridge.restoreBackgroundWindows(main);
+      assert.equal(getPendingTimerCount(), 0);
+      assert.equal(peer.listenerCount("leave-full-screen"), 0);
+      assert.equal(peer.visible, true);
+      bridge.cleanup();
+    });
+  });
+});
+
 test("handleWindowClose allows normal close when close-to-tray is disabled", () => {
   const bridge = loadBridge();
   const win = new FakeWindow();
@@ -439,7 +553,7 @@ test("focusing a visible window cancels a pending fullscreen hide", async () => 
       assert.equal(result, true);
       assert.equal(getPendingTimerCount(), 1);
 
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(win.focusCalls, 1);
       assert.equal(getPendingTimerCount(), 0);
@@ -1475,7 +1589,7 @@ test("toggleWindowVisibility show path delegates to showAndFocusMainWindow on wi
       await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
 
       assert.ok(toggleWindow, "expected global hotkey handler to register");
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(showCalls.length, 1);
       assert.equal(showCalls[0], win);
@@ -1555,7 +1669,7 @@ test("toggleWindowVisibility focuses visible-but-unfocused windows via showAndFo
       const { ipcMain } = await enableCloseToTray(bridge, electronModule);
       await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
 
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(showCalls.length, 1);
       assert.equal(win.hideCalls, 0);
