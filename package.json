@@ -10,7 +10,7 @@
     "packages/*",
     "examples/plugins/*"
   ],
-  "author": "aenerv7",
+  "author": "AENERV7",
   "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=22"

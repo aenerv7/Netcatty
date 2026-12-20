@@ -372,6 +372,13 @@ test("macOS ships an arm64 installer and updater archive", () => {
   ]);
 });
 
+test("Windows uninstall entry keeps the version out of the product name", () => {
+  const pkg = require("../package.json");
+  assert.equal(config.nsis.uninstallDisplayName, "${productName}");
+  assert.equal(pkg.author.name ?? pkg.author, "AENERV7");
+  assert.equal(config.extraMetadata.version, undefined, "use the build's package version");
+});
+
 test("windows installer kills leftover PiTTY.exe before file replacement", () => {
   const fs = require("node:fs");
   const path = require("node:path");

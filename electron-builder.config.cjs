@@ -411,6 +411,8 @@ module.exports = {
     },
     nsis: {
         include: 'build/installer.nsh',
+        // NSIS writes DisplayVersion separately on every install and update.
+        uninstallDisplayName: '${productName}',
         oneClick: false,
         perMachine: false,
         allowElevation: true,

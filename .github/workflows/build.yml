@@ -235,6 +235,33 @@ jobs:
         id: artifacts
         run: node scripts/verify-release-artifacts.cjs ${{ matrix.name }}
 
+      - name: Verify Windows uninstall entry on install and update
+        if: matrix.name == 'windows'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $installer = Resolve-Path "release/PiTTY-$env:VERSION-win-x64.exe"
+          $root = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+          function Install-AndCheck {
+            $process = Start-Process $installer -ArgumentList '/S', '/currentuser' -PassThru -Wait
+            if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+            $entries = @(Get-ItemProperty "$root\*" | Where-Object DisplayName -like 'PiTTY*')
+            if ($entries.Count -ne 1) { throw "Expected one PiTTY entry, got $($entries.Count)" }
+            $entry = $entries[0]
+            Write-Host "$($entry.DisplayName) | $($entry.Publisher) | $($entry.DisplayVersion)"
+            if ($entry.DisplayName -cne 'PiTTY' -or $entry.Publisher -cne 'AENERV7' -or $entry.DisplayVersion -cne $env:VERSION) {
+              throw 'Incorrect Windows uninstall metadata'
+            }
+            return $entry.PSPath
+          }
+
+          # Simulate stale metadata on this disposable Windows runner.
+          $key = Install-AndCheck
+          Set-ItemProperty $key DisplayName 'PiTTY 0.0.0'
+          Set-ItemProperty $key Publisher 'aenerv7'
+          Set-ItemProperty $key DisplayVersion '0.0.0'
+          if ((Install-AndCheck) -ne $key) { throw 'Uninstall key changed during update' }
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
