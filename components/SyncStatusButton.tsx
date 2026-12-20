@@ -14,9 +14,7 @@ import React, { useState } from 'react';
 import {
     Cloud,
     CloudOff,
-    Github,
     Loader2,
-    Plug,
     RefreshCw,
     Settings,
     X,
@@ -26,8 +24,7 @@ import {
     Server,
 } from 'lucide-react';
 import { useCloudSync } from '../application/state/useCloudSync';
-import { isProviderReadyForSync, type CloudProvider, formatSyncDateTime } from '../domain/sync';
-import { isPluginCloudProviderId } from '../domain/cloudProviderIds';
+import { firstReadyProvider, type CloudProvider, formatSyncDateTime } from '../domain/sync';
 import { useI18n } from '../application/i18n/I18nProvider';
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
@@ -43,39 +40,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 // Provider Icons
 // ============================================================================
 
-const GoogleDriveIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5H23L16.45 3.5H9.44zM8 15l-3.43 6h13.72l3.43-6H8z" />
-    </svg>
-);
-
-const OneDriveIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M10.5 18.5c0 .55-.45 1-1 1h-5c-2.21 0-4-1.79-4-4 0-1.86 1.28-3.41 3-3.86v-.14c0-2.21 1.79-4 4-4 1.1 0 2.1.45 2.82 1.18A5.003 5.003 0 0 1 15 4c2.76 0 5 2.24 5 5 0 .16 0 .32-.02.47A4.5 4.5 0 0 1 24 13.5c0 2.49-2.01 4.5-4.5 4.5h-8c-.55 0-1-.45-1-1s.45-1 1-1h8c1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5H19c-.28 0-.5-.22-.5-.5 0-2.21-1.79-4-4-4-1.87 0-3.44 1.28-3.88 3.02-.09.37-.41.63-.79.63-1.66 0-3 1.34-3 3v.5c0 .28-.22.5-.5.5-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5h5c.55 0 1 .45 1 1z" />
-    </svg>
-);
-
 const providerIcons: Partial<Record<CloudProvider, React.ReactNode>> = {
-    github: <Github size={16} />,
-    google: <GoogleDriveIcon className="w-4 h-4" />,
-    onedrive: <OneDriveIcon className="w-4 h-4" />,
     webdav: <Server size={16} />,
     s3: <Database size={16} />,
 };
 
 const providerNames: Partial<Record<CloudProvider, string>> = {
-    github: 'GitHub Gist',
-    google: 'Google Drive',
-    onedrive: 'OneDrive',
     webdav: 'WebDAV',
     s3: 'S3 Compatible',
 };
-
-const resolveProviderIcon = (provider: CloudProvider): React.ReactNode =>
-    providerIcons[provider] ?? <Plug size={16} />;
-
-const resolveProviderName = (provider: CloudProvider): string =>
-    providerNames[provider] ?? provider;
 
 // ============================================================================
 // Status Dot Component
@@ -131,21 +104,7 @@ export const SyncStatusButton: React.FC<SyncStatusButtonProps> = ({
 
     // State is now automatically synced via useSyncExternalStore - no manual refresh needed
 
-    // Get connected provider (built-ins first, then any namespaced plugin provider).
-    const getConnectedProvider = (): CloudProvider | null => {
-        const preferred: CloudProvider[] = ['github', 'google', 'onedrive', 'webdav', 's3'];
-        for (const id of preferred) {
-            const conn = sync.providers[id];
-            if (conn && isProviderReadyForSync(conn)) return id;
-        }
-        for (const [id, conn] of Object.entries(sync.providers)) {
-            if (preferred.includes(id as CloudProvider)) continue;
-            if (conn && isProviderReadyForSync(conn)) return id as CloudProvider;
-        }
-        return null;
-    };
-
-    const connectedProvider = getConnectedProvider();
+    const connectedProvider = firstReadyProvider(sync.providers);
     const providerConnection = connectedProvider ? sync.providers[connectedProvider] : null;
 
     const hasVersionMismatch = sync.hasAnyConnectedProvider
@@ -298,24 +257,14 @@ export const SyncStatusButton: React.FC<SyncStatusButtonProps> = ({
                             {connectedProvider && providerConnection && (
                                 <div className="flex items-center gap-3 p-2 rounded-lg bg-muted/30">
                                     <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                        {resolveProviderIcon(connectedProvider)}
+                                        {providerIcons[connectedProvider]}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm font-medium">{resolveProviderName(connectedProvider)}</span>
+                                            <span className="text-sm font-medium">{providerNames[connectedProvider]}</span>
                                             <StatusIndicator status={overallStatus} />
                                         </div>
                                         <div className="flex items-center gap-2 mt-0.5">
-                                            {providerConnection.account?.avatarUrl
-                                              && connectedProvider
-                                              && !isPluginCloudProviderId(connectedProvider) && (
-                                                <img
-                                                    src={providerConnection.account.avatarUrl}
-                                                    alt=""
-                                                    className="w-4 h-4 rounded-full"
-                                                    referrerPolicy="no-referrer"
-                                                />
-                                            )}
                                             <span className="text-xs text-muted-foreground truncate">
                                                 {providerConnection.account?.name ||
                                                   providerConnection.account?.email ||

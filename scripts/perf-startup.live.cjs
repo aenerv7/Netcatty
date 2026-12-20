@@ -8,7 +8,7 @@
  *   npm run perf:startup -- --runs 10 --hosts 2000
  *
  * Every run launches Electron against an isolated, throwaway profile
- * (--user-data-dir) so the user's own data, sessions and running Netcatty are
+ * (--user-data-dir) so the user's own data, sessions and running PiTTY are
  * never touched. ssh:// deep-link registration is disabled in that profile
  * before the first launch, so the dev Electron binary never becomes the OS
  * protocol handler. The app records its own timeline through

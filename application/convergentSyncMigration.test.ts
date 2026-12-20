@@ -103,12 +103,12 @@ test('preparation seeds a trusted baseline for an unchanged v1 provider', async 
   const manager = {
     isUnlocked: () => true,
     getAllProviders: () => ({
-      github: { provider: 'github', status: 'connected' },
+      webdav: { provider: 'webdav', status: 'connected' },
     }),
     loadConvergentProviderBaseline: async () => null,
     loadSyncBase: async () => null,
     downloadFromProvider: async () => ({
-      provider: 'github',
+      provider: 'webdav',
       payload: remotePayload,
       remoteFile: {
         meta: {
@@ -134,7 +134,7 @@ test('preparation seeds a trusted baseline for an unchanged v1 provider', async 
   assert.equal(prepared.plan.preview.canInitialize, true);
   assert.equal(prepared.providerBaselines.length, 1);
   const baseline = prepared.providerBaselines[0]!;
-  assert.equal(baseline.provider, 'github');
+  assert.equal(baseline.provider, 'webdav');
   assert.equal(baseline.remoteVersion, 7);
   assert.equal(baseline.remoteDeviceId, 'legacy-device');
   assert.deepEqual(baseline.materializedPayload, remotePayload);
@@ -239,10 +239,10 @@ test('initialization applies a concurrent provider merge before releasing the mi
       assert.equal(lockHeld, true);
       await applyPayload(mergedPayload, async () => {});
       return new Map([[
-        'github',
+        'webdav',
         {
           success: true,
-          provider: 'github',
+          provider: 'webdav',
           action: 'merge',
           mergedPayload,
           mergedPayloadApplied: true,
@@ -333,7 +333,7 @@ test('blocked previews cannot enter the protected initialization transaction', a
   const plan = planConvergentSyncMigration({
     localPayload,
     localTrustedBaseline: null,
-    providers: [{ provider: 'github', status: 'unavailable', message: 'offline' }],
+    providers: [{ provider: 'webdav', status: 'unavailable', message: 'offline' }],
     deviceId: 'device-a',
     now: NOW,
   });

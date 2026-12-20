@@ -3,9 +3,11 @@ const { randomUUID } = require("node:crypto");
 /**
  * Dirty-editor guard helper.
  *
- * The before-quit handler (`electron/main.cjs`) asks the renderer whether
- * any SFTP editor tab has unsaved changes before letting the process exit.
- * This module centralizes that one-shot request/response round-trip.
+ * Both the before-quit handler (electron/main.cjs) and the auto-update install
+ * handler (electron/bridges/autoUpdateBridge.cjs) need to ask the renderer
+ * whether any SFTP editor tab has unsaved changes before letting the process
+ * exit. This module centralizes that one-shot request/response round-trip so
+ * the two call sites stay in sync (#1215).
  *
  * The renderer side lives in application/app/useAppStartupEffects.ts: it
  * listens for "app:query-dirty-editors" and replies on

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { parse } = require("yaml");
 
 const workflowsDir = path.join(__dirname, "..", ".github", "workflows");
 const readWorkflow = (name) => fs.readFileSync(path.join(workflowsDir, name), "utf8");
@@ -15,10 +16,6 @@ const appBuilderPatch = fs.readFileSync(
 );
 const windowsEtBuild = fs.readFileSync(
   path.join(__dirname, "build-et", "build-windows.ps1"),
-  "utf8",
-);
-const homebrewBump = fs.readFileSync(
-  path.join(__dirname, "..", ".github", "scripts", "bump-homebrew-cask.sh"),
   "utf8",
 );
 
@@ -69,7 +66,7 @@ const triggersPackageValidation = (filePath) => {
 };
 
 test("PR validation runs once per commit and includes a production build", () => {
-  assert.match(testWorkflow, /push:\s*\n\s*branches:\s*\n\s*- main/);
+  assert.deepEqual(parse(testWorkflow).on.push.branches, parse(buildWorkflow).on.push.branches);
   assert.doesNotMatch(testWorkflow, /branches:\s*\n\s*- "\*\*"/);
   assert.match(testWorkflow, /name: lint-and-test\s*\n\s*runs-on: ubuntu-latest\s*\n\s*timeout-minutes: 20/);
   assert.match(testWorkflow, /- name: Lint\s*\n\s*run: npm run lint/);
@@ -99,7 +96,7 @@ test("manual package validations do not share push concurrency", () => {
 });
 
 test("package validation avoids duplicate branch runs and scopes PR builds", () => {
-  assert.match(buildWorkflow, /push:\s*\n\s*branches:\s*\n\s*- main/);
+  assert.deepEqual(parse(buildWorkflow).on.push.branches, ["[0-9]+.[0-9]+.[0-9]+"]);
   assert.doesNotMatch(buildWorkflow, /branches:\s*\n\s*- "\*\*"/);
   assert.match(buildWorkflow, /pull_request:\s*\n\s*paths:/);
   assert.doesNotMatch(buildWorkflow, /\n  dedupe:/);
@@ -111,8 +108,8 @@ test("package validation avoids duplicate branch runs and scopes PR builds", () 
     "scripts/afterPackMacUuid.cjs",
     "scripts/beforePackCursorSdk.cjs",
     "scripts/nodePtyConptyPatch.cjs",
-    "scripts/patch-xterm-macos-column-selection.cjs",
-    "scripts/linux/**",
+    "scripts/patch-xterm-*.cjs",
+    "scripts/verify-release-artifacts.cjs",
     "skills/**",
   ]) {
     assert.ok(buildWorkflow.includes(`- "${packagedInput}"`), `${packagedInput} must trigger package validation`);
@@ -144,7 +141,7 @@ test("package validation avoids duplicate branch runs and scopes PR builds", () 
     "electron/shared/protocol.cjs",
     "electron/mcp/server.cjs",
     "electron/plugins/pluginManager.cjs",
-    "scripts/linux/after-install.tpl",
+    "scripts/patch-xterm-macos-column-selection.cjs",
   ]) {
     assert.equal(triggersPackageValidation(packagedPath), true, `${packagedPath} must trigger package validation`);
   }
@@ -160,8 +157,8 @@ test("package validation avoids duplicate branch runs and scopes PR builds", () 
 });
 
 test("packaging matrix caches Electron downloads and omits slow feature-specific live tests", () => {
-  const packageMatrix = buildWorkflow.match(/\n  build:\n[\s\S]*?(?=\n  build-linux-x64:)/);
-  assert.ok(packageMatrix, "build matrix job must exist before build-linux-x64");
+  const packageMatrix = buildWorkflow.match(/\n  build:\n[\s\S]*?(?=\n  release:)/);
+  assert.ok(packageMatrix, "build matrix job must exist before release");
   assert.match(packageMatrix[0], /Restore Electron download cache/);
   assert.match(packageMatrix[0], /actions\/cache@v6/);
   for (const removedStep of [
@@ -183,98 +180,19 @@ test("package downloads use bounded retries and reusable caches", () => {
   assert.equal(
     (buildWorkflow.match(/restore-keys:\s*\|\s*\n\s*electron-\$\{\{ runner\.os \}\}-\$\{\{ runner\.arch \}\}-/g) ?? [])
       .length,
-    3,
-    "all package jobs must reuse compatible Electron downloads after lockfile changes",
-  );
-
-  const linuxX64 = buildWorkflow.match(/\n  build-linux-x64:\n[\s\S]*?(?=\n  build-linux-arm64:)/)?.[0];
-  const linuxArm64 = buildWorkflow.match(/\n  build-linux-arm64:\n[\s\S]*?(?=\n  release:)/)?.[0];
-  assert.ok(linuxX64, "Linux x64 package job must be readable");
-  assert.ok(linuxArm64, "Linux arm64 package job must be readable");
-  assert.match(linuxX64, /image: quay\.io\/almalinuxorg\/almalinux:8/);
-  assert.match(linuxX64, /dnf -y --setopt=retries=4 --setopt=timeout=30 install/);
-  assert.match(
-    linuxX64,
-    /curl -fsSL --retry 4 --retry-connrefused --connect-timeout 20 --max-time 300/g,
-  );
-  assert.match(linuxArm64, /apt-get -o Acquire::Retries=4 update/);
-  assert.match(
-    linuxArm64,
-    /name: Install build dependencies\s*\n\s*shell: bash\s*\n\s*run: \|\s*\n\s*set -euo pipefail/,
-  );
-  assert.match(linuxArm64, /apt-get -o Acquire::Retries=4 install -y/);
-  assert.match(
-    linuxArm64,
-    /curl -fsSL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 300/,
+    1,
+    "the package matrix must reuse compatible Electron downloads after lockfile changes",
   );
 });
 
-test("stable releases propose Nix metadata through a pull request", () => {
-  const nixJob = buildWorkflow.match(/\n  update-nix-release:\n[\s\S]*?(?=\n  homebrew-tap:)/);
-  assert.ok(nixJob, "update-nix-release job must exist before homebrew-tap");
-  assert.doesNotMatch(nixJob[0], /git push origin HEAD:\$\{\{ github\.event\.repository\.default_branch \}\}/);
-  assert.match(nixJob[0], /gh pr create/);
-  assert.ok(
-    nixJob[0].includes("GH_TOKEN: ${{ secrets.TRIAGE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}"),
-    "Nix PR creation must prefer the triage-capable token and safely fall back to the job token",
-  );
-  assert.ok(
-    nixJob[0].includes("token: ${{ secrets.RELEASE_TOKEN }}"),
-    "Nix branch pushes must keep using the release token",
-  );
-  assert.match(nixJob[0], /automation\/nix-release-/);
-  assert.match(nixJob[0], /candidate_tree/);
-  assert.match(nixJob[0], /remote_tree/);
-  assert.match(nixJob[0], /branch_prefix/);
-  assert.match(nixJob[0], /headRefName/);
-  assert.match(nixJob[0], /headRepositoryOwner\.login == \$owner/);
-  assert.match(nixJob[0], /desired_nix_blob="\$\(git hash-object -w nix\/release\.nix\)"/);
-  assert.match(nixJob[0], /existing_branch/);
-  assert.match(nixJob[0], /refs\/heads\/\$\{existing_branch\}/);
-  assert.match(nixJob[0], /git cat-file blob "\$desired_nix_blob" > nix\/release\.nix/);
-  assert.match(nixJob[0], /git diff --quiet -- nix\/release\.nix/);
-  assert.match(nixJob[0], /while IFS='\|' read -r existing existing_branch/);
-  assert.match(nixJob[0], /done <<<"\$existing_prs"/);
-  assert.doesNotMatch(nixJob[0], /\.\[0\] \/\//);
-  assert.match(
-    nixJob[0],
-    /--force-with-lease="refs\/heads\/\$\{existing_branch\}:\$\{remote_before\}"/,
-  );
-  assert.match(nixJob[0], /origin "HEAD:\$\{existing_branch\}"/);
-  assert.match(nixJob[0], /gh api --method GET "repos\/\$\{GITHUB_REPOSITORY\}\/pulls"/);
-  assert.match(nixJob[0], /-f head="\$\{REPO_OWNER\}:\$\{branch\}"/);
-  assert.doesNotMatch(nixJob[0], /gh pr list[^\n]*--head "\$\{REPO_OWNER\}:/);
-  assert.match(nixJob[0], /\.headRefName == \$prefix/);
-  assert.doesNotMatch(
-    nixJob[0],
-    /\.headRefName \| startswith\(\$prefix\)/,
-    "v1.2.30 must not be treated as a v1.2.3 metadata branch",
-  );
-  assert.match(nixJob[0], /test\("\^\[0-9\]\+-\[0-9\]\+\$"\)/);
-  assert.match(nixJob[0], /suffix=.*branch_prefix/);
-  assert.match(nixJob[0], /\[\[ "\$suffix" =~ \^\[0-9\]\+-\[0-9\]\+\$ \]\]/);
-  assert.match(nixJob[0], /ls-remote --heads origin "refs\/heads\/\$\{branch_prefix\}\*"/);
-  assert.match(nixJob[0], /GITHUB_RUN_ID/);
-  assert.match(nixJob[0], /--force-with-lease="refs\/heads\/\$\{branch\}:"/);
-  assert.doesNotMatch(nixJob[0], /--force-with-lease="\$\{branch\}:\$\{expected\}"/);
-  assert.ok(
-    nixJob[0].indexOf('gh pr list') < nixJob[0].indexOf('git switch -C'),
-    "an existing Nix PR must be reused before rebuilding its branch",
-  );
+test("PiTTY releases do not publish to downstream package managers", () => {
+  assert.doesNotMatch(buildWorkflow, /update-nix-release|homebrew-tap|bump-homebrew-cask/);
 });
 
-test("Homebrew tap updates retry push races without downgrading newer releases", () => {
-  assert.match(homebrewBump, /MAX_PUSH_ATTEMPTS/);
-  assert.match(homebrewBump, /version_is_newer/);
-  assert.match(homebrewBump, /git fetch --depth=1 origin main/);
-  assert.match(homebrewBump, /git switch -C main origin\/main/);
-  assert.match(homebrewBump, /for \(\(attempt=1; attempt<=MAX_PUSH_ATTEMPTS; attempt\+\+\)\)/);
-  assert.match(homebrewBump, /if version_is_newer "\$current_version" "\$VERSION"/);
-  assert.match(homebrewBump, /if push_output="\$\(git push origin HEAD:main 2>&1\)"/);
-  assert.match(homebrewBump, /grep -Eqi 'non-fast-forward\|fetch first' <<<"\$push_output"/);
-  assert.doesNotMatch(homebrewBump, /2> >\(tee/);
-  assert.match(homebrewBump, /Tap already has newer version/);
-  assert.match(homebrewBump, /Push raced with another release/);
+test("no legacy upstream installer or publication entrypoints remain", () => {
+  for (const file of ["flake.nix", ".github/scripts/bump-homebrew-cask.sh", ".github/scripts/update-nix-release.js"]) {
+    assert.equal(fs.existsSync(path.join(__dirname, "..", file)), false, file);
+  }
 });
 
 test("ET binary validation runs once and retries transient container pulls", () => {

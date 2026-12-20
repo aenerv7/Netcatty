@@ -496,7 +496,7 @@ const SftpViewInner: React.FC<SftpViewProps> = ({
         } catch {
           // Show the localized error below.
         }
-        toast.error(t("sftp.transfers.openTargetFolderError"), "SFTP");
+        toast.error(t("sftp.transfers.openTargetFolderError"), t("terminal.layer.sftp"));
         return;
       }
 
@@ -517,9 +517,9 @@ const SftpViewInner: React.FC<SftpViewProps> = ({
       if (!isConcreteTransferTargetPath(task)) return;
       try {
         await navigator.clipboard.writeText(task.targetPath);
-        toast.success(t("sftp.transfers.copyTargetPathSuccess"), "SFTP");
+        toast.success(t("sftp.transfers.copyTargetPathSuccess"), t("terminal.layer.sftp"));
       } catch {
-        toast.error(t("sftp.transfers.copyTargetPathError"), "SFTP");
+        toast.error(t("sftp.transfers.copyTargetPathError"), t("terminal.layer.sftp"));
       }
     },
     [t],
@@ -671,6 +671,8 @@ const SftpViewInner: React.FC<SftpViewProps> = ({
                 >
                   <SftpPaneView
                     side="left"
+                    switchFileProtocol={sftp.switchFileProtocol}
+                    transfersActive={sftp.activeTransfersCount > 0}
                     pane={pane}
                     dialogActionScopeId={dialogActionScopeIdRef.current}
                     sftpDefaultViewMode={sftpDefaultViewMode}
@@ -724,6 +726,8 @@ const SftpViewInner: React.FC<SftpViewProps> = ({
                 >
                   <SftpPaneView
                     side="right"
+                    switchFileProtocol={sftp.switchFileProtocol}
+                    transfersActive={sftp.activeTransfersCount > 0}
                     pane={pane}
                     dialogActionScopeId={dialogActionScopeIdRef.current}
                     sftpDefaultViewMode={sftpDefaultViewMode}

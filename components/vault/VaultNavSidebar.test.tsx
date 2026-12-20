@@ -451,12 +451,12 @@ test('VaultNavSidebar renders plugin view badges in expanded and collapsed modes
     {
       id: MONITOR_PLUGIN,
       label: 'Monitor',
-      ariaLabel: 'Monitor — Netcatty Monitor',
-      tooltip: 'Monitor — Netcatty Monitor',
+      ariaLabel: 'Monitor — PiTTY Monitor',
+      tooltip: 'Monitor — PiTTY Monitor',
       icon: <span data-icon="monitor" />,
       locked: false,
       pluginViewId: 'com.binaricat.netcatty-monitor.workbench',
-      pluginName: 'Netcatty Monitor',
+      pluginName: 'PiTTY Monitor',
       badge: {
         pluginId: 'com.binaricat.netcatty-monitor',
         viewId: 'com.binaricat.netcatty-monitor.workbench',
@@ -468,12 +468,12 @@ test('VaultNavSidebar renders plugin view badges in expanded and collapsed modes
     {
       id: DB_PLUGIN,
       label: 'Database',
-      ariaLabel: 'Database — Netcatty Database',
-      tooltip: 'Database — Netcatty Database',
+      ariaLabel: 'Database — PiTTY Database',
+      tooltip: 'Database — PiTTY Database',
       icon: <span data-icon="database" />,
       locked: false,
       pluginViewId: 'com.binaricat.netcatty-database.main',
-      pluginName: 'Netcatty Database',
+      pluginName: 'PiTTY Database',
       badge: {
         pluginId: 'com.binaricat.netcatty-database',
         viewId: 'com.binaricat.netcatty-database.main',
@@ -535,7 +535,7 @@ test('VaultNavSidebar renders plugin view badges in expanded and collapsed modes
     assert.equal(monitorBadge.getAttribute('data-plugin-view-badge-tone'), 'danger');
     assert.equal(
       monitorRow.querySelector('button')?.getAttribute('aria-label'),
-      'Monitor — Netcatty Monitor (3 critical alerts)',
+      'Monitor — PiTTY Monitor (3 critical alerts)',
     );
 
     const dbBadge = document.querySelector<HTMLElement>(`[data-vault-nav-item="${DB_PLUGIN}"] [data-plugin-view-badge]`)!;

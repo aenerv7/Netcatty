@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const manager = require("../windowManager.cjs");
 
-const app = { name: "Netcatty Beta" };
+const app = { name: "PiTTY Beta" };
 const Menu = { buildFromTemplate: (template) => template };
 
 function labels(menu) {
@@ -22,21 +22,21 @@ test("macOS application menu follows language changes without losing native role
     setLanguage(null, "zh-CN");
     const [application, edit, view, window] = menu;
     assert.deepEqual(application.submenu.filter((item) => item.role).map(({ role, label }) => [role, label]), [
-      ["about", "关于 Netcatty Beta"],
-      ["hide", "隐藏 Netcatty Beta"],
+      ["about", "关于 PiTTY Beta"],
+      ["hide", "隐藏 PiTTY Beta"],
       ["hideOthers", "隐藏其他应用"],
       ["unhide", "全部显示"],
-      ["quit", "退出 Netcatty Beta"],
+      ["quit", "退出 PiTTY Beta"],
     ]);
     assert.equal(edit.submenu.find((item) => item.role === "copy").label, "拷贝");
     assert.equal(view.submenu.find((item) => item.accelerator === "Alt+CommandOrControl+I").label, "切换开发者工具");
     assert.equal(window.submenu.find((item) => item.role === "minimize").label, "最小化");
 
     setLanguage(null, "es-MX");
-    assert.equal(menu[0].submenu[0].label, "Acerca de Netcatty Beta");
+    assert.equal(menu[0].submenu[0].label, "Acerca de PiTTY Beta");
     assert.equal(menu[1].label, "Edición");
     setLanguage(null, "unknown");
-    assert.equal(menu[0].submenu[0].label, "About Netcatty Beta");
+    assert.equal(menu[0].submenu[0].label, "About PiTTY Beta");
   } finally {
     setLanguage(null, "en");
   }

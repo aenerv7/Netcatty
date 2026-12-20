@@ -864,7 +864,9 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
 
   const getOverflowTabs = (): OverflowTab[] => {
     const tabs: OverflowTab[] = [{ id: 'vault', label: 'Vaults' }];
-    if (showSftpTab) tabs.push({ id: 'sftp', label: 'SFTP' });
+    if (showSftpTab) {
+      tabs.push({ id: 'sftp', label: t('terminal.layer.sftp') });
+    }
     for (const item of orderedTabItems) {
       if (!item) continue;
       const { id } = item;
@@ -1172,7 +1174,7 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
           {showSftpTab && (
             <RootTopTab
               tabId="sftp"
-              label="SFTP"
+              label={t('terminal.layer.sftp')}
               icon={SFTP_TAB_ICON}
               className="rounded-t-md"
               compact={rootTabsCompact}

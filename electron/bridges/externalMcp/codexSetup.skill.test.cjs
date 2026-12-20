@@ -57,7 +57,7 @@ async function withSetup({ initiallyConfigured = false, prepareHome } = {}, run)
   }
 }
 
-test("Add to Codex installs both the MCP entry and Netcatty skill", async () => {
+test("Add to Codex installs both the MCP entry and PiTTY skill", async () => {
   await withSetup({}, async ({ setup, calls, homeDir }) => {
     const result = await setup.addToCodex();
 

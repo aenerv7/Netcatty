@@ -58,11 +58,9 @@ representative at an online or offline event.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported privately to the community leaders responsible for enforcement at
-support@netcatty.com. Please do not report Code of Conduct incidents through
-public GitHub issues.
-All complaints will be reviewed and investigated promptly and fairly.
+Use GitHub's private reporting controls on the offending content in
+[aenerv7/PiTTY](https://github.com/aenerv7/PiTTY). Do not post incident
+details in public issues or discussions.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

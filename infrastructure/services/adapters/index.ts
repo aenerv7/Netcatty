@@ -10,7 +10,7 @@ import type {
   WebDAVConfig,
   S3Config,
 } from '../../../domain/sync';
-import { isBuiltinCloudProvider } from '../../../domain/sync';
+import { assertCloudProviderId } from '../../../domain/cloudProviderIds';
 import type { EncryptedObjectStorage } from '../../../domain/encryptedObjectStorage';
 import {
   cloudAdapterAsEncryptedObjectStorage,
@@ -39,38 +39,15 @@ export interface CloudAdapter {
 
 export type { EncryptedObjectStorage };
 
-/**
- * Create adapter for a specific provider.
- * Built-in providers keep their dedicated adapters. Namespaced plugin provider
- * IDs require an EncryptedObjectStorage factory (plugin host bridge).
- */
 export const createAdapter = async (
   provider: CloudProvider,
-  tokens?: OAuthTokens,
+  _tokens?: OAuthTokens,
   resourceId?: string,
   config?: WebDAVConfig | S3Config,
-  options?: {
-    /** Plugin sync storage factory for namespaced provider IDs. */
-    createPluginStorage?: (providerId: string) => EncryptedObjectStorage | Promise<EncryptedObjectStorage>;
-  },
 ): Promise<CloudAdapter> => {
-  switch (provider) {
-    case 'github': {
-      const { GitHubAdapter } = await import('./GitHubAdapter');
-      return new GitHubAdapter(tokens, resourceId);
-    }
-    case 'google': {
-      const { GoogleDriveAdapter } = await import('./GoogleDriveAdapter');
-      return new GoogleDriveAdapter(tokens, resourceId);
-    }
-    case 'onedrive': {
-      const { OneDriveAdapter } = await import('./OneDriveAdapter');
-      return new OneDriveAdapter(tokens, resourceId);
-    }
+  switch (assertCloudProviderId(provider)) {
     case 'webdav': {
       const { WebDAVAdapter } = await import('./WebDAVAdapter');
-      // Production WebDAV path runs through EncryptedObjectStorage so plugin
-      // providers and WebDAV share one encrypt→write / read→decrypt surface.
       const raw = new WebDAVAdapter(config as WebDAVConfig | undefined, resourceId);
       const storage = cloudAdapterAsEncryptedObjectStorage(raw, 'webdav', {
         capabilities: webdavEncryptedObjectCapabilities(),
@@ -92,27 +69,6 @@ export const createAdapter = async (
       const { S3Adapter } = await import('./S3Adapter');
       return new S3Adapter(config as S3Config | undefined, resourceId);
     }
-    default: {
-      if (isBuiltinCloudProvider(provider)) {
-        throw new Error(`Unknown provider: ${provider}`);
-      }
-      if (!options?.createPluginStorage) {
-        throw new Error(
-          `Plugin sync provider ${provider} is unavailable (missing or not registered)`,
-        );
-      }
-      const storage = await options.createPluginStorage(provider);
-      // Credentials/config already validated by getConnectedAdapter; report
-      // authenticated so the manager reuses this instance across sync calls.
-      // rebindSession: plugin runtimes can restart while availability membership
-      // stays unchanged, so ensureConnected must re-issue connect() with the
-      // saved configuration/credential instead of skipping after the first call.
-      return encryptedObjectStorageAsCloudAdapter(storage, {
-        initiallyAuthenticated: true,
-        resourceId: resourceId ?? null,
-        rebindSession: true,
-      });
-    }
   }
 };
 
@@ -125,11 +81,11 @@ export const asEncryptedObjectStorage = (
   provider: CloudProvider,
   adapter: CloudAdapter,
 ): EncryptedObjectStorage =>
-  cloudAdapterAsEncryptedObjectStorage(adapter, provider, {
+  cloudAdapterAsEncryptedObjectStorage(adapter, assertCloudProviderId(provider), {
     capabilities: provider === 'webdav'
       ? webdavEncryptedObjectCapabilities()
       : {
-        revisions: provider === 'github',
+        revisions: false,
         conditionalWrites: false,
         atomicReplacement: provider === 'webdav' || provider === 's3',
       },

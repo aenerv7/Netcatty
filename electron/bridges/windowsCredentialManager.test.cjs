@@ -134,7 +134,7 @@ describe("createWindowsCredentialManager", () => {
     const manager = createWindowsCredentialManager({
       processImpl: { platform: "win32", env: { SystemRoot: "C:\\Windows" } },
       spawnImpl,
-      scriptPath: "C:\\Netcatty\\windowsCredentialManager.ps1",
+      scriptPath: "C:\\PiTTY\\windowsCredentialManager.ps1",
     });
 
     const res = await manager.write({
@@ -153,7 +153,7 @@ describe("createWindowsCredentialManager", () => {
       "-ExecutionPolicy",
       "Bypass",
       "-File",
-      "C:\\Netcatty\\windowsCredentialManager.ps1",
+      "C:\\PiTTY\\windowsCredentialManager.ps1",
     ]);
     assert.equal(call.args.join(" ").includes(secret), false);
     assert.equal(JSON.stringify(call.options).includes(secret), false);

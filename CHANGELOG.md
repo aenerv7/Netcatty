@@ -1,4 +1,14 @@
-# Changelog
+# PiTTY 更新记录
+
+## 1.2.3（尚未发布）
+
+- 基于 `binaricat/Netcatty` v1.2.3，沿用 [GPL-3.0](LICENSE)。应用 ID 为 `github.aenerv7.pitty`，数据目录和钥匙串条目独立。
+- 文件管理器左右两栏和终端文件面板均可选择 Auto、SFTP 或 SCP。同步仅保留 WebDAV 和 S3。
+- 应用更新改用 [PiTTY Releases](https://github.com/aenerv7/PiTTY/releases)。安装包仅提供 macOS arm64 DMG 和 Windows x64 NSIS EXE，另附更新所需的 macOS ZIP 和元数据。
+
+## 上游历史记录
+
+以下内容记录 Netcatty 当时的行为，不代表 PiTTY 的发布范围或更新策略。
 
 ## [Unreleased] - 2026-03-11
 

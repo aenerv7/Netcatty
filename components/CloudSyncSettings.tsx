@@ -3,7 +3,7 @@
  * 
  * Handles:
  * - Master key setup (gatekeeper screen)
- * - Provider connections (GitHub, Google, OneDrive)
+ * - Provider connections (WebDAV, S3)
  * - Sync status and conflict resolution
  */
 
@@ -23,6 +23,7 @@ import {
     stripSyncPayloadEncryptedCredentials,
 } from '../domain/credentials';
 import {
+    BUILTIN_CLOUD_PROVIDERS,
     isProviderReadyForSync,
     type CloudProvider,
     type ConvergentMigrationPreview,
@@ -121,29 +122,9 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
         return lines.length ? lines.join('\n') : null;
     };
 
-    const getNetworkErrorMessage = (error: unknown, fallback: string): string => {
-        if (!(error instanceof Error)) return fallback;
-        const message = error.message || fallback;
-        if (message.includes('UND_ERR_CONNECT_TIMEOUT') || message.includes('Connect Timeout')) {
-            return t('cloudSync.connect.github.timeout');
-        }
-        if (message.toLowerCase().includes('fetch failed')) {
-            return t('cloudSync.connect.github.networkError');
-        }
-        return message;
-    };
-
     const disconnectOtherProviders = async (current: CloudProvider) => {
-        if (sync.pendingBrowserAuthProvider && sync.pendingBrowserAuthProvider !== current) {
-            toast.info(t('cloudSync.connect.browserCancelled'));
-        }
-        sync.cancelOAuthConnect();
         if (sync.convergentSyncConfig.initialized) return;
-        const providers = new Set<CloudProvider>(['github', 'google', 'onedrive', 'webdav', 's3']);
-        for (const id of Object.keys(sync.providers)) {
-            providers.add(id as CloudProvider);
-        }
-        for (const provider of providers) {
+        for (const provider of BUILTIN_CLOUD_PROVIDERS) {
             if (provider === current) continue;
             const conn = sync.providers[provider];
             if (conn && isProviderReadyForSync(conn)) {
@@ -152,31 +133,8 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
         }
     };
 
-    // GitHub Device Flow state
-    const [showGitHubModal, setShowGitHubModal] = useState(false);
-    const [gitHubUserCode, setGitHubUserCode] = useState('');
-    const [gitHubVerificationUri, setGitHubVerificationUri] = useState('');
-    const [isPollingGitHub, setIsPollingGitHub] = useState(false);
-    const activeGitHubAttemptIdRef = useRef<number | null>(null);
-
     // Conflict modal
     const [showConflictModal, setShowConflictModal] = useState(false);
-
-    // Gist revision history (#679)
-    const [showHistoryModal, setShowHistoryModal] = useState(false);
-    const [historyRevisions, setHistoryRevisions] = useState<Array<{ version: string; date: Date }>>([]);
-    const [historyLoading, setHistoryLoading] = useState(false);
-    const [historyPreview, setHistoryPreview] = useState<{
-      sha: string;
-      payload: SyncPayload;
-      preview: { hostCount: number; keyCount: number; snippetCount: number; noteCount: number; identityCount: number; portForwardingRuleCount: number };
-      deviceName?: string;
-      version?: number;
-    } | null>(null);
-    const [historyPreviewLoading, setHistoryPreviewLoading] = useState(false);
-    const [historyError, setHistoryError] = useState<string | null>(null);
-    const [pendingConnectProvider, setPendingConnectProvider] = useState<CloudProvider | null>(null);
-    const pendingConnectProviderRef = useRef<CloudProvider | null>(null);
 
     const hasConnectingProvider = (Object.values(sync.providers) as Array<{ status: string }>).some(
         (provider) => provider.status === 'connecting'
@@ -184,37 +142,12 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
 
     const isConnectDisabled = (provider: CloudProvider): boolean => {
         const connection = sync.providers[provider];
-        if (pendingConnectProvider && pendingConnectProvider !== provider) {
-            return true;
-        }
-        if (pendingConnectProvider === provider) {
-            return true;
-        }
         if (hasConnectingProvider && connection?.status !== 'connecting') {
             return true;
-        }
-        // Never-connected plugin providers still honor the single-provider gate.
-        if (!connection) {
-            return !sync.convergentSyncConfig.initialized && sync.hasAnyConnectedProvider;
         }
         return !sync.convergentSyncConfig.initialized
             && sync.hasAnyConnectedProvider
             && !isProviderReadyForSync(connection);
-    };
-
-    const beginPendingConnect = (provider: CloudProvider): boolean => {
-        if (pendingConnectProviderRef.current) {
-            return false;
-        }
-        pendingConnectProviderRef.current = provider;
-        setPendingConnectProvider(provider);
-        return true;
-    };
-
-    const endPendingConnect = (provider: CloudProvider) => {
-        if (pendingConnectProviderRef.current !== provider) return;
-        pendingConnectProviderRef.current = null;
-        setPendingConnectProvider((current) => (current === provider ? null : current));
     };
 
     // Change master key dialog
@@ -463,97 +396,7 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
         return () => clearTimeout(t);
     }, [sync.securityState, sync.hasAnyConnectedProvider, sync.autoSyncEnabled]);
 
-    // Connect GitHub (disconnect others first - single provider only)
-    const handleConnectGitHub = async () => {
-        if (!beginPendingConnect('github')) return;
-        const cancelController = new AbortController();
-        let authAttemptId: number | null = null;
-        try {
-            await disconnectOtherProviders('github');
-            const deviceFlow = await sync.connectGitHub();
-            authAttemptId = deviceFlow.authAttemptId ?? null;
-            activeGitHubAttemptIdRef.current = authAttemptId;
-            setGitHubUserCode(deviceFlow.userCode);
-            setGitHubVerificationUri(deviceFlow.verificationUri);
-            setShowGitHubModal(true);
-            setIsPollingGitHub(true);
-
-            await sync.completeGitHubAuth(
-                deviceFlow.deviceCode,
-                deviceFlow.interval,
-                deviceFlow.expiresAt,
-                () => { }, // onPending callback
-                cancelController.signal,
-                authAttemptId ?? undefined
-            );
-
-            if (activeGitHubAttemptIdRef.current === authAttemptId) {
-                activeGitHubAttemptIdRef.current = null;
-                setIsPollingGitHub(false);
-                setShowGitHubModal(false);
-            }
-            toast.success(t('cloudSync.connect.github.success'));
-        } catch (error) {
-            if (activeGitHubAttemptIdRef.current === authAttemptId) {
-                activeGitHubAttemptIdRef.current = null;
-                setIsPollingGitHub(false);
-                setShowGitHubModal(false);
-            }
-            const message = getNetworkErrorMessage(error, t('common.unknownError'));
-            if (!message.toLowerCase().includes('cancelled')) {
-                toast.error(message, t('cloudSync.connect.github.failedTitle'));
-            }
-        } finally {
-            cancelController.abort();
-            if (activeGitHubAttemptIdRef.current == null) {
-                endPendingConnect('github');
-            }
-        }
-    };
-
-    // Connect Google (disconnect others first - single provider only)
-    const handleConnectGoogle = async () => {
-        if (!beginPendingConnect('google')) return;
-        try {
-            await disconnectOtherProviders('google');
-            await sync.connectGoogle();
-            // Note: Auth flow is handled automatically by oauthBridge
-            toast.info(t('cloudSync.connect.browserContinue'));
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : t('common.unknownError');
-            // Don't show toast for user-initiated cancellation (popup closed)
-            if (!msg.includes('cancelled')) {
-                toast.error(msg, t('cloudSync.connect.google.failedTitle'));
-            }
-        } finally {
-            endPendingConnect('google');
-        }
-    };
-
-    // Connect OneDrive (disconnect others first - single provider only)
-    const handleConnectOneDrive = async () => {
-        if (!beginPendingConnect('onedrive')) return;
-        try {
-            await disconnectOtherProviders('onedrive');
-            await sync.connectOneDrive();
-            // Note: Auth flow is handled automatically by oauthBridge
-            toast.info(t('cloudSync.connect.browserContinue'));
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : t('common.unknownError');
-            // Don't show toast for user-initiated cancellation (popup closed)
-            if (!msg.includes('cancelled')) {
-                toast.error(msg, t('cloudSync.connect.onedrive.failedTitle'));
-            }
-        } finally {
-            endPendingConnect('onedrive');
-        }
-    };
-
     const openWebdavDialog = () => {
-        if (sync.pendingBrowserAuthProvider) {
-            toast.info(t('cloudSync.connect.browserCancelled'));
-        }
-        sync.cancelOAuthConnect();
         const config = sync.providers.webdav.config as WebDAVConfig | undefined;
         setWebdavEndpoint(config?.endpoint || '');
         setWebdavAuthType(config?.authType || 'basic');
@@ -568,10 +411,6 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
     };
 
     const openS3Dialog = () => {
-        if (sync.pendingBrowserAuthProvider) {
-            toast.info(t('cloudSync.connect.browserCancelled'));
-        }
-        sync.cancelOAuthConnect();
         const config = sync.providers.s3.config as S3Config | undefined;
         setS3Endpoint(config?.endpoint || '');
         setS3Region(config?.region || '');
@@ -711,9 +550,6 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
 
             if (result.success) {
                 const providerDisplayNames: Partial<Record<CloudProvider, string>> = {
-                    github: 'GitHub Gist',
-                    google: 'Google Drive',
-                    onedrive: 'Microsoft OneDrive',
                     webdav: t('cloudSync.provider.webdav'),
                     s3: t('cloudSync.provider.s3'),
                 };
@@ -811,65 +647,6 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
         }
     };
 
-    // -- Gist revision history handlers --
-
-    const handleOpenHistory = async () => {
-        setShowHistoryModal(true);
-        setHistoryLoading(true);
-        setHistoryError(null);
-        setHistoryPreview(null);
-        setHistoryRevisions([]);
-        try {
-            const revisions = await sync.getGistRevisionHistory();
-            setHistoryRevisions(revisions);
-        } catch (err) {
-            setHistoryError(err instanceof Error ? err.message : t('common.unknownError'));
-        } finally {
-            setHistoryLoading(false);
-        }
-    };
-
-    const handlePreviewRevision = async (sha: string) => {
-        setHistoryPreviewLoading(true);
-        setHistoryError(null);
-        try {
-            const result = await sync.downloadGistRevision(sha);
-            if (result) {
-                setHistoryPreview({
-                    sha,
-                    payload: result.payload,
-                    preview: result.preview,
-                    deviceName: result.meta.deviceName,
-                    version: result.meta.version,
-                });
-            } else {
-                setHistoryError(t('cloudSync.revisionHistory.revisionNotFound'));
-            }
-        } catch {
-            // Decrypt failures can manifest as various error types:
-            // "Decryption failed", OperationError, "unable to authenticate
-            // data", AES-GCM tag mismatch, etc. Show the friendly message
-            // for any error originating from the decrypt step; network
-            // errors would have been caught by the fetch layer already.
-            setHistoryError(t('cloudSync.revisionHistory.decryptFailed'));
-        } finally {
-            setHistoryPreviewLoading(false);
-        }
-    };
-
-    const handleRestoreRevision = async () => {
-        if (!historyPreview) return;
-        // Gist revision restore is a destructive "replace local with cloud
-        // snapshot" op — same shape as a local backup restore, same
-        // cross-window race to block.
-        await withRestoreBarrier(async () => {
-            await Promise.resolve(onApplyPayload(historyPreview.payload));
-        });
-        toast.success(t('cloudSync.revisionHistory.restored'));
-        setShowHistoryModal(false);
-        setHistoryPreview(null);
-    };
-
     return (
         <div className="space-y-6">
             {/* Header with status */}
@@ -931,12 +708,8 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
                 resolvedLocale={resolvedLocale}
                 localBackupsRef={localBackupsRef}
                 isConnectDisabled={isConnectDisabled}
-                handleConnectGitHub={handleConnectGitHub}
-                handleConnectGoogle={handleConnectGoogle}
-                handleConnectOneDrive={handleConnectOneDrive}
                 openWebdavDialog={openWebdavDialog}
                 openS3Dialog={openS3Dialog}
-                handleOpenHistory={handleOpenHistory}
                 handleSync={handleSync}
                 onApplyPayload={onApplyPayload}
                 onApplyLocalPayload={onApplyLocalPayload}
@@ -955,33 +728,14 @@ const SyncDashboard: React.FC<SyncDashboardProps> = ({
                 }}
                 onResolveConvergentConflict={handleResolveConvergentConflict}
                 onDowngradeConvergent={handleDowngradeConvergent}
-                disconnectOtherProviders={disconnectOtherProviders}
             />
 
             <CloudSyncDialogs
                 t={t}
                 sync={sync}
-                showGitHubModal={showGitHubModal}
-                gitHubUserCode={gitHubUserCode}
-                gitHubVerificationUri={gitHubVerificationUri}
-                isPollingGitHub={isPollingGitHub}
-                activeGitHubAttemptIdRef={activeGitHubAttemptIdRef}
-                setShowGitHubModal={setShowGitHubModal}
-                setIsPollingGitHub={setIsPollingGitHub}
-                endPendingConnect={endPendingConnect}
                 showConflictModal={showConflictModal}
                 setShowConflictModal={setShowConflictModal}
                 handleResolveConflict={handleResolveConflict}
-                showHistoryModal={showHistoryModal}
-                setShowHistoryModal={setShowHistoryModal}
-                historyError={historyError}
-                historyLoading={historyLoading}
-                historyPreview={historyPreview}
-                setHistoryPreview={setHistoryPreview}
-                historyPreviewLoading={historyPreviewLoading}
-                historyRevisions={historyRevisions}
-                handlePreviewRevision={handlePreviewRevision}
-                handleRestoreRevision={handleRestoreRevision}
                 showWebdavDialog={showWebdavDialog}
                 setShowWebdavDialog={setShowWebdavDialog}
                 webdavEndpoint={webdavEndpoint}

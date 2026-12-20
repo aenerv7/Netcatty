@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useI18n } from "../../application/i18n/I18nProvider";
+import type { SftpStateApi } from "../../application/state/useSftpState";
 import { useExternalEditorSettings } from "../../application/state/useExternalEditorSettings";
 import { getExternalEditorLabel } from "../../domain/externalEditor";
 import { logger } from "../../lib/logger";
@@ -12,6 +13,7 @@ import { useSftpArchiveDialog } from "../../application/state/sftp/useSftpArchiv
 import { SftpPaneEmptyState } from "./SftpPaneEmptyState";
 import { SftpPaneFileList } from "./SftpPaneFileList";
 import { SftpPaneToolbar } from "./SftpPaneToolbar";
+import { SftpProtocolSelect } from "./SftpProtocolSelect";
 import { SftpPaneTreeView } from "./SftpPaneTreeView";
 import {
   useIsSftpPaneActive,
@@ -79,6 +81,9 @@ interface SftpPaneViewProps {
   side: "left" | "right";
   pane: SftpPane;
   dialogActionScopeId: string;
+  switchFileProtocol?: SftpStateApi["switchFileProtocol"];
+  transfersActive?: boolean;
+  sessionSudo?: boolean;
   /** Explicit focus override (used by SftpSidePanel). When omitted, subscribes to sftpFocusStore only while active. */
   isPaneFocused?: boolean;
   sftpDefaultViewMode: 'list' | 'tree';
@@ -99,6 +104,9 @@ const SftpPaneViewInner: React.FC<SftpPaneViewProps> = ({
   side,
   pane,
   dialogActionScopeId,
+  switchFileProtocol,
+  transfersActive,
+  sessionSudo,
   isPaneFocused,
   sftpDefaultViewMode,
   showHeader = true,
@@ -605,6 +613,15 @@ const SftpPaneViewInner: React.FC<SftpPaneViewProps> = ({
       onDrop={handlePaneDrop}
     >
       <SftpPaneToolbar
+        protocolControl={switchFileProtocol && isActive && (
+          <SftpProtocolSelect
+            side={side}
+            pane={pane}
+            sudo={sessionSudo ?? paneHost?.sftpSudo}
+            transfersActive={transfersActive}
+            switchFileProtocol={switchFileProtocol}
+          />
+        )}
         t={t}
         pane={pane}
         onNavigateTo={callbacks.onNavigateTo}
@@ -835,6 +852,13 @@ const sftpPaneViewAreEqual = (
 ): boolean => {
   if (prev.pane !== next.pane) return false;
   if (prev.side !== next.side) return false;
+  if (
+    prev.switchFileProtocol !== next.switchFileProtocol ||
+    prev.transfersActive !== next.transfersActive ||
+    prev.sessionSudo !== next.sessionSudo
+  ) {
+    return false;
+  }
   if (prev.dialogActionScopeId !== next.dialogActionScopeId) return false;
   if (prev.isPaneFocused !== next.isPaneFocused) return false;
   if (prev.showHeader !== next.showHeader) return false;

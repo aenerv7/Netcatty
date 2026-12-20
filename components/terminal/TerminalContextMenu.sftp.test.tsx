@@ -102,7 +102,7 @@ test('SFTP menu opens the clicked pane without a selection and is absent without
     await renderPanes();
     for (const hostId of ['host-b', 'host-a', 'host-b']) {
       await openMenu(hostId);
-      const item = findMenuItem('打开 SFTP');
+      const item = findMenuItem('打开文件管理');
       assert.notEqual(item.getAttribute('aria-disabled'), 'true');
       assert.equal(findMenuItem('复制').getAttribute('aria-disabled'), 'true');
       await act(async () => item.click());
@@ -112,7 +112,7 @@ test('SFTP menu opens the clicked pane without a selection and is absent without
 
     await renderPanes(false);
     await openMenu('host-a');
-    assert.equal(window.document.body.textContent?.includes('打开 SFTP'), false);
+    assert.equal(window.document.body.textContent?.includes('打开文件管理'), false);
   } finally {
     await act(async () => root.unmount());
     await new Promise((resolve) => setTimeout(resolve, 0));

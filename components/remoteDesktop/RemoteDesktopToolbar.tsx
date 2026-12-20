@@ -1638,7 +1638,7 @@ export const RemoteDesktopToolbar: React.FC<RemoteDesktopToolbarProps> = React.m
                 {tr(
                   t,
                   'remoteDesktop.sharedFolders.hint',
-                  'Windows: This PC → <Folder> on Netcatty (\\\\tsclient\\<Name>). Local-only, never synced.',
+                  'Windows: This PC → <Folder> on PiTTY (\\\\tsclient\\<Name>). Local-only, never synced.',
                 )}
               </div>
             </PopoverContent>

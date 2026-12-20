@@ -1,15 +1,10 @@
 /**
  * Cloud provider identity helpers.
  *
- * Built-in providers keep their stable short IDs. Plugin sync Providers use
- * namespaced contribution IDs (e.g. com.example.backup.sync). The manager
- * boundary accepts both without coercing missing plugins away.
+ * Only WebDAV and S3 are active. Legacy IDs still identify stored data.
  */
 
 export const BUILTIN_CLOUD_PROVIDERS = [
-  'github',
-  'google',
-  'onedrive',
   'webdav',
   's3',
 ] as const;
@@ -18,6 +13,8 @@ export type BuiltinCloudProvider = (typeof BUILTIN_CLOUD_PROVIDERS)[number];
 
 /** Built-in short IDs or namespaced plugin contribution IDs. */
 export type CloudProviderId = BuiltinCloudProvider | (string & {});
+
+export const LEGACY_CLOUD_PROVIDERS = ['github', 'google', 'onedrive'] as const;
 
 const BUILTIN_SET = new Set<string>(BUILTIN_CLOUD_PROVIDERS);
 
@@ -36,19 +33,16 @@ export function isPluginCloudProviderId(provider: string): boolean {
   return provider.includes('.');
 }
 
-export function assertCloudProviderId(provider: string): CloudProviderId {
-  if (typeof provider !== 'string' || provider.length < 1 || provider.length > 256) {
-    throw new TypeError('Cloud provider ID is invalid');
-  }
-  if (provider.includes('\0')) {
-    throw new TypeError('Cloud provider ID is invalid');
+export function assertCloudProviderId(provider: string): BuiltinCloudProvider {
+  if (!isBuiltinCloudProvider(provider)) {
+    throw new TypeError('Unsupported or invalid cloud sync provider');
   }
   return provider;
 }
 
 /** localStorage / encrypted local key for a provider connection record. */
 export function providerConnectionStorageKey(provider: CloudProviderId): string {
-  if (isBuiltinCloudProvider(provider)) {
+  if (isBuiltinCloudProvider(provider) || LEGACY_CLOUD_PROVIDERS.some((id) => id === provider)) {
     return `netcatty_provider_${provider}_v1`;
   }
   // Plugin IDs may contain characters unsafe for ad-hoc key templates.

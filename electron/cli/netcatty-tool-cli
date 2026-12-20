@@ -8,12 +8,12 @@ CLI_SCRIPT="$SCRIPT_DIR/netcatty-tool-cli.cjs"
 APP_BIN=""
 if [ -n "${NETCATTY_CLI_ELECTRON_EXEC_PATH:-}" ] && [ -x "${NETCATTY_CLI_ELECTRON_EXEC_PATH}" ]; then
   APP_BIN="${NETCATTY_CLI_ELECTRON_EXEC_PATH}"
-elif [ -x "$SCRIPT_DIR/../../../../MacOS/Netcatty" ]; then
-  APP_BIN="$SCRIPT_DIR/../../../../MacOS/Netcatty"
-elif [ -x "$SCRIPT_DIR/../../../../Netcatty" ]; then
-  APP_BIN="$SCRIPT_DIR/../../../../Netcatty"
-elif [ -x "$SCRIPT_DIR/../../../../netcatty" ]; then
-  APP_BIN="$SCRIPT_DIR/../../../../netcatty"
+elif [ -x "$SCRIPT_DIR/../../../../MacOS/PiTTY" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../MacOS/PiTTY"
+elif [ -x "$SCRIPT_DIR/../../../../PiTTY" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../PiTTY"
+elif [ -x "$SCRIPT_DIR/../../../../pitty" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../pitty"
 fi
 
 if [ -n "$APP_BIN" ]; then
@@ -25,5 +25,5 @@ if command -v node >/dev/null 2>&1; then
   exec node "$CLI_SCRIPT" "$@"
 fi
 
-printf '%s\n' "Failed to locate the bundled Netcatty runtime for netcatty-tool-cli." >&2
+printf '%s\n' "Failed to locate the bundled PiTTY runtime for netcatty-tool-cli." >&2
 exit 1

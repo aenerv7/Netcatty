@@ -75,7 +75,6 @@ test("normal manual and debounced auto-sync upload panel creation, edits and del
     loadSyncBase: manager.loadSyncBase,
     inspectProviderRemote: manager.inspectProviderRemote,
     setPendingLocalSync: manager.setPendingLocalSync,
-    setAvailablePluginSyncProviders: manager.setAvailablePluginSyncProviders,
   };
   manager.getState = () => snapshot;
   manager.loadSyncBase = async () => null;
@@ -91,7 +90,6 @@ test("normal manual and debounced auto-sync upload panel creation, edits and del
     ]);
   };
   manager.setPendingLocalSync = () => {};
-  manager.setAvailablePluginSyncProviders = () => {};
   const panel: MonitorPanel = {
     id: "p",
     name: "Fleet",
@@ -213,14 +211,12 @@ test("pending-sync indication coalesces edit bursts without repeatedly collectin
     loadSyncBase: manager.loadSyncBase,
     inspectProviderRemote: manager.inspectProviderRemote,
     setPendingLocalSync: manager.setPendingLocalSync,
-    setAvailablePluginSyncProviders: manager.setAvailablePluginSyncProviders,
   };
   manager.getState = () => snapshot;
   manager.loadSyncBase = async () => null;
   manager.inspectProviderRemote = async () => ({ remoteFile: null, payload: null, remoteChanged: false });
   const pending: boolean[] = [];
   manager.setPendingLocalSync = (value) => { pending.push(value); };
-  manager.setAvailablePluginSyncProviders = () => {};
   let collects = 0;
   let collectBarrier: Promise<void> | undefined;
   Object.defineProperty(window, "netcatty", { configurable: true, value: {

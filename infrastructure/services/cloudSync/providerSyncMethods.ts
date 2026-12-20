@@ -12,13 +12,11 @@ import { assertConvergentSyncWriteCompatible } from '../../../domain/convergentS
 import { getConvergentSyncLocalConfig } from '../convergentSyncConfig';
 import { syncAllProvidersConvergentlyImpl } from './convergentSyncRuntimeMethods';
 import type { CloudAdapter } from '../adapters';
-import type GitHubAdapter from '../adapters/GitHubAdapter';
 import type {
   CloudProvider,
   ConflictResolution,
   RemoteSyncPayload,
   SyncedFile,
-  SyncFileMeta,
   SyncPayload,
   SyncResult,
 } from '../../../domain/sync';
@@ -733,57 +731,6 @@ export async function downloadFromProviderImpl(this: any,provider: CloudProvider
       });
       throw error;
     }
-  }
-
-export async function getGistRevisionHistoryImpl(this: any): Promise<Array<{ version: string; date: Date }>> {
-    let adapter: GitHubAdapter;
-    try {
-      adapter = await this.getConnectedAdapter('github') as GitHubAdapter;
-    } catch {
-      return [];
-    }
-    if (!adapter.getHistory) return [];
-    return adapter.getHistory();
-  }
-
-export async function downloadGistRevisionImpl(this: any,sha: string): Promise<{
-  payload: SyncPayload;
-  meta: SyncFileMeta;
-  preview: {
-    hostCount: number;
-    keyCount: number;
-    snippetCount: number;
-    noteCount: number;
-    identityCount: number;
-    portForwardingRuleCount: number;
-  };
-} | null> {
-    if (this.state.securityState !== 'UNLOCKED' || !this.masterPassword) {
-      throw new Error('Vault is locked');
-    }
-    let adapter: GitHubAdapter;
-    try {
-      adapter = await this.getConnectedAdapter('github') as GitHubAdapter;
-    } catch {
-      throw new Error('GitHub adapter not available');
-    }
-    if (!adapter.downloadRevision) throw new Error('GitHub adapter not available');
-    const syncedFile = await adapter.downloadRevision(sha);
-    if (!syncedFile) return null;
-
-    const payload = await EncryptionService.decryptPayload(syncedFile, this.masterPassword);
-    return {
-      payload,
-      meta: syncedFile.meta,
-      preview: {
-        hostCount: payload.hosts?.length ?? 0,
-        keyCount: payload.keys?.length ?? 0,
-        snippetCount: payload.snippets?.length ?? 0,
-        noteCount: payload.notes?.length ?? 0,
-        identityCount: payload.identities?.length ?? 0,
-        portForwardingRuleCount: payload.portForwardingRules?.length ?? 0,
-      },
-    };
   }
 
 export async function resolveConflictImpl(this: any,resolution: ConflictResolution): Promise<RemoteSyncPayload | null> {

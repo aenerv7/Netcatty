@@ -112,7 +112,7 @@ class PluginLogService {
   }
   async exportLogs() {
     return this.#manage(async () => {
-      const result = await this.electron.dialog.showSaveDialog({ title: "Export local plugin logs", defaultPath: "netcatty-plugin-logs.jsonl" });
+      const result = await this.electron.dialog.showSaveDialog({ title: "Export local plugin logs", defaultPath: "pitty-plugin-logs.jsonl" });
       if (result.canceled || !result.filePath) return this.status();
       if (path.resolve(result.filePath).startsWith(path.resolve(this.directory) + path.sep)) throw new Error("Choose a destination outside the log folder");
       const task = this.sink.queue.then(async () => {

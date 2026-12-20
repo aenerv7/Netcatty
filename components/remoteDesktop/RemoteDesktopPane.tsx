@@ -1852,7 +1852,7 @@ export const RemoteDesktopPane: React.FC<RemoteDesktopPaneProps> = React.memo(({
               {tr(
                 t,
                 'remoteDesktop.rdp.remoteAppNotice',
-                'This .rdp profile uses RemoteApp mode. Netcatty runs full desktop mode, or you can open it in the system RDP client.',
+                'This .rdp profile uses RemoteApp mode. PiTTY runs full desktop mode, or you can open it in the system RDP client.',
               )}
             </span>
           </div>
@@ -1998,7 +1998,7 @@ export const RemoteDesktopPane: React.FC<RemoteDesktopPaneProps> = React.memo(({
           onPreemptStop={handleAiPreemptStop}
         />
 
-        {/* Connecting Progress Overlay — matches Netcatty TerminalConnectionDialog */}
+        {/* Connecting Progress Overlay — matches PiTTY TerminalConnectionDialog */}
         {status === 'connecting' && !pendingCert && !needsAuthPrompt && (() => {
           const activeStep = resolveProgressStepIndex(stageMessage, Boolean(wsUrl), tunneled);
           const steps = [
@@ -2126,7 +2126,7 @@ export const RemoteDesktopPane: React.FC<RemoteDesktopPaneProps> = React.memo(({
           );
         })()}
 
-        {/* Minimalist Disconnected Overlay — mirrors Netcatty TerminalConnectionDialog */}
+        {/* Minimalist Disconnected Overlay — mirrors PiTTY TerminalConnectionDialog */}
         {status === 'disconnected' && !needsAuthPrompt && !pendingCert && (() => {
           const displayError = sanitizeRemoteDesktopError(disconnectError);
           const hasError = Boolean(displayError);

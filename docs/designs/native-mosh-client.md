@@ -1,13 +1,13 @@
 # Native Cross-Platform Mosh Client
 
 Status: **shipped via [MoshCatty](https://github.com/binaricat/MoshCatty)**
-Related: [#2025](https://github.com/binaricat/Netcatty/issues/2025), [#2072](https://github.com/binaricat/Netcatty/issues/2072)
+Related: upstream #2025, upstream #2072
 
 ## Canonical repository
 
 **https://github.com/binaricat/MoshCatty**
 
-Netcatty only **consumes** `moshcatty-*` release binaries into `resources/mosh/`
+PiTTY only **consumes** `moshcatty-*` release binaries into `resources/mosh/`
 via `scripts/fetch-mosh-binaries.cjs` / `scripts/resolve-mosh-bin-release.cjs`
 (default `MOSH_BIN_REPO=MoshCatty`).
 
@@ -20,14 +20,14 @@ FluentTerminal / `mosh-bin-*` fallback.
 MOSH_KEY=<key> mosh-client <host> <port>
 ```
 
-Netcatty owns SSH bootstrap (`moshHandshake` + PTY), then swaps to the
+PiTTY owns SSH bootstrap (`moshHandshake` + PTY), then swaps to the
 bundled MoshCatty binary under `node-pty`.
 
 | Concern | Owner |
 |---------|--------|
-| SSH auth / `MOSH CONNECT` parse | Netcatty Electron |
+| SSH auth / `MOSH CONNECT` parse | PiTTY Electron |
 | UDP Mosh data plane | MoshCatty binary |
-| Packaging / fetch / electron-builder | Netcatty scripts → MoshCatty releases |
+| Packaging / fetch / electron-builder | PiTTY scripts → MoshCatty releases |
 
 ## Why
 
@@ -38,9 +38,9 @@ one code path on Linux / macOS / Windows (static CRT on Windows).
 ## Linux compatibility floors
 
 MoshCatty Linux release binaries must target the **same glibc floors as
-Netcatty package jobs** (not bare `ubuntu-latest`):
+upstream Netcatty package jobs** (not bare `ubuntu-latest`):
 
-| Target | Netcatty package image | Max GLIBC |
+| Target | PiTTY package image | Max GLIBC |
 |--------|------------------------|-----------|
 | `linux-x64` | `almalinux:8` | 2.28 |
 | `linux-arm64` | `debian:bullseye` | 2.31 |
@@ -51,7 +51,7 @@ assets (they require GLIBC 2.34).
 
 ## MoshCatty compatibility floor
 
-Netcatty requires `moshcatty-0.1.7+`. That release reconstructs each numbered remote state from its declared
+PiTTY requires `moshcatty-0.1.7+`. That release reconstructs each numbered remote state from its declared
 base before display, preventing duplicate characters when parallel updates share a base on high-latency links.
 It builds on the 0.1.6 speculative local echo hardening, the 0.1.5 Diff path, and the 0.1.4 ConPTY fixes.
 Packaging must not resolve or accept an older MoshCatty release.
@@ -64,13 +64,13 @@ Packaging must not resolve or accept an older MoshCatty release.
   `mosh-bin-*` tags, dll/terminfo runtime helpers. Pure MoshCatty only
   (`moshcatty-0.1.1`: ConPTY Ctrl+C + static MSVC CRT).
 - **2026-07-10:** Require `moshcatty-0.1.2+` for Linux glibc floors matching
-  Netcatty (x64 ≤ 2.28, arm64 ≤ 2.31).
+  PiTTY (x64 ≤ 2.28, arm64 ≤ 2.31).
 - **2026-07-11:** Require `moshcatty-0.1.4+` for Windows ConPTY shortcut input;
-  keep Mosh sessions on Netcatty's primary terminal screen so highlighting and
+  keep Mosh sessions on PiTTY's primary terminal screen so highlighting and
   scrollback remain available.
 - **2026-07-11:** Speculative local echo (prediction underlines) lives in
   MoshCatty (`DisplayPipeline`, `MOSH_PREDICTION_DISPLAY`). Version 0.1.6
-  introduced prediction hardening for Netcatty #2121; Netcatty does not
+  introduced prediction hardening for upstream issue #2121; PiTTY does not
   implement prediction in the renderer.
 - **2026-07-12:** Require `moshcatty-0.1.6+` for #2121 prediction; handshake
   failure messaging when `MOSH CONNECT` is missing (#2128).

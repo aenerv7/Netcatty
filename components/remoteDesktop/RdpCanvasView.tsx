@@ -1228,7 +1228,7 @@ export const RdpCanvasView = React.memo(forwardRef<RemoteDesktopCanvasHandle, Rd
               negotiatedSecurityInfo = info;
             }),
           )
-          .extension(new mod.Extension('client_name', 'Netcatty'));
+          .extension(new mod.Extension('client_name', 'PiTTY'));
 
         // RDPDR sandboxed local drive redirection (always attach callback so live hotplug works)
         if (bridgeForRdpdr?.rdpdrOp && rdpdrSessionId) {
@@ -2254,7 +2254,7 @@ export const RdpCanvasView = React.memo(forwardRef<RemoteDesktopCanvasHandle, Rd
             tr(
               t,
               'remoteDesktop.clipboard.dropFolderUnsupported',
-              'Folders are not supported over RDP clipboard. Use SFTP or archive them as a .zip file.',
+              'Folders are not supported over RDP clipboard. Use File Manager or archive them as a .zip file.',
             ),
           );
         }

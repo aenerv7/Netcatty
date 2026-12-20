@@ -1,9 +1,18 @@
 import type { RemoteFile, SftpFilenameEncoding, TransferDirection } from "../../types";
 
 declare global {
+  interface NetcattySftpOpenResult {
+    sftpId: string;
+    fileProtocol: 'sftp' | 'scp';
+    sourceSessionId?: string;
+  }
+
   interface NetcattyBridge {
     // SFTP operations
+    // Older preloads ignore the metadata argument and still return an ID.
+    openSftp(options: NetcattySSHOptions, format: 'metadata'): Promise<NetcattySftpOpenResult | string>;
     openSftp(options: NetcattySSHOptions): Promise<string>;
+    openSftpForSession?(sessionId: string, options: NetcattySSHOptions | undefined, format: 'metadata'): Promise<NetcattySftpOpenResult | string>;
     openSftpForSession?(sessionId: string, options?: NetcattySSHOptions): Promise<string>;
     listSftp(sftpId: string, path: string, encoding?: SftpFilenameEncoding): Promise<RemoteFile[]>;
     realpathSftp?(sftpId: string, path: string, encoding?: SftpFilenameEncoding): Promise<string>;

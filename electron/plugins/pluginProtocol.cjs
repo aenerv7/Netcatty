@@ -85,7 +85,7 @@ function htmlForRuntime(token, moduleResources, config) {
     ? `<script id="netcatty-plugin-config" type="application/json" nonce="${token}">${escapeInlineJson(config)}</script>`
     : "";
   return `<!doctype html>
-<html><head><meta charset="utf-8"><title>Netcatty plugin runtime</title>
+<html><head><meta charset="utf-8"><title>PiTTY plugin runtime</title>
 <script type="importmap" nonce="${token}">${JSON.stringify({ imports })}</script>
 ${inlineConfig}<link rel="modulepreload" href="${peer}">${preloadEntry}</head><body><script type="module" src="${runtime}"></script></body></html>`;
 }

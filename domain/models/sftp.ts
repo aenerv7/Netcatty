@@ -31,7 +31,11 @@ export interface SftpConnection {
   reusedConnection?: boolean;
   /** Terminal session whose confirmed SSH transport backs this connection. */
   sourceSessionId?: string;
-  fileProtocol?: 'auto' | 'sftp' | 'scp';
+  /** Negotiated by the backend; local and unopened connections have no protocol. */
+  fileProtocol?: 'sftp' | 'scp';
+  requestedFileProtocol?: 'auto' | 'sftp' | 'scp';
+  /** False for dedicated file logins that must not borrow a terminal channel. */
+  reuseTransport?: boolean;
 }
 
 export type TransferStatus =

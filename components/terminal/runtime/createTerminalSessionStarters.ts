@@ -460,7 +460,7 @@ export const createTerminalSessionStarters = (ctx: TerminalSessionStartersContex
       writeTerminalLine(
         ctx,
         term,
-        "\r\n[netcatty SSH bridge unavailable. Please run the desktop build to connect.]",
+        "\r\n[PiTTY SSH bridge unavailable. Please run the desktop build to connect.]",
       );
       ctx.updateStatus("disconnected");
       return;
@@ -1333,7 +1333,7 @@ export const createTerminalSessionStarters = (ctx: TerminalSessionStartersContex
         agentForwarding: ctx.host.agentForwarding,
         // Forwarded for the host-info stats companion SSH connection (#1198):
         // Mosh's own handshake uses the system ssh (which reads ~/.ssh/config),
-        // but Netcatty's ssh2 companion needs these to match the host's
+        // but PiTTY's ssh2 companion needs these to match the host's
         // negotiation on legacy / ECDSA-restricted servers.
         legacyAlgorithms: ctx.host.legacyAlgorithms,
         skipEcdsaHostKey: ctx.host.skipEcdsaHostKey,
@@ -1412,7 +1412,7 @@ export const createTerminalSessionStarters = (ctx: TerminalSessionStartersContex
           term,
           tr(
             "terminal.et.proxyUnsupported",
-            "EternalTerminal does not currently support Netcatty proxy settings. Use SSH or remove the proxy for this host.",
+            "EternalTerminal does not currently support PiTTY proxy settings. Use SSH or remove the proxy for this host.",
           ),
         );
         return;
@@ -1428,7 +1428,7 @@ export const createTerminalSessionStarters = (ctx: TerminalSessionStartersContex
           term,
           tr(
             "terminal.et.multiJumpUnsupported",
-            "EternalTerminal currently supports at most one jump host in Netcatty.",
+            "EternalTerminal currently supports at most one jump host in PiTTY.",
           ),
         );
         return;
@@ -1555,7 +1555,7 @@ export const createTerminalSessionStarters = (ctx: TerminalSessionStartersContex
           term,
           tr(
             "terminal.et.proxyUnsupported",
-            "EternalTerminal does not currently support Netcatty proxy settings. Use SSH or remove the proxy for this host.",
+            "EternalTerminal does not currently support PiTTY proxy settings. Use SSH or remove the proxy for this host.",
           ),
         );
         return;

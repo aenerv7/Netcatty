@@ -1,20 +1,28 @@
-# Netcatty 开发指南
+# PiTTY 开发指南
 
 本文面向修改桌面客户端的开发者。命令在仓库根目录执行。依赖版本以 [锁文件](../package-lock.json) 为准，任务入口见 [package.json](../package.json)。
 
 ## 定制版维护规则
 
-本仓库是 [Netcatty](https://github.com/binaricat/Netcatty) 的个性化定制版。每个上游 Release 对应一个 `<版本号>-fix` 分支，例如 `v1.2.3` 对应 `1.2.3-fix`。**最新版本的 `-fix` 分支是本仓库的主分支**，日常修改在该分支上维护。
+[aenerv7/PiTTY](https://github.com/aenerv7/PiTTY) 基于 `binaricat/Netcatty`，保留上游署名和 [GPL-3.0 许可](../LICENSE)。默认分支使用上游最新稳定版号，当前为 `1.2.3`。`v1.2.3` 是 PiTTY 发布标签，不是上游基线。
 
-合并上游新版本时，保留上一版的全部定制和修复：
+每次上游发布稳定版时：
 
-1. 对比上一版 `-fix` 分支与其对应的上游 Release，列出本仓库的全部修改。
-2. 基于上游新 Release 创建对应的 `-fix` 分支，逐项核对上游新版本的实际行为。已包含相同或等价修复的，不重复应用；仅部分覆盖的，补齐差异；其余修改全部迁移。
-3. 逐项验证原有定制和修复仍然生效，再将新分支设为主分支。
+1. 核对上游 Release 对应的提交。若已配置指向 `binaricat/Netcatty` 的 `upstream` 远端，使用 `git fetch --no-tags upstream 'refs/tags/*:refs/tags/upstream/*'`，将上游标签隔离在 `upstream/` 下。不要覆盖 PiTTY 发布标签。
+2. 比较上一个上游基线与对应的 PiTTY 分支，例如 `git diff upstream/v1.2.3 1.2.3`，列出全部定制和修复。按分支最新提交核对，不只看上次发布标签。
+3. 从新上游稳定版提交创建同版本号分支。逐项验证上游行为：相同或等价的跳过，部分覆盖的补齐，其余全部迁移。
+4. 通过测试、打包和下列回归检查后，将新分支设为默认分支。发布时才在验证过的 PiTTY 提交上打 `v<版本号>` 标签。
+
+### 回归检查
+
+- PiTTY 的应用 ID 为 `github.aenerv7.pitty`。数据目录和钥匙串条目独立，不读写 Netcatty 配置。保留原图、插件 API、文件格式及云端数据的兼容标识。
+- 同步仅提供 WebDAV 和 S3。分别验证上传、下载和已有数据读取。
+- 文件管理器左右两栏和终端文件面板均可手动切换 SFTP、SCP。验证 Auto 优先使用 SFTP，无法使用时回退到 SCP。
+- 应用更新只指向 [PiTTY Releases](https://github.com/aenerv7/PiTTY/releases)；反馈只指向本仓库的 [Issues](https://github.com/aenerv7/PiTTY/issues) 和 [Discussions](https://github.com/aenerv7/PiTTY/discussions)。
 
 ## 从干净检出启动
 
-使用 Node.js 22 的最新补丁版和 npm，与 [CI](../.github/workflows/test.yml) 的 Node 主版本一致。编译原生模块需要 Python 和本机编译工具链；macOS 可用 `xcode-select -p` 确认开发工具路径。
+使用 Node.js **22.24.0** 和 npm。编译原生模块需要 Python 和本机编译工具链；macOS 可用 `xcode-select -p` 确认开发工具路径。
 
 ```sh
 npm ci
@@ -71,11 +79,26 @@ npm run build
 - **插件**：从 [协议源](../packages/plugin-contract/schema/) 修改契约，运行 `npm run generate:plugin-contract` 和 `npm run check:plugin-contract`。宿主改动跑 `npm run test:plugin-runtime` 与 `npm run test:plugin-runtime:electron`。参见 [宿主渲染 UI](plugin-platform/host-rendered-ui.md)。
 - **打包资源**：执行 `npm run pack:dir`，检查应用目录。Vite 产物在 `dist/`；主进程运行时额外引用的共享文件需要被 [打包配置](../electron-builder.config.cjs) 的 `files` 收录。必须以真实文件路径启动的程序还要检查 `asarUnpack` 或 `extraResources`。
 
-## macOS 本地打包
+## 打包与发布范围
 
-`npm run build` 会复制 Monaco、生成 `electron/preload.bundle.cjs`、构建插件工作区和 Vite 页面，不生成安装包。`npm run pack:mac` 会先执行该构建，再由 electron-builder 分别输出 arm64 和 x64 的 DMG、ZIP 到 `release/`，不发布到 GitHub。
+`npm run build` 生成生产页面和 preload，不生成安装包。发布物仅限 **macOS arm64 DMG** 和 **Windows x64 NSIS EXE**，另附更新器必需的 macOS ZIP 和更新元数据（`latest-mac.yml`、`latest.yml` 及所需的差分文件）。核对元数据中的文件名、版本和校验值与最终产物一致。
 
-如需内置 Mosh 和 ET，先执行以下命令。打包器只收录磁盘上已存在的客户端；这里的 `universal` 指两个客户端，不代表 Netcatty 本身是通用应用。
+[发布工作流](../.github/workflows/build.yml)只在推送 `vX.Y.Z` 标签或从该标签手动选择发布时创建 Release。标签提交必须属于对应的 `X.Y.Z` 分支。普通分支推送只验证构建，不发布。不要推送 `upstream/` 下的标签。
+
+发布前配置仓库 Actions secrets：macOS 使用 `MAC_CSC_LINK`、`MAC_CSC_KEY_PASSWORD`、`APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`；Windows 使用 `WIN_CSC_LINK`、`WIN_CSC_KEY_PASSWORD`。签名或公证失败时不得改用未签名产物发布。
+
+在目标平台执行 `npm run build` 后，按需选择一条本地命令。以下示例以 `1.2.3` 为例，只写入 `release/`，不发布。
+
+```sh
+# macOS arm64：仅生成 release/mac-arm64/PiTTY.app
+npx --no-install electron-builder --config electron-builder.config.cjs --mac dir:arm64 --publish=never -c.extraMetadata.version=1.2.3
+# Windows x64：生成 NSIS 安装程序
+npx --no-install electron-builder --config electron-builder.config.cjs --win nsis:x64 --publish=never -c.extraMetadata.version=1.2.3
+```
+
+### macOS 本地打包
+
+如需内置 Mosh 和 ET，在打包前执行以下命令。`universal` 仅指这两个客户端，不代表 PiTTY 的发布架构。
 
 ```sh
 npm run fetch:mosh:dev
@@ -83,7 +106,7 @@ npm run fetch:et:dev
 test -x resources/mosh/darwin-universal/mosh-client && test -x resources/et/darwin-universal/et
 ```
 
-需要复现特定构建时，记录 Git 提交和下载日志中的 `MOSH_BIN_RELEASE`、`ET_BIN_RELEASE`，下次将两个标签作为同名环境变量传入。源码默认版本为 `0.0.0`；正式发布的版本映射见 [构建工作流](../.github/workflows/build.yml)。
+需要复现特定构建时，记录 Git 提交和下载日志中的 `MOSH_BIN_RELEASE`、`ET_BIN_RELEASE`，下次将两个标签作为同名环境变量传入。源码版本见 [package.json](../package.json)，发布前核对版本、分支与标签。见[构建工作流](../.github/workflows/build.yml)。
 
 ### 本地签名与验证
 
@@ -124,13 +147,13 @@ npm run pack:mac -- -c.mac.identity=- -c.mac.sign=./release/sign-local.cjs \
 
 这里 `-` 仅用于进入自定义签名钩子，不能省略 `mac.sign`，否则会变成临时签名。钩子在生成 DMG 和 ZIP 前验证应用签名。若还要签 DMG 本身，对本次生成的每个镜像执行 `codesign --timestamp=none --sign "$LOCAL_SIGN_SHA1" 路径.dmg`。签名会改变镜像内容，因此上面关闭了 DMG 更新元数据生成。
 
-双架构打包会依次重建原生模块。若最后构建的架构与开发机不同，在下次启动开发环境前运行 `npm run rebuild`，避免 `node-pty` 加载错误架构。
+本地签名示例仅供测试，不能直接用作发布产物。
 
 ### 检查产物
 
 ```sh
 # 对照 Authority 或证书指纹，确认使用了预期身份
-for app in release/mac*/Netcatty.app; do
+for app in release/mac-arm64/PiTTY.app; do
   codesign --verify --deep --strict --verbose=2 "$app" || exit 1
   codesign -dv --verbose=4 "$app" 2>&1 | grep -E '^(Identifier|Authority|TeamIdentifier)='
 done

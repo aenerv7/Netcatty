@@ -98,7 +98,7 @@ async function withGrokSetup(initiallyConfigured, run) {
   }
 }
 
-test("Add to Claude Code installs both the MCP entry and Netcatty skill", async () => {
+test("Add to Claude Code installs both the MCP entry and PiTTY skill", async () => {
   await withClaudeSetup(false, async ({ setup, calls, homeDir }) => {
     const result = await setup.addToClaude();
 
@@ -124,7 +124,7 @@ test("Add to Claude Code only installs the skill when MCP already exists", async
   });
 });
 
-test("Add to Grok installs both the MCP entry and Netcatty skill under GROK_HOME", async () => {
+test("Add to Grok installs both the MCP entry and PiTTY skill under GROK_HOME", async () => {
   await withGrokSetup(false, async ({ setup, calls, homeDir, grokHomeDir }) => {
     const result = await setup.addToGrok();
 

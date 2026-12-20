@@ -145,7 +145,7 @@ export const shouldStopShiftRightClickMouseTrackingMouseDown = ({
   && event.button === 2
   && (event.shiftKey || forcesMenuOverMouseTracking({ rightClickBehavior, forceMenuInAlternateScreen }));
 
-// Pair mouseup with mousedown ownership. When Netcatty claims the press
+// Pair mouseup with mousedown ownership. When PiTTY claims the press
 // (Shift / fullscreen-apps menu), also swallow the release so xterm never
 // reports a lone button-up. When the TUI owns the press (Herdr, tmux menus,
 // vim, ...), the release must reach xterm too - otherwise the app stays stuck

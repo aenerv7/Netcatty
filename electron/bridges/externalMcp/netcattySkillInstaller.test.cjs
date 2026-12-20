@@ -25,7 +25,7 @@ async function withTempHome(run) {
 }
 
 for (const client of ["codex", "claude", "grok"]) {
-  test(`installs the bundled Netcatty skill for ${client}`, async () => {
+  test(`installs the bundled PiTTY skill for ${client}`, async () => {
     await withTempHome(async (homeDir) => {
       const options = { client, homeDir };
       const result = await installNetcattySkill(options);
@@ -51,7 +51,7 @@ test("respects GROK_HOME when resolving the Grok skill directory", () => {
   );
 });
 
-test("updates an older Netcatty-managed skill", async () => {
+test("updates an older PiTTY-managed skill", async () => {
   await withTempHome(async (homeDir) => {
     const options = { client: "claude", homeDir };
     const skillPath = getUserNetcattySkillPath("claude", options);

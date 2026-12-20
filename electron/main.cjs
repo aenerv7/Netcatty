@@ -1,5 +1,5 @@
 /**
- * Netcatty Electron Main Process
+ * PiTTY Electron Main Process
  * 
  * This is the main entry point for the Electron application.
  * All major functionality has been extracted into separate bridge modules:
@@ -212,10 +212,6 @@ const portForwardingBridge = require("./bridges/portForwardingBridge.cjs");
 const terminalBridge = require("./bridges/terminalBridge.cjs");
 const sessionLogStreamManager = require("./bridges/sessionLogStreamManager.cjs");
 // crashLogBridge is required at the top of the file (before error handlers)
-const getOauthBridge = createLazyModule("./bridges/oauthBridge.cjs");
-const getGithubAuthBridge = createLazyModule("./bridges/githubAuthBridge.cjs");
-const getGoogleAuthBridge = createLazyModule("./bridges/googleAuthBridge.cjs");
-const getOnedriveAuthBridge = createLazyModule("./bridges/onedriveAuthBridge.cjs");
 const getCloudSyncBridge = createLazyModule("./bridges/cloudSyncBridge.cjs");
 const getFileWatcherBridge = createLazyModule("./bridges/fileWatcherBridge.cjs");
 const getTempDirBridge = createLazyModule("./bridges/tempDirBridge.cjs");
@@ -223,6 +219,7 @@ const getSessionLogsBridge = createLazyModule("./bridges/sessionLogsBridge.cjs")
 const getCompressUploadBridge = createLazyModule("./bridges/compressUploadBridge.cjs");
 const getGlobalShortcutBridge = createLazyModule("./bridges/globalShortcutBridge.cjs");
 const getCredentialBridge = createLazyModule("./bridges/credentialBridge.cjs");
+const getAutoUpdateBridge = createLazyModule("./bridges/autoUpdateBridge.cjs");
 const getAiBridge = createLazyModule("./bridges/aiBridge.cjs");
 const getHttpNetworkProxyBridge = createLazyModule("./bridges/httpNetworkProxyBridge.cjs");
 const getWindowManager = createLazyModule("./bridges/windowManager.cjs");
@@ -343,7 +340,7 @@ if (levelDbGuardResult.status === "recovered") {
     ? `Automatic backup failed before startup (${levelDbGuardResult.error?.message || "unknown error"}). No files were modified.`
     : `A forensic backup of your LevelDB folder was saved to:\n${levelDbGuardResult.backupDir}`;
   const errorMessage = [
-    "Netcatty detected that your Local Storage LevelDB CURRENT index file is missing or empty while existing database files are still present.",
+    "PiTTY detected that your Local Storage LevelDB CURRENT index file is missing or empty while existing database files are still present.",
     "Startup was stopped to prevent Chromium from wiping your saved hosts, workspaces, and sessions.",
     backupNote,
   ].join("\n\n");
@@ -351,7 +348,7 @@ if (levelDbGuardResult.status === "recovered") {
     `[Main] Local Storage LevelDB guard blocked startup (${levelDbGuardResult.status}): ${errorMessage}`,
   );
   try {
-    electronModule.dialog?.showErrorBox?.("Netcatty Storage Protection", errorMessage);
+    electronModule.dialog?.showErrorBox?.("PiTTY Storage Protection", errorMessage);
   } catch {
     // ignore
   }
@@ -646,10 +643,6 @@ const registerBridges = createBridgeRegistrar({
   crashLogBridge,
   ptyProcessTree,
   ensureMainWindow: createAndShowMainWindow,
-  getOauthBridge,
-  getGithubAuthBridge,
-  getGoogleAuthBridge,
-  getOnedriveAuthBridge,
   getCloudSyncBridge,
   getFileWatcherBridge,
   getTempDirBridge,
@@ -657,6 +650,7 @@ const registerBridges = createBridgeRegistrar({
   getCompressUploadBridge,
   getGlobalShortcutBridge,
   getCredentialBridge,
+  getAutoUpdateBridge,
   getAiBridge,
   getHttpNetworkProxyBridge,
   getWindowManager,
@@ -784,7 +778,7 @@ async function createAndShowMainWindow() {
 
 let sshDeepLinkEnabled = readSshDeepLinkEnabledPreference({ app });
 // PuTTY-style CLI args (-ssh user@host -P 22 -pw pass) are an explicit launch
-// method for bastion/PAM callers (#3044). They must connect even when Netcatty
+// method for bastion/PAM callers (#3044). They must connect even when PiTTY
 // is not the registered ssh:// protocol client (or that registration failed),
 // including when a second launch hands its argv to an already-running
 // instance. Only scheme URLs (ssh:// … / telnet:// …) follow the preference.
@@ -1282,12 +1276,12 @@ function hasUsableWindow() {
 }
 
 function showStartupError(err) {
-  const title = "Netcatty";
+  const title = "PiTTY";
   const code = err && typeof err === "object" ? err.code : null;
   const message =
     code === "ENOENT"
-      ? "Renderer files are missing. Please reinstall or rebuild Netcatty."
-      : "Failed to load the UI. Please relaunch Netcatty.";
+      ? "Renderer files are missing. Please reinstall or rebuild PiTTY."
+      : "Failed to load the UI. Please relaunch PiTTY.";
 
   try {
     electronModule.dialog?.showErrorBox?.(title, message);
@@ -1488,7 +1482,7 @@ if (!gotLock) {
     });
     explorerContextMenuEnabled = initialExplorerContextMenuPreference.enabled === true;
 
-    // Spellcheck dictionaries/workers are unused in Netcatty and cost memory.
+    // Spellcheck dictionaries/workers are unused in PiTTY and cost memory.
     try {
       session?.defaultSession?.setSpellCheckerEnabled?.(false);
     } catch {
@@ -1618,6 +1612,11 @@ if (!gotLock) {
       }
       await drainColdStartLaunchIntents();
       notifyColdStartIntentsSettled(win);
+
+      // Trigger auto-update check 5 s after window creation.
+      // startAutoCheck() is a no-op on unsupported platforms (for example Linux
+      // Snap or an unmarked development build).
+      getAutoUpdateBridge().startAutoCheck(5000);
 
       // Settings prewarm is opt-in: a hidden BrowserWindow holds a full renderer.
       // Enable with NETCATTY_PREWARM_SETTINGS=1 (delayed so first paint is undisturbed).
@@ -1779,6 +1778,10 @@ if (!gotLock) {
       // Plugin shutdown is asynchronous, so commit paths must cancel the
       // original quit and re-enter app.quit() through commitQuit.
       commitQuit,
+      // Cancel a pending update install when the user aborts quit to save
+      // dirty editors (#1215 review) — the install bridge owns its in-flight
+      // state, so clear it alongside the window-manager flag.
+      cancelPendingUpdateInstall: () => getAutoUpdateBridge().cancelPendingInstall?.(),
     }).catch((err) => {
       console.warn("[Main] dirty-editor quit guard failed:", err);
       quitGuardChannelBusy = false;

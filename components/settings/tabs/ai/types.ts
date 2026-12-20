@@ -72,7 +72,7 @@ export interface AgentPathInfo {
   sdkInstalled?: boolean;
 }
 
-/** User-environment Cursor Agent CLI, not Netcatty's bundled @cursor/sdk. */
+/** User-environment Cursor Agent CLI, not PiTTY's bundled @cursor/sdk. */
 export function isCursorRuntimeInstalled(pathInfo: AgentPathInfo | null | undefined): boolean {
   return Boolean(pathInfo?.cliBinPath || pathInfo?.cliLoginOk);
 }
@@ -94,7 +94,7 @@ export function isCursorAvailableForMode(
     || pathInfo.authSource === "CURSOR_API_KEY",
   );
   // Missing sdkInstalled means the probe has not filled it yet. API-key mode
-  // uses Netcatty's bundled SDK and must not wait for Cursor.app.
+  // uses PiTTY's bundled SDK and must not wait for Cursor.app.
   const sdkOk = pathInfo.sdkInstalled !== undefined
     ? Boolean(pathInfo.sdkInstalled)
     : true;
@@ -271,7 +271,7 @@ export function getFetchBridge(): FetchBridge | undefined {
 export function normalizeCodexBridgeError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
   if (message.includes("No handler registered for 'netcatty:ai:codex:")) {
-    return "Codex main-process handlers are not loaded yet. Fully restart Netcatty, or restart the Electron dev process, then try again.";
+    return "Codex main-process handlers are not loaded yet. Fully restart PiTTY, or restart the Electron dev process, then try again.";
   }
   return message;
 }

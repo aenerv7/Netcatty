@@ -378,7 +378,7 @@ echo $3 >> "$FILE"`);
       const result = await generateKeyPair({
         type: keyType,
         bits: keySize,
-        comment: `${draftKey.label.trim()}@netcatty`,
+        comment: `${draftKey.label.trim()}@pitty`,
         resident: keyType === "ED25519-SK" || keyType === "ECDSA-SK"
           ? !!(draftKey as { resident?: boolean }).resident
           : undefined,

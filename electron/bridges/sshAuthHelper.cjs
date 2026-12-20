@@ -894,7 +894,7 @@ async function getNativeOpenSshAgentSocket(identityAgent, injected = {}) {
   const platform = injected.platform || process.platform;
   if (platform === "win32" && socketPath && !isWindowsNamedPipe(socketPath)) {
     const error = new Error(
-      "This SSH agent is available only to Netcatty's built-in SSH client. Mosh and EternalTerminal require a Windows named-pipe agent.",
+      "This SSH agent is available only to PiTTY's built-in SSH client. Mosh and EternalTerminal require a Windows named-pipe agent.",
     );
     error.code = "ERR_SSH_AGENT_NATIVE_UNSUPPORTED";
     throw error;
@@ -907,7 +907,7 @@ async function getNativeOpenSshForwardingAgentSocket(identityAgent, injected = {
   const platform = injected.platform || process.platform;
   if (platform === "win32" && socketPath && !isWindowsNamedPipe(socketPath)) {
     const error = new Error(
-      "This SSH agent is available only to Netcatty's built-in SSH client. Mosh and EternalTerminal require a Windows named-pipe agent.",
+      "This SSH agent is available only to PiTTY's built-in SSH client. Mosh and EternalTerminal require a Windows named-pipe agent.",
     );
     error.code = "ERR_SSH_AGENT_NATIVE_UNSUPPORTED";
     throw error;
@@ -1095,7 +1095,7 @@ async function materializeSkPrivateKeyFile(privateKey, injected = {}) {
   // Fail closed: never stage SK credential handles under the OS temp directory.
   if (typeof tempDirBridge.getTempDir !== "function") {
     const err = new Error(
-      "FIDO2 key staging requires Netcatty temp directory (tempDirBridge unavailable).",
+      "FIDO2 key staging requires PiTTY temp directory (tempDirBridge unavailable).",
     );
     err.code = "ERR_FIDO_TEMP_DIR_UNAVAILABLE";
     throw err;
@@ -1179,7 +1179,7 @@ async function prepareSystemSshAgentForAuth(options, logPrefix = "[SSHAuth]") {
       ownedFidoAgentGeneration = fidoAgent.generation;
       fidoSshAddPath = typeof fidoAgent.sshAddPath === "string" ? fidoAgent.sshAddPath : null;
       acquiredFidoAgent = true;
-      console.log(`${logPrefix} Using Netcatty FIDO ssh-agent`, {
+      console.log(`${logPrefix} Using PiTTY FIDO ssh-agent`, {
         socketPath,
         owned: ownedFidoAgent,
       });
@@ -1235,7 +1235,7 @@ async function prepareSystemSshAgentForAuth(options, logPrefix = "[SSHAuth]") {
     if (fidoResourcesReleased) return;
     fidoResourcesReleased = true;
     nativeFidoAgent?.close();
-    // Netcatty-owned agents outlive a single session (releaseFidoAgent keeps
+    // PiTTY-owned agents outlive a single session (releaseFidoAgent keeps
     // the process alive while other sessions hold refs), just like the shared
     // Windows system agent. In both cases: drop our hold and only ssh-add -d
     // when this was the last session still using that public identity —

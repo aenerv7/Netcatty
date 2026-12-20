@@ -334,7 +334,7 @@ export const RdpFileBadgeIcon: React.FC<RemoteDesktopIconProps> = ({
 );
 
 /**
- * Netcatty Catty agent silhouette glyph (matching `public/ai/agents/catty.svg`).
+ * PiTTY Catty agent silhouette glyph (matching `public/ai/agents/catty.svg`).
  */
 export const CattyIcon: React.FC<RemoteDesktopIconProps> = ({
   size = 16,

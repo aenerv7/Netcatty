@@ -4,7 +4,7 @@
  * Manages:
  * - Security state machine (NO_KEY → LOCKED → UNLOCKED)
  * - Sync state machine (IDLE → SYNCING → CONFLICT/ERROR)
- * - Provider adapters (GitHub, Google, OneDrive)
+ * - Provider adapters (WebDAV, S3)
  * - Version conflict detection and resolution
  * - Auto-sync scheduling
  */
@@ -35,7 +35,7 @@ import {
 import type { CloudSyncConflictAction, CloudSyncStrategy } from '../../domain/syncStrategy';
 import { materializeConvergentSyncState } from '../../domain/convergentSync';
 import { type CloudAdapter } from './adapters';
-import type { DeviceFlowState } from './adapters/GitHubAdapter';
+import { assertCloudProviderId } from '../../domain/cloudProviderIds';
 import { clearConvergentSyncLocalConfigAfterDowngrade } from './convergentSyncConfig';
 
 
@@ -46,11 +46,7 @@ import { type ShrinkFinding } from '../../domain/syncGuards';
 // trivially forgeable by a misbehaving adapter; v2 hashes the full meta
 // plus a prefix of the ciphertext.
 import {
-  startProviderAuthImpl,
-  completeGitHubAuthImpl,
-  completePKCEAuthImpl,
   connectConfigProviderImpl,
-  connectPluginProviderImpl,
   resetProviderStatusImpl,
   setProviderErrorImpl,
   clearConnectingStatusImpl,
@@ -75,8 +71,6 @@ import {
   buildPayloadImpl,
   syncToProviderImpl,
   downloadFromProviderImpl,
-  getGistRevisionHistoryImpl,
-  downloadGistRevisionImpl,
   resolveConflictImpl,
   exitBlockedStateImpl,
   clearShrinkBlockedStateImpl,
@@ -119,7 +113,6 @@ import {
   changeMasterKeyImpl,
   verifyPasswordImpl,
   handleProviderReauthRequiredImpl,
-  setAvailablePluginSyncProviderIdsImpl,
 } from './cloudSync/stateAndSecurityMethods';
 import {
   clearConvergentSyncStorageImpl,
@@ -190,10 +183,6 @@ interface ProviderAuthRestoreState {
   adapter: CloudAdapter | null;
 }
 
-export type StartProviderAuthResult =
-  | { type: 'device_code'; data: DeviceFlowState & { authAttemptId: number } }
-  | { type: 'url'; data: { url: string; redirectUri: string; authAttemptId: number } };
-
 // ============================================================================
 // CloudSyncManager Class
 // ============================================================================
@@ -214,25 +203,25 @@ export class CloudSyncManager {
   // successfully decrypted.  When false, getConnectedAdapter() will
   // retry decryption before using the tokens.
   private providerDecrypted: Record<CloudProvider, boolean> = {
-    github: false, google: false, onedrive: false, webdav: false, s3: false,
+    webdav: false, s3: false,
   };
   // Per-provider sequence counters for async decrypt callbacks (startup,
   // cross-window storage events).  Bumped by any state mutation so stale
   // decrypt results are discarded.
   private providerDecryptSeq: Record<CloudProvider, number> = {
-    github: 0, google: 0, onedrive: 0, webdav: 0, s3: 0,
+    webdav: 0, s3: 0,
   };
   private providerAuthAttemptSeq: Record<CloudProvider, number> = {
-    github: 0, google: 0, onedrive: 0, webdav: 0, s3: 0,
+    webdav: 0, s3: 0,
   };
   private providerAuthRestoreState: Record<CloudProvider, ProviderAuthRestoreState | null> = {
-    github: null, google: null, onedrive: null, webdav: null, s3: null,
+    webdav: null, s3: null,
   };
   // Per-provider write sequence counters for saveProviderConnection.
   // Only bumped when a new save is initiated, so status-only updates
   // (which don't persist) cannot discard an in-flight encrypted write.
   private providerWriteSeq: Record<CloudProvider, number> = {
-    github: 0, google: 0, onedrive: 0, webdav: 0, s3: 0,
+    webdav: 0, s3: 0,
   };
   private providerWritePending: Partial<Record<CloudProvider, Promise<void>>> = {};
   /** Optional abort signal for the in-flight syncNow / convergent upload path. */
@@ -352,10 +341,7 @@ export class CloudSyncManager {
    */
   private notifyStateChange(): void {
     // Deep clone the state to ensure all nested objects are new references
-    const providers: Record<CloudProvider, ProviderConnection> = {};
-    for (const [providerId, connection] of Object.entries(this.state.providers)) {
-      providers[providerId] = { ...connection };
-    }
+    const providers = this.getAllProviders();
     this.stateSnapshot = {
       ...this.state,
       providers,
@@ -394,6 +380,7 @@ export class CloudSyncManager {
   }
 
   getAdapter(provider: CloudProvider): CloudAdapter | undefined {
+    assertCloudProviderId(provider);
     return this.adapters.get(provider);
   }
 
@@ -406,11 +393,15 @@ export class CloudSyncManager {
   }
 
   getProviderConnection(provider: CloudProvider): ProviderConnection {
+    assertCloudProviderId(provider);
     return { ...this.state.providers[provider] };
   }
 
   getAllProviders(): Record<CloudProvider, ProviderConnection> {
-    return { ...this.state.providers };
+    return {
+      webdav: this.getProviderConnection('webdav'),
+      s3: this.getProviderConnection('s3'),
+    };
   }
 
   getCurrentConflict(): ConflictInfo | null {
@@ -465,74 +456,14 @@ export class CloudSyncManager {
   // ==========================================================================
 
   /**
-   * Start authentication flow for a provider
-   * Returns data needed for the auth flow (device code for GitHub, URL for others).
-   *
-   * For PKCE providers (Google / OneDrive) the caller must supply the
-   * redirect URI the loopback callback server bound to — the port is chosen
-   * dynamically by the main process (#823) so it can't be hardcoded here.
-   */
-  async startProviderAuth(
-    provider: CloudProvider,
-    redirectUri?: string
-  ): Promise<StartProviderAuthResult> {
-    return startProviderAuthImpl.call(this, provider, redirectUri);
-  }
-
-  /**
-   * Complete GitHub Device Flow authentication
-   */
-  async completeGitHubAuth(
-    deviceCode: string,
-    interval: number,
-    expiresAt: number,
-    onPending?: () => void,
-    signal?: AbortSignal,
-    authAttemptId?: number
-  ): Promise<void> {
-    return completeGitHubAuthImpl.call(this, deviceCode, interval, expiresAt, onPending, signal, authAttemptId);
-  }
-
-  /**
-   * Complete PKCE OAuth flow (Google/OneDrive)
-   */
-  async completePKCEAuth(
-    provider: 'google' | 'onedrive',
-    code: string,
-    redirectUri: string,
-    authAttemptId?: number
-  ): Promise<void> {
-    return completePKCEAuthImpl.call(this, provider, code, redirectUri, authAttemptId);
-  }
-
-  /**
    * Connect config-based providers (WebDAV/S3)
    */
   async connectConfigProvider(
     provider: 'webdav' | 's3',
     config: WebDAVConfig | S3Config
   ): Promise<void> {
+    assertCloudProviderId(provider);
     return connectConfigProviderImpl.call(this, provider, config);
-  }
-
-  /**
-   * Connect a namespaced plugin sync Provider (encrypted-object storage only).
-   */
-  async connectPluginProvider(
-    providerId: string,
-    configuration: unknown = {},
-    credential?: unknown,
-  ): Promise<void> {
-    return connectPluginProviderImpl.call(this, providerId, configuration, credential);
-  }
-
-  /**
-   * Replace the live set of contribution-available plugin sync provider IDs.
-   * Call when plugin contributions change so disabled/uninstalled providers
-   * leave the auto-sync ready set.
-   */
-  setAvailablePluginSyncProviders(providerIds: readonly string[]): void {
-    setAvailablePluginSyncProviderIdsImpl.call(this, providerIds);
   }
 
   /**
@@ -541,10 +472,12 @@ export class CloudSyncManager {
    * working connection if the user was re-authenticating.
    */
   resetProviderStatus(provider: CloudProvider, authAttemptId?: number): void {
+    assertCloudProviderId(provider);
     return resetProviderStatusImpl.call(this, provider, authAttemptId);
   }
 
   setProviderError(provider: CloudProvider, error: string): void {
+    assertCloudProviderId(provider);
     return setProviderErrorImpl.call(this, provider, error);
   }
 
@@ -555,14 +488,17 @@ export class CloudSyncManager {
    * while we wait for the redirect callback in the background.
    */
   clearConnectingStatus(provider: CloudProvider): void {
+    assertCloudProviderId(provider);
     return clearConnectingStatusImpl.call(this, provider);
   }
 
   clearProviderError(provider: CloudProvider): void {
+    assertCloudProviderId(provider);
     return clearProviderErrorImpl.call(this, provider);
   }
 
   cancelProviderAuthAttempt(provider: CloudProvider, authAttemptId?: number): void {
+    assertCloudProviderId(provider);
     return cancelProviderAuthAttemptImpl.call(this, provider, authAttemptId);
   }
 
@@ -570,6 +506,7 @@ export class CloudSyncManager {
    * Disconnect a provider
    */
   async disconnectProvider(provider: CloudProvider): Promise<void> {
+    assertCloudProviderId(provider);
     return disconnectProviderImpl.call(this, provider);
   }
 
@@ -661,6 +598,7 @@ export class CloudSyncManager {
     remoteFile: SyncedFile | null;
     payload: SyncPayload | null;
   }> {
+    assertCloudProviderId(provider);
     return inspectProviderRemoteImpl.call(this, provider);
   }
 
@@ -670,6 +608,7 @@ export class CloudSyncManager {
     payload: SyncPayload,
     opts: { recordDownload?: boolean } = {},
   ): Promise<void> {
+    assertCloudProviderId(provider);
     return commitRemoteInspectionImpl.call(this, provider, remoteFile, payload, opts);
   }
 
@@ -729,6 +668,7 @@ export class CloudSyncManager {
       forceSingleProvider?: boolean;
     } = {},
   ): Promise<SyncResult> {
+    assertCloudProviderId(provider);
     const previous = this.activeSyncAbortSignal;
     this.activeSyncAbortSignal = opts.signal;
     try {
@@ -742,42 +682,8 @@ export class CloudSyncManager {
    * Download and apply data from a provider
    */
   async downloadFromProvider(provider: CloudProvider): Promise<RemoteSyncPayload | null> {
+    assertCloudProviderId(provider);
     return downloadFromProviderImpl.call(this, provider);
-  }
-
-  // ========================================================================
-  // Gist Revision History (#679)
-  // ========================================================================
-
-  /**
-   * Get the GitHub Gist revision history. Returns an array of
-   * `{ version (SHA), date }` entries, newest first.
-   */
-  async getGistRevisionHistory(): Promise<Array<{ version: string; date: Date }>> {
-    return getGistRevisionHistoryImpl.call(this);
-  }
-
-  /**
-   * Download and decrypt a specific historical Gist revision.
-   * Returns a structured preview (entity counts) plus the full
-   * SyncPayload so the caller can offer a one-click restore.
-   *
-   * Throws if the revision cannot be decrypted (e.g. encrypted with a
-   * different master password).
-   */
-  async downloadGistRevision(sha: string): Promise<{
-    payload: SyncPayload;
-    meta: import('../../domain/sync').SyncFileMeta;
-    preview: {
-      hostCount: number;
-      keyCount: number;
-      snippetCount: number;
-      noteCount: number;
-      identityCount: number;
-      portForwardingRuleCount: number;
-    };
-  } | null> {
-    return downloadGistRevisionImpl.call(this, sha);
   }
 
   /**

@@ -60,7 +60,7 @@ const renderToolbar = (
 test("keeps SFTP visible before the terminal overflow menu for SSH sessions", () => {
   const markup = renderToolbar(sshHost);
 
-  const sftpIndex = markup.indexOf('aria-label="Open SFTP"');
+  const sftpIndex = markup.indexOf('aria-label="Open File Manager"');
   const moreIndex = markup.indexOf('aria-label="More actions"');
 
   assert.notEqual(sftpIndex, -1);
@@ -130,7 +130,7 @@ test("shows SFTP for local terminal sessions", () => {
     protocol: "local",
   });
 
-  assert.equal(markup.includes('aria-label="Open SFTP"'), true);
+  assert.equal(markup.includes('aria-label="Open File Manager"'), true);
 });
 
 test("hides SSH history for plugin terminal sessions", () => {
@@ -210,7 +210,7 @@ test("compact scripts popover hosts bulk-delete confirm outside the popover", ()
 
 for (const host of [serialHost, pluginHost]) {
   test(`hides SFTP for ${host.protocol} sessions`, () => {
-    assert.equal(renderToolbar(host).includes('aria-label="Open SFTP"'), false);
+    assert.equal(renderToolbar(host).includes('aria-label="Open File Manager"'), false);
   });
 }
 

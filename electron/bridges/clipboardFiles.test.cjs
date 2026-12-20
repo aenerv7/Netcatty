@@ -212,7 +212,7 @@ test("PNG bytes helper converts async clipboard images through nativeImage", asy
   assert.deepEqual(result, pngBytes);
 });
 
-test("writes clipboard image to Netcatty temp directory", async () => {
+test("writes clipboard image to PiTTY temp directory", async () => {
   const writes = [];
   const content = Buffer.from([1, 2, 3]);
   const result = await readClipboardImage({

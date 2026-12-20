@@ -60,7 +60,7 @@ test("buildCodebuddyQueryOptions wires SDK options in isolated mode", () => {
   assert.equal(opts.abortController, ac);
   assert.equal(opts.resume, "sess-1");
   assert.deepEqual(opts.tools, []);
-  // allowedTools:[] would prevent injected Netcatty MCP tools from running.
+  // allowedTools:[] would prevent injected PiTTY MCP tools from running.
   assert.ok(!("allowedTools" in opts));
   assert.equal(opts.strictMcpConfig, true);
   assert.equal(opts.mcpServers["netcatty-remote-hosts"].defer_loading, false);
@@ -692,7 +692,7 @@ test("buildCodebuddyHooks forwards PostCompact with the compaction summary", asy
   assert.equal(events[0].ev.compactSummary, "summarised history");
 });
 
-test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", async () => {
+test("buildCodebuddyHooks blocks non-PiTTY Bash commands in skills mode", async () => {
   const { emitter } = collector();
   emitter.emitEvent = () => {};
   const hooks = buildCodebuddyHooks(emitter, {
@@ -711,7 +711,7 @@ test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", asy
       continue: true,
       decision: "block",
       reason:
-        "Only Netcatty CLI commands are allowed in Skills mode. " +
+        "Only PiTTY CLI commands are allowed in Skills mode. " +
         "Use the netcatty-tool-cli command prefix provided by the host. " +
         "Do not pass --chat-session or override NETCATTY_CLI_CHAT_SESSION_ID; the host already bound this process.",
     },

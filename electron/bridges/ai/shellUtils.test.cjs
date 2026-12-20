@@ -382,7 +382,7 @@ test("isDefaultPosixPromptLine matches Powerlevel10k ❯ idle prompts", () => {
     "~ ❯",
     "~ ❯ ",
     "~/proj ❯",
-    "~/git/Netcatty ❯ ",
+    "~/git/PiTTY ❯ ",
     "/tmp ❯",
     "proj ❯",
     "alice@host ~ ❯",

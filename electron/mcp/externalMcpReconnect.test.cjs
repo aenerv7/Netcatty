@@ -375,12 +375,12 @@ test("managed stdio children fail fast without rereading discovery", async (t) =
   const failed = await callEnvironment(child.client);
   assert.ok(Date.now() - started < 1000, "managed disconnect must not wait on discovery refresh");
   assert.equal(failed.isError, true);
-  assert.match(errorText(failed), /Not connected to Netcatty/);
+  assert.match(errorText(failed), /Not connected to PiTTY/);
   assert.equal(second.connections, 0);
 
   const stillAlive = await callEnvironment(child.client);
   assert.equal(stillAlive.isError, true);
-  assert.match(errorText(stillAlive), /Not connected to Netcatty/);
+  assert.match(errorText(stillAlive), /Not connected to PiTTY/);
   assert.equal(second.connections, 0);
 });
 
@@ -430,12 +430,12 @@ test("managed stdio calls that race bridge shutdown stay not-connected", {
   const failed = await pending;
   assert.ok(Date.now() - started < 1000, "managed disconnect must not wait on discovery refresh");
   assert.equal(failed.isError, true);
-  assert.match(errorText(failed), /Not connected to Netcatty/);
+  assert.match(errorText(failed), /Not connected to PiTTY/);
   assert.equal(second.connections, 0);
 
   const stillAlive = await callEnvironment(child.client);
   assert.equal(stillAlive.isError, true);
-  assert.match(errorText(stillAlive), /Not connected to Netcatty/);
+  assert.match(errorText(stillAlive), /Not connected to PiTTY/);
   assert.equal(second.connections, 0);
 });
 
@@ -493,7 +493,7 @@ test("external stdio MCP server exits cleanly on stdin EOF while bridge stays op
   );
 
   // Close stdin without sending SIGTERM/SIGKILL -- mirrors MCP client disconnect
-  // and Windows .cmd wrapper teardown where killing cmd.exe does not kill Netcatty.exe.
+  // and Windows .cmd wrapper teardown where killing cmd.exe does not kill PiTTY.exe.
   child.stdin.end();
 
   const { code, signal } = await waitForExit(child, 5000);

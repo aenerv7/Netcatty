@@ -52,6 +52,7 @@ export const useSftpHostCredentials = ({
   terminalSettings,
 }: UseSftpHostCredentialsParams) =>
   useCallback(
-    (host: Host): NetcattySSHOptions => buildSftpHostCredentials({ host, hosts, keys, identities, knownHosts, terminalSettings }),
+    (host: Host, jumpHostsOverride?: Host[]): NetcattySSHOptions =>
+      buildSftpHostCredentials({ host, hosts, keys, identities, knownHosts, terminalSettings, jumpHostsOverride }),
     [hosts, identities, keys, knownHosts, terminalSettings],
   );

@@ -22,7 +22,7 @@ export const zhCNCoreMessages: Messages = {
   "settings.plugins.github.error.moved": "此 GitHub 仓库已迁移，请输入当前仓库地址。",
   "settings.plugins.github.error.redirect": "无法验证 GitHub 下载重定向。请下载可信的 .ncpkg 插件包，再从本地导入。",
   "settings.plugins.github.error.noRelease": "此仓库尚未发布稳定版本。请作者发布包含 .ncpkg 附件的稳定版本，或从本地导入已构建的插件包。",
-  "settings.plugins.github.error.noAsset": "此版本没有 .ncpkg 附件。请作者构建并上传插件包；Netcatty 无法直接构建源码仓库。",
+  "settings.plugins.github.error.noAsset": "此版本没有 .ncpkg 附件。请作者构建并上传插件包；PiTTY 无法直接构建源码仓库。",
   "settings.plugins.github.error.multipleAssets": "此版本包含多个 .ncpkg 附件。请下载需要的插件包，再从本地导入。",
   "settings.plugins.github.error.metadata": "GitHub 发布信息无效。请作者检查版本发布、标签和 .ncpkg 附件。",
   "settings.plugins.github.error.identity": "插件包与所选 GitHub 仓库或发布版本不匹配，已停止安装。",
@@ -33,7 +33,7 @@ export const zhCNCoreMessages: Messages = {
   "settings.plugins.github.error.busy": "已有 GitHub 插件操作正在进行，请关闭预览后重试。",
   "settings.plugins.github.error.expired": "GitHub 插件包预览已失效，请重新下载并审查。",
   "settings.plugins.github.error.advanced": "此插件包需要高级开发者模式。普通插件管理仅接受浏览器运行时插件包。",
-  "settings.plugins.github.error.incompatible": "此插件与当前 Netcatty 版本不兼容，请联系作者确认技术详情。",
+  "settings.plugins.github.error.incompatible": "此插件与当前 PiTTY 版本不兼容，请联系作者确认技术详情。",
   "settings.plugins.github.error.source": "此插件已绑定其他来源。更换来源前，请先卸载插件并明确清除原来源的私有数据。",
   "settings.plugins.github.error.failed": "无法验证或安装插件，请查看技术详情后再重试。",
   "settings.plugins.github.error.details": "技术详情",
@@ -134,11 +134,11 @@ export const zhCNCoreMessages: Messages = {
   'credentials.protectionUnavailable.action': '打开设置',
 
   // App Lock
-  'appLock.title': 'Netcatty 已锁定',
+  'appLock.title': 'PiTTY 已锁定',
   'appLock.reason.default': '输入锁定密码以继续。',
-  'appLock.reason.startup': '每次打开此窗口时，Netcatty 都会锁定。',
-  'appLock.reason.idle': 'Netcatty 已因长时间无操作而锁定。',
-  'appLock.reason.manual': 'Netcatty 已被手动锁定。',
+  'appLock.reason.startup': '每次打开此窗口时，PiTTY 都会锁定。',
+  'appLock.reason.idle': 'PiTTY 已因长时间无操作而锁定。',
+  'appLock.reason.manual': 'PiTTY 已被手动锁定。',
   'appLock.passwordLabel': '锁定密码',
   'appLock.passwordPlaceholder': '输入密码解锁',
   'appLock.unlock': '解锁',
@@ -150,14 +150,14 @@ export const zhCNCoreMessages: Messages = {
   'appLock.systemUnlock.preparing': '正在准备 {label}...',
   'appLock.systemUnlock.verifying': '正在等待 {label}...',
   'appLock.systemUnlock.error': '系统解锁未完成。请使用锁定密码继续。',
-  'appLock.logoLabel': 'Netcatty',
+  'appLock.logoLabel': 'PiTTY',
   'appLock.reset.title': '重置应用锁定',
   'appLock.reset.description': '这会删除当前锁定密码并关闭应用锁定。需要再次使用时，请到设置里创建新密码。',
   'appLock.reset.cancel': '取消',
   'appLock.reset.confirm': '重置应用锁定',
   'appLock.reset.resetting': '正在重置...',
   'appLock.reset.error': '无法重置应用锁定，请重试。',
-  'topTabs.lockApp': '锁定 Netcatty',
+  'topTabs.lockApp': '锁定 PiTTY',
 
   // Settings shell
   'settings.title': '设置',
@@ -178,7 +178,7 @@ export const zhCNCoreMessages: Messages = {
   'settings.terminal.sidePanel.autoOpen.desc': '终端连接成功后自动打开一个侧边栏。',
   'settings.terminal.sidePanel.autoOpenPane': '默认侧边栏',
   'settings.terminal.sidePanel.autoOpenPane.desc': '选择优先打开哪个面板。',
-  'settings.terminal.sidePanel.pane.sftp': 'SFTP',
+  'settings.terminal.sidePanel.pane.sftp': '文件管理',
   'settings.terminal.sidePanel.pane.scripts': '脚本',
   'settings.terminal.sidePanel.pane.history': '历史',
   'settings.terminal.sidePanel.pane.theme': '主题',
@@ -209,7 +209,7 @@ export const zhCNCoreMessages: Messages = {
   'settings.system.tempDirApply': '应用',
   'settings.system.tempDirReset': '恢复默认',
   'settings.system.tempDirError': '无法使用此文件夹。',
-  'settings.system.tempDirectoryHint': 'Netcatty 在所选文件夹中创建 Netcatty 临时子文件夹，用于 SFTP 传输暂存和外部编辑文件。传输期间更改文件夹可能影响该传输。',
+  'settings.system.tempDirectoryHint': 'PiTTY 在所选文件夹中创建 PiTTY 临时子文件夹，用于 SFTP 传输暂存和外部编辑文件。传输期间更改文件夹可能影响该传输。',
   'settings.system.credentials.title': '凭据保护',
   'settings.system.credentials.status': '状态',
   'settings.system.credentials.checking': '检查中...',
@@ -221,18 +221,18 @@ export const zhCNCoreMessages: Messages = {
 
   // Settings > System > App Lock
   'settings.appLock.title': '应用锁定',
-  'settings.appLock.description': '在 Netcatty 打开、长时间无操作或手动锁定后，要求输入本地锁定密码。',
+  'settings.appLock.description': '在 PiTTY 打开、长时间无操作或手动锁定后，要求输入本地锁定密码。',
   'settings.appLock.setupTitle': '设置锁定密码',
   'settings.appLock.setupDescription': '在下方创建密码，保存后会立即启用应用锁定。',
   'settings.appLock.manageTitle': '应用锁定已准备就绪',
-  'settings.appLock.enabledStatus': '已启用。Netcatty 会在启动、长时间无操作或手动锁定时要求输入密码。',
+  'settings.appLock.enabledStatus': '已启用。PiTTY 会在启动、长时间无操作或手动锁定时要求输入密码。',
   'settings.appLock.disabledStatus': '密码已保存，但应用锁定当前关闭。',
   'settings.appLock.disableTitle': '关闭应用锁定',
-  'settings.appLock.disableDescription': '输入当前锁定密码后停止锁定 Netcatty。已保存的密码会被删除；以后重新启用时需要创建新密码。',
+  'settings.appLock.disableDescription': '输入当前锁定密码后停止锁定 PiTTY。已保存的密码会被删除；以后重新启用时需要创建新密码。',
   'settings.appLock.disable': '关闭应用锁定',
   'settings.appLock.disabling': '正在关闭...',
   'settings.appLock.setupPasswordTitle': '创建锁定密码',
-  'settings.appLock.setupPasswordDescription': '此密码用于解锁 Netcatty，也用于以后修改或关闭应用锁定。',
+  'settings.appLock.setupPasswordDescription': '此密码用于解锁 PiTTY，也用于以后修改或关闭应用锁定。',
   'settings.appLock.changePasswordTitle': '修改锁定密码',
   'settings.appLock.changePasswordDescription': '先输入当前锁定密码，再设置新密码。',
   'settings.appLock.enable': '启用应用锁定',
@@ -246,12 +246,12 @@ export const zhCNCoreMessages: Messages = {
   'settings.appLock.timeout.30': '30 分钟',
   'settings.appLock.timeout.60': '60 分钟',
   'settings.appLock.systemUnlock.label': '{label} 解锁',
-  'settings.appLock.systemUnlock.desc': '在此设备上使用 {label} 作为解锁 Netcatty 的另一种方式。',
+  'settings.appLock.systemUnlock.desc': '在此设备上使用 {label} 作为解锁 PiTTY 的另一种方式。',
   'settings.appLock.systemUnlock.unavailableDesc': '此设备当前无法使用 {label}。',
   'settings.appLock.systemUnlock.unavailable': '此设备当前无法使用系统解锁。',
-  'settings.appLock.systemUnlock.locked': '请先解锁 Netcatty，再更改系统解锁。',
+  'settings.appLock.systemUnlock.locked': '请先解锁 PiTTY，再更改系统解锁。',
   'settings.appLock.systemUnlock.autoPrompt.label': '自动弹出 {label}',
-  'settings.appLock.systemUnlock.autoPrompt.desc': '当 Netcatty 等待解锁时，自动显示 {label} 验证提示。',
+  'settings.appLock.systemUnlock.autoPrompt.desc': '当 PiTTY 等待解锁时，自动显示 {label} 验证提示。',
   'settings.appLock.currentPassword': '当前密码',
   'settings.appLock.currentPasswordPlaceholder': '禁用或替换时需要',
   'settings.appLock.currentPasswordForDisablePlaceholder': '用于关闭应用锁定的当前密码',
@@ -275,7 +275,7 @@ export const zhCNCoreMessages: Messages = {
   // Settings > System > Auto Launch
   'settings.autoLaunch.title': '开机自启动',
   'settings.autoLaunch.enabled': '开机自动启动',
-  'settings.autoLaunch.enabledDesc': '系统启动时自动运行 Netcatty，并隐藏到系统托盘。',
+  'settings.autoLaunch.enabledDesc': '系统启动时自动运行 PiTTY，并隐藏到系统托盘。',
   'settings.autoLaunch.unsupportedDesc': '当前平台不支持此功能，或处于开发环境。',
 
   // Settings > System > Network Proxy
@@ -291,7 +291,7 @@ export const zhCNCoreMessages: Messages = {
   'settings.system.networkProxy.bypass': '绕过列表',
   'settings.system.networkProxy.bypass.placeholder': '<local>,localhost,127.0.0.1',
   'settings.system.networkProxy.bypass.desc': '逗号分隔、不走代理的主机。可用 <local> 表示本机与局域网名称。',
-  'settings.system.networkProxy.hint': '影响 Google Drive / OneDrive / GitHub 同步登录与 AI 服务商请求，不会改变 SSH 连接。',
+  'settings.system.networkProxy.hint': '影响应用更新、WebDAV、S3 和 AI 请求，不改变 SSH 连接。',
 
   // Settings > System > Crash Logs
   'settings.system.crashLogs.title': '崩溃日志',
@@ -307,6 +307,29 @@ export const zhCNCoreMessages: Messages = {
   'settings.system.crashLogs.hint': '崩溃日志保留 30 天，超期自动清理。',
   'settings.system.crashLogs.collapse': '收起',
   'settings.system.crashLogs.expand': '查看详情',
+
+  // Settings > System > Software Update
+  'settings.update.title': '软件更新',
+  'settings.update.currentVersion': '当前版本',
+  'settings.update.checkForUpdates': '检查更新',
+  'settings.update.checking': '检查中...',
+  'settings.update.upToDate': '当前已是最新版本。',
+  'settings.update.available': '新版本 {version} 已发布。',
+  'settings.update.download': '下载更新',
+  'settings.update.downloading': '正在下载... {percent}%',
+  'settings.update.readyToInstall': '更新已下载，准备安装。',
+  'settings.update.restartNow': '重启并更新',
+  'settings.update.error': '检查更新失败。',
+  'settings.update.downloadError': '下载失败。',
+  'settings.update.manualDownload': '前往 GitHub 下载',
+  'settings.update.manualDownloadHint': '当前平台不支持自动更新，请前往 GitHub 下载最新版本。',
+  'settings.update.hint': 'PiTTY 从 GitHub Releases 检查更新。',
+  'settings.update.lastCheckedJustNow': '刚刚',
+  'settings.update.lastCheckedMinutesAgo': '{n} 分钟前',
+  'settings.update.lastCheckedHoursAgo': '{n} 小时前',
+  'settings.update.lastCheckedPrefix': '上次检查：',
+  'settings.update.autoUpdateEnabled': '自动更新',
+  'settings.update.autoUpdateEnabledDesc': '有新版本时自动检查并下载更新。',
 
   // Settings > Session Restore
   'settings.sessionRestore.title': '会话恢复',
@@ -385,7 +408,7 @@ export const zhCNCoreMessages: Messages = {
   'tray.status.unknown': '未知',
   'tray.empty.title': '一切都很安静',
   'tray.empty.subtitle': '去连接个服务器吧，它们想念你了 🚀',
-  'tray.quit': '退出 Netcatty',
+  'tray.quit': '退出 PiTTY',
   'tray.closeSession': '关闭会话',
 
   // Vault Sidebar
@@ -394,6 +417,7 @@ export const zhCNCoreMessages: Messages = {
   'vault.sidebar.resize': '调整侧边栏宽度',
 
   // Settings > Application
+  'settings.application.checkUpdates': '检查更新',
   'settings.application.reportProblem': '反馈问题',
   'settings.application.reportProblem.subtitle': '生成预填的 GitHub issue',
   'settings.application.community': '社区',
@@ -411,20 +435,37 @@ export const zhCNCoreMessages: Messages = {
   'settings.vault.selectBeforeConnectDesc': '单击选中主机（网格模式显示强调色边框），再次单击连接；分组同理。默认仍为单击直接连接。',
   'settings.vault.showOnlyUngroupedHostsInRoot': '根目录只显示未分组主机',
   'settings.vault.showOnlyUngroupedHostsInRootDesc': '开启后，主机库根目录的主机列表只显示没有分组的主机，已分组主机请从左侧分组进入查看。',
-  'settings.vault.showSftpTab': '显示 SFTP 标签页',
-  'settings.vault.showSftpTabDesc': '在顶部标签栏显示独立的 SFTP 视图。关闭后可改用会话内左侧的 SFTP 侧栏。',
+  'settings.vault.showSftpTab': '显示文件管理标签页',
+  'settings.vault.showSftpTabDesc': '在顶部标签栏显示独立的文件管理视图。关闭后可改用会话内的文件管理侧栏。',
   'settings.vault.showHostTreeSidebar': '显示主机列表侧栏',
   'settings.vault.removeTopTabsDragArea': '移除顶部窗口拖动区域',
   'settings.vault.removeTopTabsDragAreaDesc': '开启后移除标签页上方的拖动空白区域，让顶部可用于点击标签页和窗口按钮。',
   'settings.vault.showHostTreeSidebarDesc': '在终端和编辑器标签页显示主机列表侧栏及顶部开关。',
   'settings.vault.autoImportSystemKnownHosts': '自动导入系统 known_hosts',
-  'settings.vault.autoImportSystemKnownHostsDesc': '打开主机库时静默导入 OpenSSH known_hosts 中的记录。关闭后，Netcatty 已知主机与系统信任库保持独立；仍可通过「扫描系统」手动导入。',
+  'settings.vault.autoImportSystemKnownHostsDesc': '打开主机库时静默导入 OpenSSH known_hosts 中的记录。关闭后，PiTTY 已知主机与系统信任库保持独立；仍可通过「扫描系统」手动导入。',
   'settings.vault.notesFont': '代码字体',
   'settings.vault.notesFontDesc': '自定义笔记中代码块与行内代码使用的字体',
   'settings.vault.notesFontSize': '笔记字号',
   'settings.vault.notesFontSizeDesc': '自定义笔记正文字体大小',
   'settings.vault.notesCodeFontSize': '代码字号',
   'settings.vault.notesCodeFontSizeDesc': '自定义笔记中代码块与行内代码的字体大小',
+
+  // Update notifications
+  'update.available.title': '发现新版本',
+  'update.available.message': '新版本 {version} 已发布，点击前往下载。',
+  'update.checking': '正在检查更新...',
+  'update.upToDate.title': '已是最新版本',
+  'update.upToDate.message': '当前版本 ({version}) 已是最新。',
+  'update.error': '检查更新失败',
+  'update.downloadNow': '立即下载',
+  'update.viewInSettings': '在设置中查看',
+  'update.readyToInstall.title': '更新已就绪',
+  'update.readyToInstall.message': '版本 {version} 已下载完成，准备安装。',
+  'update.restartNow': '立即重启',
+  'update.downloadFailed.title': '更新失败',
+  'update.downloadFailed.message': '下载更新失败，可前往 GitHub 手动下载。',
+  'update.needsSave.title': '有未保存内容',
+  'update.needsSave.message': '请先保存已打开的编辑器，然后再次点击「立即重启」以安装更新。',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': '界面主题',
@@ -509,11 +550,11 @@ Vaults 标签保持扁平，不使用这块背景。
 
 ### 终端侧栏
 
-- \`terminal-side-panel\` — SFTP / 脚本 / 主题 / AI 侧栏（仅在打开时存在）
+- \`terminal-side-panel\` — 文件管理 / 脚本 / 主题 / AI 侧栏（仅在打开时存在）
 - \`terminal-side-panel-tabs\`
 - \`terminal-side-panel-content\`
 
-### SFTP
+### 文件管理
 
 - \`terminal-sftp-panel\`
 - \`terminal-sftp-host-header\`
@@ -561,7 +602,7 @@ Vaults 标签保持扁平，不使用这块背景。
 }
 \`\`\`
 
-修改选中的 SFTP 文件行：
+修改文件管理中选中的文件行：
 
 \`\`\`css
 [data-section="terminal-sftp-list-row"][data-selected="true"] {
@@ -580,7 +621,7 @@ Vaults 标签保持扁平，不使用这块背景。
 \`\`\`
 `,
   'settings.appearance.customCss.placeholder':
-    '/* 示例 — 由于 Tailwind 优先级较高，需要使用 !important */\n\n/* 选中的顶部标签。不设置这些变量则保持当前外观。 */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* 隐藏顶部标签栏里的主机列表开关 */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 隐藏打开快速切换器的加号按钮 */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* SFTP / 操作侧栏边框（关闭侧栏后不会残留） */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* 修改整个操作侧栏背景，而不只是顶部标签 */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* 修改选中的 SFTP 文件行 */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* 加粗分屏分割线 */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* 高亮当前聚焦的分屏 */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* 也可在 设置 → 终端 → 工作区聚焦指示 → 聚焦窗格显示边框 */',
+    '/* 示例 — 由于 Tailwind 优先级较高，需要使用 !important */\n\n/* 选中的顶部标签。不设置这些变量则保持当前外观。 */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* 隐藏顶部标签栏里的主机列表开关 */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 隐藏打开快速切换器的加号按钮 */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* 文件管理 / 操作侧栏边框（关闭侧栏后不会残留） */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* 修改整个操作侧栏背景，而不只是顶部标签 */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* 修改文件管理中选中的文件行 */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* 加粗分屏分割线 */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* 高亮当前聚焦的分屏 */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* 也可在 设置 → 终端 → 工作区聚焦指示 → 聚焦窗格显示边框 */',
   'settings.appearance.language': '语言',
   'settings.appearance.language.desc': '选择界面语言',
   'settings.appearance.uiFont': '界面字体',
@@ -590,7 +631,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.appearance.windowBackgroundBlur': '毛玻璃背景',
   'settings.appearance.windowBackgroundBlur.desc': '模糊窗口后方的桌面。100% 不透明时效果不可见，但会保留你的开关设置。',
   'settings.appearance.appIcon': '应用图标',
-  'settings.appearance.appIcon.desc': '选择 Dock/任务栏图标风格，切换应用时更容易找到 Netcatty。Windows 通知区域图标会使用同一套风格。运行时生效，安装包内的图标不会改变。',
+  'settings.appearance.appIcon.desc': '选择 Dock/任务栏图标风格，切换应用时更容易找到 PiTTY。Windows 通知区域图标会使用同一套风格。运行时生效，安装包内的图标不会改变。',
   'settings.appearance.appIcon.original': '原始',
   'settings.appearance.appIcon.bright': '明亮',
   'settings.appearance.appIcon.dark': '深色',
@@ -789,7 +830,7 @@ Vaults 标签保持扁平，不使用这块背景。
   // Vault hosts header/actions
   'vault.hosts.search.placeholder': '查找主机或 ssh user@hostname / ssh -p 2222 user@hostname…',
   'vault.hosts.connect': '连接',
-  'vault.hosts.openSftp': '打开 SFTP',
+  'vault.hosts.openSftp': '打开文件管理',
   'vault.view.grid': '网格',
   'vault.view.list': '列表',
   'vault.view.tree': '树形',
@@ -882,7 +923,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'vault.import.progress.persistFailed': '导入的主机无法保存。请清理本地存储空间后重试。',
   'vault.import.progress.rollbackFailed': '导入内容无法安全回退，可能仍有部分主机留在仓库中。请检查后再重试。',
   'vault.import.progress.summary': '已导入 {count} 台主机；跳过 {skipped} 条；重复 {duplicates} 条。',
-  'vault.import.progress.keepOpen': '导入正在后台进行，请保持 Netcatty 开启。',
+  'vault.import.progress.keepOpen': '导入正在后台进行，请保持 PiTTY 开启。',
   'vault.import.progress.fileSummary': '{name} · {count} 个文件',
   'vault.import.progress.fileCount': '已处理 {completed}/{total} 个文件',
   'vault.import.mobaxterm.chooseEncoding': '选择如何读取 MobaXterm 文件。',
@@ -949,7 +990,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'pf.type.menu.dynamic': '动态转发',
   'pf.type.local.desc': '本地转发让你像访问本地一样访问远程服务端口。',
   'pf.type.remote.desc': '远程转发在远端开启端口，并将连接转发到本地（当前）主机。',
-  'pf.type.dynamic.desc': '动态转发将 Netcatty 作为 SOCKS 代理使用。',
+  'pf.type.dynamic.desc': '动态转发将 PiTTY 作为 SOCKS 代理使用。',
   'pf.wizard.type.title': '选择端口转发类型：',
   'pf.wizard.localConfig.title': '设置本地端口与绑定地址：',
   'pf.wizard.localConfig.desc': '该端口会在本地（当前设备）打开，并接收流量。',
@@ -1044,7 +1085,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'sftp.archive.success': '已创建 {fileName}',
   'sftp.context.copyToOtherPane': '复制到另一侧',
   'sftp.context.duplicate': '创建副本',
-  'sftp.copyToOtherPane.unavailable': '请打开双栏 SFTP 文件管理，并连接目标侧后再复制文件。',
+  'sftp.copyToOtherPane.unavailable': '请打开双栏文件管理，并连接目标侧后再复制文件。',
   'sftp.copyCurrentPath': '复制当前路径',
   'sftp.copyCurrentPath.success': '已复制当前路径',
   'sftp.copyCurrentPath.error': '无法复制当前路径',
@@ -1242,7 +1283,7 @@ Vaults 标签保持扁平，不使用这块背景。
   "settings.plugins.permissions.loading": "正在加载权限...",
   "settings.plugins.permissions.empty": "没有已保存的授权。单次决定不会保留。",
   "settings.plugins.permissions.always": "直到撤销",
-  "settings.plugins.permissions.application": "直到退出 Netcatty",
+  "settings.plugins.permissions.application": "直到退出 PiTTY",
   "settings.plugins.permissions.session": "直到会话关闭",
   "settings.plugins.permissions.audit": "最近的安全事件（最多 100 条）",
   "settings.plugins.permissions.revoke": "停用并撤销全部授权",
@@ -1272,7 +1313,7 @@ Vaults 标签保持扁平，不使用这块背景。
   "settings.plugins.market.results": "{count} 个插件",
   "settings.plugins.manager.lastError": "上次记录的错误",
   "settings.plugins.sources.offline": "来源暂不可用。如已缓存此来源通过校验的目录，仅可继续浏览；刷新成功前无法安装。",
-  "settings.plugins.sources.note": "此目录由所选第三方提供，不属于 Netcatty 精选目录。安装前请核对来源域名和权限，更新需手动确认。",
+  "settings.plugins.sources.note": "此目录由所选第三方提供，不属于 PiTTY 精选目录。安装前请核对来源域名和权限，更新需手动确认。",
   "settings.plugins.sources.sourceOnly": "此提供方仅提供源码条目，没有可下载插件包；请查看作者的构建和导入说明。",
   "settings.plugins.market.offline": "官方目录暂时不可用，正在显示上次有效目录或内置示例。刷新成功前不能从市场安装。",
   "settings.plugins.manager.details": "查看详情",
@@ -1321,7 +1362,7 @@ Vaults 标签保持扁平，不使用这块背景。
   "settings.plugins.sources.remove": "移除来源",
   "settings.plugins.sources.name": "来源名称",
   "settings.plugins.sources.address": "HTTPS 来源地址",
-  "settings.plugins.sources.risk": "第三方来源不代表 Netcatty 维护或认可。安装前请核对真实域名、插件权限与作者。",
+  "settings.plugins.sources.risk": "第三方来源不代表 PiTTY 维护或认可。安装前请核对真实域名、插件权限与作者。",
   "settings.plugins.sources.accept": "我信任此域名提供插件目录和软件包。此操作不会授予插件权限。",
   "settings.plugins.sources.removeNote": "保留已安装插件及数据，停止此来源更新，不会自动切换到其他来源。",
   "settings.plugins.sources.disablePlugins": "同时停用来自该来源的插件",
@@ -1350,7 +1391,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.plugins.scopeTarget': '{scope} 目标',
   'settings.plugins.noScopeTargets': '暂无可用目标',
   'settings.plugins.thisDevice': '此设备',
-  'plugins.authentication.description': '请在此 Netcatty 对话框中完成认证请求。',
+  'plugins.authentication.description': '请在此 PiTTY 对话框中完成认证请求。',
   'plugins.authentication.value': '值',
   'plugins.authentication.password': '密码',
   'plugins.authentication.code': '一次性验证码',
@@ -1371,7 +1412,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'plugins.hostActions.invalidDraft': '请输入有效的主机草稿。',
   'plugins.hostActions.scriptsRun': '此连接可能运行已保存的启动、连接或输出触发脚本。',
   'plugins.hostActions.noScripts': '此主机未配置已保存的启动、连接或输出触发脚本。',
-  'plugins.hostActions.connectionNote': 'Netcatty 将使用已保存的设置打开连接。这不会向插件分享会话内容。',
+  'plugins.hostActions.connectionNote': 'PiTTY 将使用已保存的设置打开连接。这不会向插件分享会话内容。',
   'plugins.hostActions.localExecution': '本地执行：这将在此设备上打开一个 Shell。',
   'plugins.hostActions.managedUnsupported': '受管理的 SSH 配置变更需在 Vault 主机编辑器中完成。',
   'plugins.hostActions.failed': '请求已过期、被撤销或主机已改变。请重新选择主机。',
@@ -1379,7 +1420,7 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.externalEditor.title': '外部远程编辑器',
   'settings.externalEditor.desc': '直接在本地编辑器（如 Zed、VS Code 或 Cursor）中打开远程 SSH 项目和文件。',
   'settings.externalEditor.preferredEditor': '首选编辑器',
-  'settings.externalEditor.preferredEditor.desc': 'SFTP 右键菜单和终端打开请求默认使用的本地编辑器。',
+  'settings.externalEditor.preferredEditor.desc': '文件管理右键菜单和终端打开请求默认使用的本地编辑器。',
   'settings.externalEditor.preset.custom': '自定义编辑器',
   'settings.externalEditor.executablePath': '编辑器可执行文件',
   'settings.externalEditor.executablePath.desc': '留空以自动检测，或手动选择本地程序路径。',
@@ -1393,8 +1434,8 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.externalEditor.customArgs': '自定义参数',
   'settings.externalEditor.customArgs.desc': '以空格分隔的参数列表（支持占位符：{sshUri}、{sshTarget}、{remotePath}、{encodedPath}、{kind}）。',
   'settings.externalEditor.connectionMode': 'SSH 连接模式',
-  'settings.externalEditor.connectionMode.desc': 'Netcatty SSH 桥接会直接复用当前已认证会话，无需向磁盘导出私钥或主机列表。',
-  'settings.externalEditor.connectionMode.bridge': 'Netcatty SSH 桥接 (*.netcatty)',
+  'settings.externalEditor.connectionMode.desc': 'PiTTY SSH 桥接会直接复用当前已认证会话，无需向磁盘导出私钥或主机列表。',
+  'settings.externalEditor.connectionMode.bridge': 'PiTTY SSH 桥接 (*.netcatty)',
   'settings.externalEditor.connectionMode.direct': '直连 OpenSSH (user@host:port)',
   'settings.externalEditor.sshBridge.title': 'OpenSSH *.netcatty 桥接规则',
   'settings.externalEditor.sshBridge.desc': '仅在 OpenSSH 配置中写入单个静态 Host *.netcatty 规则块，不包含任何主机名、私钥或密码。',
@@ -1404,8 +1445,8 @@ Vaults 标签保持扁平，不使用这块背景。
   'settings.externalEditor.sshBridge.remove': '移除规则',
   'settings.externalEditor.terminalRequests': '允许终端发起打开请求 (OSC 7337)',
   'settings.externalEditor.terminalRequests.desc': '允许远程 Shell 通过 `zed .` 等命令在本地编辑器中打开远程路径。',
-  'settings.externalEditor.autoSetup': '仅在 Netcatty 会话中启用远程编辑器命令',
-  'settings.externalEditor.autoSetup.desc': '将 `zed` / `ncedit` 脚本安装到 ~/.netcatty/bin，并仅在当前 Netcatty 终端会话的 PATH 中生效，不修改 ~/.bashrc 或 ~/.zshrc（也可按主机单独开关）。',
+  'settings.externalEditor.autoSetup': '仅在 PiTTY 会话中启用远程编辑器命令',
+  'settings.externalEditor.autoSetup.desc': '将 `zed` / `ncedit` 脚本安装到 ~/.netcatty/bin，并仅在当前 PiTTY 终端会话的 PATH 中生效，不修改 ~/.bashrc 或 ~/.zshrc（也可按主机单独开关）。',
   'settings.externalEditor.defaultTrust': '默认主机信任策略',
   'settings.externalEditor.defaultTrust.desc': '未单独配置信任规则的远程主机发起打开编辑器请求时的处理方式。',
   'settings.externalEditor.trust.ask': '每次询问',

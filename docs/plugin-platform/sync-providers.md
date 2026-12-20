@@ -1,9 +1,9 @@
 # Sync providers
 
-Netcatty cloud sync providers are dynamic and namespaced. Built-in providers
-(`github`, `google`, `onedrive`, `webdav`, `s3`) stay compatible; plugins
-register additional IDs under their plugin namespace with `kind: "sync"` and
-permission `provider.sync`.
+PiTTY offers **WebDAV** (`webdav`) and **S3** (`s3`) only. The following
+notes describe the inherited plugin contract for compatibility. The manifest
+fields `kind: "sync"` and `provider.sync` do not imply that PiTTY offers
+additional sync choices.
 
 ## Boundary
 
@@ -13,7 +13,7 @@ Plugins implement **encrypted object storage only**:
 - `getCapabilities` (`revisions`, `conditionalWrites`, `atomicReplacement`, size limits)
 - `readObject` / `writeObject` / `deleteObject`
 
-Netcatty owns encryption, the master key, CRDT merge, migrations, protection
+PiTTY owns encryption, the master key, CRDT merge, migrations, protection
 snapshots, conflict handling, and read-merge-write-verify. Plugin providers
 never receive the vault master key or plaintext sync payloads.
 

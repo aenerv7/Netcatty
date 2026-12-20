@@ -418,7 +418,7 @@ function createExternalMcpClaudeSetup(options = {}) {
         mcpConfigured,
         skillInstalled: false,
         error: installingSkill
-          ? `Failed to install the Netcatty Claude Code skill: ${error?.message || String(error)}`
+          ? `Failed to install the PiTTY Claude Code skill: ${error?.message || String(error)}`
           : (error?.message || String(error)),
       };
     }

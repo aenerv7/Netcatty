@@ -26,7 +26,7 @@ function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test("installSshBridgeConfig preserves existing user ~/.ssh/config and cleanly removes only Netcatty block", () => {
+test("installSshBridgeConfig preserves existing user ~/.ssh/config and cleanly removes only PiTTY block", () => {
   const tmpDir = makeTempDir("nc-ext-editor-cfg-");
   const sshConfigPath = path.join(tmpDir, ".ssh", "config");
   const stateDir = path.join(tmpDir, "state");
@@ -86,17 +86,17 @@ test("installSshBridgeConfig preserves existing user ~/.ssh/config and cleanly r
 
 test("buildSshBridgeConfigBlock normalizes Windows paths with forward slashes for OpenSSH", () => {
   const block = buildSshBridgeConfigBlock({
-    proxyLauncherPath: "C:\\Program Files\\Netcatty\\resources\\app.asar.unpacked\\electron\\cli\\netcatty-ssh-proxy.cmd",
-    knownHostsPath: "C:\\Users\\Alice\\AppData\\Roaming\\Netcatty Dev\\dev\\ssh-bridge\\known_hosts",
-    discoveryPath: "C:\\Users\\Alice\\AppData\\Roaming\\Netcatty Dev\\dev\\ssh-bridge\\discovery.json",
+    proxyLauncherPath: "C:\\Program Files\\PiTTY\\resources\\app.asar.unpacked\\electron\\cli\\netcatty-ssh-proxy.cmd",
+    knownHostsPath: "C:\\Users\\Alice\\AppData\\Roaming\\PiTTY Dev\\dev\\ssh-bridge\\known_hosts",
+    discoveryPath: "C:\\Users\\Alice\\AppData\\Roaming\\PiTTY Dev\\dev\\ssh-bridge\\discovery.json",
     platform: "win32",
   });
   assert.ok(
     block.includes(
-      'ProxyCommand "C:/Program Files/Netcatty/resources/app.asar.unpacked/electron/cli/netcatty-ssh-proxy.cmd" %h "C:/Users/Alice/AppData/Roaming/Netcatty Dev/dev/ssh-bridge/discovery.json"',
+      'ProxyCommand "C:/Program Files/PiTTY/resources/app.asar.unpacked/electron/cli/netcatty-ssh-proxy.cmd" %h "C:/Users/Alice/AppData/Roaming/PiTTY Dev/dev/ssh-bridge/discovery.json"',
     ),
   );
-  assert.ok(block.includes('UserKnownHostsFile "C:/Users/Alice/AppData/Roaming/Netcatty Dev/dev/ssh-bridge/known_hosts"'));
+  assert.ok(block.includes('UserKnownHostsFile "C:/Users/Alice/AppData/Roaming/PiTTY Dev/dev/ssh-bridge/known_hosts"'));
 
   const upserted = upsertSshBridgeConfigContent("", block);
   assert.equal(removeSshBridgeConfigContent(upserted), "");
@@ -335,7 +335,7 @@ test("installSshBridgeConfig inserts before wildcard Host */Match rules and relo
     assert.ok(serverAliveIdx >= 0 && serverAliveIdx < githubIdx, "top-level global option stays before Host blocks");
     assert.ok(bridgeIdx > githubIdx && bridgeIdx < wildcardIdx, "Host *.netcatty is placed before Host *");
 
-    // Verify OpenSSH actually selects Netcatty's ProxyCommand and UserKnownHostsFile.
+    // Verify OpenSSH actually selects PiTTY's ProxyCommand and UserKnownHostsFile.
     let hasSsh = false;
     try {
       execFileSync("ssh", ["-V"], { stdio: "ignore" });

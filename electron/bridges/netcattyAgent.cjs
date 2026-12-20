@@ -1,5 +1,5 @@
 /**
- * Netcatty in-process SSH agent
+ * PiTTY in-process SSH agent
  *
  * Implements ssh2's BaseAgent interface to support:
  * - OpenSSH certificate authentication (client cert + private key)
@@ -15,7 +15,7 @@ const DEBUG_SSH = process.env.NETCATTY_SSH_DEBUG === "1";
 
 // Debug logger (disabled by default)
 const logFile = DEBUG_SSH
-  ? tempDirBridge.getTempFilePath("netcatty-agent.log")
+  ? tempDirBridge.getTempFilePath("pitty-agent.log")
   : null;
 const log = (msg, data) => {
   if (!DEBUG_SSH) return;

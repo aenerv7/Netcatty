@@ -190,7 +190,7 @@ test('history title prompts omit complete and unfinished chat file deliveries', 
 
 test('only manual history titles preserve distinctive technical names and confirmed follow-ups', async () => {
   const source: SessionTitleSource = { messages: [
-    { role: 'user', content: 'Investigate why Netcatty sync is stuck.' },
+    { role: 'user', content: 'Investigate why PiTTY sync is stuck.' },
     { role: 'assistant', content: 'Fixed the IndexedDB sync hang and opened a GitHub PR.' },
   ] };
   const calls: Array<{ instructions: string; input: string }> = [];
@@ -200,10 +200,10 @@ test('only manual history titles preserve distinctive technical names and confir
       createModelImpl: () => createFakeLanguageModel(() => ''),
       generateTextImpl: (async (options: { instructions?: unknown; messages?: unknown }) => {
         calls.push({ instructions: String(options.instructions), input: JSON.stringify(options.messages) });
-        return { text: 'Netcatty：修复IndexedDB同步卡死并提PR' };
+        return { text: 'PiTTY：修复IndexedDB同步卡死并提PR' };
       }) as never,
     });
-    assert.equal(result, 'Netcatty：修复IndexedDB同步卡死并提PR');
+    assert.equal(result, 'PiTTY：修复IndexedDB同步卡死并提PR');
     assert.ok(Array.from(result).length <= 30);
   }
   assert.match(calls[0].instructions, /repository, product, or technology names/);

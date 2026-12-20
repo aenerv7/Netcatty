@@ -17,7 +17,7 @@ export const DEFAULT_RECORDING_PROMPT_TIMEOUT_MS = 30000;
 /** Regex matching a shell prompt on the last line (~# / ~$ / user@host:path#). */
 export const SHELL_PROMPT_END_REGEX = /(?:~[#$]\s*|[@][^\n]{0,120}[:][^\n]{0,120}[#$%]\s*)$/m;
 
-export const DEFAULT_SCRIPT_TEMPLATE = `// Netcatty automation script - async JS in the active terminal session
+export const DEFAULT_SCRIPT_TEMPLATE = `// PiTTY automation script - async JS in the active terminal session
 //
 // nct.screen.waitForPrompt(ms?)          wait for shell prompt (# root / $ user)
 // nct.screen.waitForText(text, ms?)       wait for exact output text

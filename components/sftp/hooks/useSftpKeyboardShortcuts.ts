@@ -143,6 +143,7 @@ const BASIC_NAV_KEYS: Record<string, string> = {
 
 const isEditableShortcutTarget = (target: HTMLElement): boolean =>
   target.tagName === "INPUT" ||
+  target.tagName === "SELECT" ||
   target.tagName === "TEXTAREA" ||
   target.isContentEditable ||
   !!target.closest?.(".monaco-editor, .monaco-diff-editor, .monaco-inputbox");

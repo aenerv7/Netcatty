@@ -56,6 +56,8 @@ interface UseSftpConnectionsParams {
   clearCacheForConnection: (connectionId: string) => void;
   createEmptyPane: (id?: string, showHiddenFiles?: boolean) => SftpPane;
   autoConnectLocalOnMount?: boolean;
+  /** Recheck before swapping in case a transfer started during the open. */
+  assertSwitchIdle: (connectionId: string) => void;
   /** Fired after a browse SFTP id is closed so renderer retainers can drop. */
   onRemoteSessionClosed?: (sftpId: string) => void;
 }
@@ -164,7 +166,7 @@ export async function openSftpWithSessionPreference({
   sourceSessionId,
   requireSourceSessionReuse = false,
   openOptions,
-}: OpenSftpWithSessionPreferenceParams): Promise<string> {
+}: OpenSftpWithSessionPreferenceParams): Promise<NetcattySftpOpenResult | string> {
   if (!bridge?.openSftp) throw new Error("SFTP bridge unavailable");
   if (requireSourceSessionReuse && (!sourceSessionId || !bridge.openSftpForSession)) {
     throw new Error("The requested terminal connection is no longer available");
@@ -173,18 +175,31 @@ export async function openSftpWithSessionPreference({
     try {
       return await bridge.openSftpForSession(sourceSessionId, requireSourceSessionReuse
         ? { ...openOptions, requireExactSourceSession: true }
-        : openOptions);
+        : openOptions, "metadata");
     } catch (error) {
       if (requireSourceSessionReuse) throw error;
       // Fall through to the existing SFTP open path so users still get a usable
       // file browser when the live SSH transport cannot provide an SFTP channel.
     }
   }
-  return bridge.openSftp(openOptions);
+  return bridge.openSftp(openOptions, "metadata");
 }
 
 /** One complete SFTP connect attempt: optional shared-channel reuse, then one fresh dial. */
-export const openSftpConnectionOnce = openSftpWithSessionPreference;
+export async function openSftpConnectionOnce(params: OpenSftpWithSessionPreferenceParams) {
+  const result = await openSftpWithSessionPreference(params);
+  if (typeof result !== "string") {
+    return result;
+  }
+
+  // An older preload cannot tell us which protocol Auto negotiated.
+  const { fileProtocol } = params.openOptions;
+  return {
+    sftpId: result,
+    fileProtocol: fileProtocol === "auto" ? undefined : fileProtocol,
+    sourceSessionId: params.requireSourceSessionReuse ? params.sourceSessionId : undefined,
+  };
+}
 
 export function rejectHostKeyVerificationRequest(
   bridge: Partial<Pick<NetcattyBridge, "respondHostKeyVerification">> | null | undefined,
@@ -294,6 +309,7 @@ export function resolveSftpReconnectOptions(
   return {
     tabId: pane.id,
     ...(sourceSessionId ? { sourceSessionId } : undefined),
+    ...(pane.connection?.reuseTransport === false ? { reuseTransport: false } : undefined),
   };
 }
 
@@ -523,6 +539,7 @@ export function resolveSftpReconnectHost(params: {
 
 interface UseSftpConnectionsResult {
   connect: (side: "left" | "right", host: Host | "local", options?: SftpConnectOptions) => Promise<void>;
+  switchFileProtocol: (side: "left" | "right", protocol: NonNullable<Host["sftpFileProtocol"]>) => Promise<void>;
   disconnect: (side: "left" | "right") => Promise<void>;
   listLocalFiles: (path: string) => Promise<SftpFileEntry[]>;
   listRemoteFiles: (sftpId: string, path: string, encoding?: SftpFilenameEncoding) => Promise<SftpFileEntry[]>;
@@ -599,8 +616,11 @@ export const useSftpConnections = ({
   clearCacheForConnection,
   createEmptyPane,
   autoConnectLocalOnMount = true,
+  assertSwitchIdle,
   onRemoteSessionClosed,
 }: UseSftpConnectionsParams): UseSftpConnectionsResult => {
+  const assertSwitchIdleRef = useRef(assertSwitchIdle);
+  assertSwitchIdleRef.current = assertSwitchIdle;
   const onRemoteSessionClosedRef = useRef(onRemoteSessionClosed);
   onRemoteSessionClosedRef.current = onRemoteSessionClosed;
   const notifyRemoteSessionClosed = useCallback((sftpId: string | undefined) => {
@@ -962,6 +982,7 @@ export const useSftpConnections = ({
 
         updateTargetTab((prev) => ({
           ...prev,
+          profileKey: undefined,
           connection,
           loading: true,
           reconnecting: false,
@@ -1034,11 +1055,13 @@ export const useSftpConnections = ({
           // no worse than the previous UX of always showing a spinner.
           reusedConnection: !!sourceSessionId,
           sourceSessionId: requireSourceSessionReuse ? sourceSessionId : undefined,
-          fileProtocol: host.sftpFileProtocol ?? 'auto',
+          requestedFileProtocol: host.sftpFileProtocol ?? "auto",
+          reuseTransport: options?.reuseTransport,
         };
 
         updateTargetTab((prev) => ({
           ...prev,
+          profileKey: previousConnectionKey === targetConnectionKey ? previousPane?.profileKey : undefined,
           connection,
           // Always show loading while connecting — even with cached files.
           // The cached file list is shown as a preview, but the pane stays
@@ -1109,7 +1132,7 @@ export const useSftpConnections = ({
           // The main-process SSH auth driver owns key/password/MFA fallback.
           // Keep one renderer connect entry so a failed fresh dial is never
           // immediately repeated after a shared-channel attempt fails.
-          const sftpId = await openSftpConnectionOnce({
+          const opened = await openSftpConnectionOnce({
             bridge,
             sourceSessionId,
             requireSourceSessionReuse,
@@ -1120,6 +1143,7 @@ export const useSftpConnections = ({
             },
           });
 
+          const { sftpId } = opened;
           if (!sftpId) throw new Error("Failed to open SFTP session");
 
           const registered = await registerOpenedSftpSession({
@@ -1282,6 +1306,8 @@ export const useSftpConnections = ({
               ? {
                   ...prev.connection,
                   status: "connected",
+                  fileProtocol: opened.fileProtocol,
+                  sourceSessionId: opened.sourceSessionId,
                   currentPath: startPath,
                   homeDir,
                   reusedConnection: undefined,
@@ -1353,6 +1379,104 @@ export const useSftpConnections = ({
       browseConnectionLifecycleRef,
     ],
   );
+
+  const switchFileProtocol = useCallback<UseSftpConnectionsResult["switchFileProtocol"]>(async (side, protocol) => {
+    const pane = getActivePane(side);
+    const connection = pane?.connection;
+    if (!connection || connection.isLocal || connection.status !== "connected" || pane.loading || pane.reconnecting) {
+      return;
+    }
+    if (protocol === connection.requestedFileProtocol) {
+      return;
+    }
+
+    const host = connectedHostByTabIdRef.current.get(pane.id);
+    const oldId = sftpSessionsRef.current.get(connection.id);
+    const bridge = netcattyBridge.get();
+    if (!host || host === "local" || !oldId || !bridge || connectRequestByTabIdRef.current.has(pane.id)) {
+      return;
+    }
+    if (host.sftpSudo && protocol === "scp") {
+      throw new Error("Sudo Mode requires SFTP.");
+    }
+    assertSwitchIdleRef.current(connection.id);
+
+    // Probe a new file channel before releasing the working one. Never end the SSH session.
+    const nextHost = { ...host, sftpFileProtocol: protocol };
+    const chain = connectedHostChainByTabIdRef?.current.get(pane.id);
+    const sessionId = `sftp-${createSftpConnectionId(side)}`;
+    const token = beginSftpTabConnectRequest(connectRequestByTabIdRef.current, pane.id);
+    const generation = browseConnectionLifecycleRef.current.generation;
+    activeHostKeySessionsRef.current.set(sessionId, { side, tabId: pane.id, connectRequestToken: token });
+    let releaseId: string | undefined;
+    try {
+      const opened = await openSftpConnectionOnce({
+        bridge,
+        sourceSessionId: connection.sourceSessionId,
+        requireSourceSessionReuse: !!connection.sourceSessionId,
+        openOptions: { sessionId, ...getHostCredentials(nextHost, chain), reuseTransport: connection.reuseTransport },
+      });
+      if (!opened.sftpId || opened.sftpId === oldId) {
+        throw new Error("Failed to open a replacement file channel.");
+      }
+      releaseId = opened.sftpId;
+      const files = await listRemoteFiles(opened.sftpId, connection.currentPath, pane.filenameEncoding);
+      const lifecycle = browseConnectionLifecycleRef.current;
+      if (disposedRef.current || !lifecycle.interactive || lifecycle.generation !== generation
+        || !isSftpTabConnectRequestCurrent(connectRequestByTabIdRef.current, pane.id, token)
+        || sftpSessionsRef.current.get(connection.id) !== oldId) {
+        return;
+      }
+      const liveSide = resolvePinnedReconnectSide(side, pane.id, leftTabsRef.current.tabs, rightTabsRef.current.tabs);
+      const tabs = liveSide === "left" ? leftTabsRef.current : rightTabsRef.current;
+      const live = tabs.tabs.find((tab) => tab.id === pane.id);
+      if (live?.connection !== connection || live.loading || live.reconnecting || live.filenameEncoding !== pane.filenameEncoding) {
+        return;
+      }
+      assertSwitchIdleRef.current(connection.id);
+
+      const profileKey = pane.profileKey ?? connectionCacheKeyMapRef.current.get(connection.id);
+      const key = buildCacheKey(host.id, host.hostname, host.port, host.protocol, host.sftpSudo, host.username, protocol);
+      sftpSessionsRef.current.set(connection.id, opened.sftpId);
+      releaseId = oldId;
+      clearCacheForConnection(connection.id);
+      connectionCacheKeyMapRef.current.set(connection.id, key);
+      connectedHostByTabIdRef.current.set(pane.id, nextHost);
+      if (chain) {
+        // The transfer pool caches credentials by chain identity.
+        connectedHostChainByTabIdRef.current.set(pane.id, [...chain]);
+      }
+      if (tabs.activeTabId === pane.id) {
+        lastConnectedHostRef.current[liveSide] = nextHost;
+      }
+      updateTab(liveSide, pane.id, (prev) => ({
+        ...prev,
+        profileKey: key === profileKey ? undefined : profileKey,
+        connection: {
+          ...connection,
+          requestedFileProtocol: protocol,
+          fileProtocol: opened.fileProtocol,
+          sourceSessionId: opened.sourceSessionId,
+        },
+        files,
+        error: null,
+        connectionLogs: [],
+      }));
+    } finally {
+      activeHostKeySessionsRef.current.delete(sessionId);
+      if (hostKeyVerificationRef.current?.sessionId === sessionId) {
+        setPendingHostKeyVerification(null);
+      }
+      finishSftpTabConnectRequest(connectRequestByTabIdRef.current, pane.id, token);
+      if (releaseId) {
+        await bridge.closeSftp(releaseId).catch(() => {});
+        notifyRemoteSessionClosed(releaseId);
+      }
+    }
+  }, [browseConnectionLifecycleRef, clearCacheForConnection, connectedHostByTabIdRef,
+    connectedHostChainByTabIdRef, connectionCacheKeyMapRef, connectRequestByTabIdRef, disposedRef,
+    getActivePane, getHostCredentials, lastConnectedHostRef, leftTabsRef, listRemoteFiles, notifyRemoteSessionClosed,
+    rightTabsRef, setPendingHostKeyVerification, sftpSessionsRef, updateTab]);
 
   const initialConnectDoneRef = useRef(false);
 
@@ -1502,6 +1626,7 @@ export const useSftpConnections = ({
 
   return {
     connect,
+    switchFileProtocol,
     disconnect,
     listLocalFiles,
     listRemoteFiles,

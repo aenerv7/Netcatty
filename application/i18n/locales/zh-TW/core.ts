@@ -22,7 +22,7 @@ export const zhTWCoreMessages: Messages = {
   "settings.plugins.github.error.moved": "此 GitHub 儲存庫已遷移，請輸入目前的儲存庫位址。",
   "settings.plugins.github.error.redirect": "無法驗證 GitHub 下載重新導向。請下載可信的 .ncpkg 外掛套件，再從本機匯入。",
   "settings.plugins.github.error.noRelease": "此儲存庫尚未發布穩定版本。請作者發布包含 .ncpkg 附件的穩定版本，或從本機匯入已建置的外掛套件。",
-  "settings.plugins.github.error.noAsset": "此版本沒有 .ncpkg 附件。請作者建置並上傳外掛套件；Netcatty 無法直接建置原始碼儲存庫。",
+  "settings.plugins.github.error.noAsset": "此版本沒有 .ncpkg 附件。請作者建置並上傳外掛套件；PiTTY 無法直接建置原始碼儲存庫。",
   "settings.plugins.github.error.multipleAssets": "此版本包含多個 .ncpkg 附件。請下載需要的外掛套件，再從本機匯入。",
   "settings.plugins.github.error.metadata": "GitHub 發布資訊無效。請作者檢查版本發布、標籤及 .ncpkg 附件。",
   "settings.plugins.github.error.identity": "外掛套件與所選 GitHub 儲存庫或發布版本不符，已停止安裝。",
@@ -33,7 +33,7 @@ export const zhTWCoreMessages: Messages = {
   "settings.plugins.github.error.busy": "已有 GitHub 外掛操作正在進行，請關閉預覽後重試。",
   "settings.plugins.github.error.expired": "GitHub 外掛套件預覽已失效，請重新下載並審查。",
   "settings.plugins.github.error.advanced": "此外掛套件需要進階開發者模式。一般外掛管理僅接受瀏覽器執行環境的套件。",
-  "settings.plugins.github.error.incompatible": "此外掛與目前的 Netcatty 版本不相容，請聯絡作者確認技術詳細資料。",
+  "settings.plugins.github.error.incompatible": "此外掛與目前的 PiTTY 版本不相容，請聯絡作者確認技術詳細資料。",
   "settings.plugins.github.error.source": "此外掛已綁定其他來源。更換來源前，請先解除安裝並明確清除原來源的私有資料。",
   "settings.plugins.github.error.failed": "無法驗證或安裝外掛，請查看技術詳細資料後再重試。",
   "settings.plugins.github.error.details": "技術詳細資料",
@@ -134,11 +134,11 @@ export const zhTWCoreMessages: Messages = {
   'credentials.protectionUnavailable.action': '開啟設定',
 
   // App Lock
-  'appLock.title': 'Netcatty 已鎖定',
+  'appLock.title': 'PiTTY 已鎖定',
   'appLock.reason.default': '請輸入鎖定密碼以繼續。',
-  'appLock.reason.startup': 'Netcatty 會在每次開啟這個視窗時鎖定。',
-  'appLock.reason.idle': 'Netcatty 已因閒置逾時而鎖定。',
-  'appLock.reason.manual': 'Netcatty 已被手動鎖定。',
+  'appLock.reason.startup': 'PiTTY 會在每次開啟這個視窗時鎖定。',
+  'appLock.reason.idle': 'PiTTY 已因閒置逾時而鎖定。',
+  'appLock.reason.manual': 'PiTTY 已被手動鎖定。',
   'appLock.passwordLabel': '鎖定密碼',
   'appLock.passwordPlaceholder': '輸入密碼以解鎖',
   'appLock.unlock': '解鎖',
@@ -150,14 +150,14 @@ export const zhTWCoreMessages: Messages = {
   'appLock.systemUnlock.preparing': '正在準備 {label}...',
   'appLock.systemUnlock.verifying': '正在等待 {label}...',
   'appLock.systemUnlock.error': '系統解鎖未完成。請改用鎖定密碼繼續。',
-  'appLock.logoLabel': 'Netcatty',
+  'appLock.logoLabel': 'PiTTY',
   'appLock.reset.title': '重設應用程式鎖定',
   'appLock.reset.description': '這會移除目前的鎖定密碼並關閉應用程式鎖定。之後需要再用時，請到設定裡建立新密碼。',
   'appLock.reset.cancel': '取消',
   'appLock.reset.confirm': '重設應用程式鎖定',
   'appLock.reset.resetting': '正在重設...',
   'appLock.reset.error': '無法重設應用程式鎖定，請重試。',
-  'topTabs.lockApp': '鎖定 Netcatty',
+  'topTabs.lockApp': '鎖定 PiTTY',
 
   // Settings shell
   'settings.title': '設定',
@@ -178,7 +178,7 @@ export const zhTWCoreMessages: Messages = {
   'settings.terminal.sidePanel.autoOpen.desc': '終端連線成功後自動開啟一個側邊欄。',
   'settings.terminal.sidePanel.autoOpenPane': '預設側邊欄',
   'settings.terminal.sidePanel.autoOpenPane.desc': '選擇優先開啟哪個面板。',
-  'settings.terminal.sidePanel.pane.sftp': 'SFTP',
+  'settings.terminal.sidePanel.pane.sftp': '檔案管理',
   'settings.terminal.sidePanel.pane.scripts': '指令碼',
   'settings.terminal.sidePanel.pane.history': '歷史',
   'settings.terminal.sidePanel.pane.theme': '主題',
@@ -221,18 +221,18 @@ export const zhTWCoreMessages: Messages = {
 
   // Settings > System > App Lock
   'settings.appLock.title': '應用程式鎖定',
-  'settings.appLock.description': '在 Netcatty 開啟、閒置一段時間或手動鎖定後，要求輸入本機的鎖定密碼。',
+  'settings.appLock.description': '在 PiTTY 開啟、閒置一段時間或手動鎖定後，要求輸入本機的鎖定密碼。',
   'settings.appLock.setupTitle': '設定鎖定密碼',
   'settings.appLock.setupDescription': '請在下方建立密碼，儲存後會立即啟用應用程式鎖定。',
   'settings.appLock.manageTitle': '應用程式鎖定已就緒',
-  'settings.appLock.enabledStatus': '已啟用。Netcatty 會在啟動、閒置逾時以及手動鎖定時要求輸入密碼。',
+  'settings.appLock.enabledStatus': '已啟用。PiTTY 會在啟動、閒置逾時以及手動鎖定時要求輸入密碼。',
   'settings.appLock.disabledStatus': '密碼已儲存，但應用程式鎖定目前為關閉。',
   'settings.appLock.disableTitle': '關閉應用程式鎖定',
-  'settings.appLock.disableDescription': '輸入目前的鎖定密碼即可停止鎖定 Netcatty。已儲存的密碼會一併移除；日後要再啟用必須重新建立新密碼。',
+  'settings.appLock.disableDescription': '輸入目前的鎖定密碼即可停止鎖定 PiTTY。已儲存的密碼會一併移除；日後要再啟用必須重新建立新密碼。',
   'settings.appLock.disable': '關閉應用程式鎖定',
   'settings.appLock.disabling': '正在關閉...',
   'settings.appLock.setupPasswordTitle': '建立鎖定密碼',
-  'settings.appLock.setupPasswordDescription': '這組密碼用來解鎖 Netcatty，日後修改或關閉應用程式鎖定時也會用到。',
+  'settings.appLock.setupPasswordDescription': '這組密碼用來解鎖 PiTTY，日後修改或關閉應用程式鎖定時也會用到。',
   'settings.appLock.changePasswordTitle': '修改鎖定密碼',
   'settings.appLock.changePasswordDescription': '先輸入目前的鎖定密碼，再設定新密碼。',
   'settings.appLock.enable': '啟用應用程式鎖定',
@@ -246,12 +246,12 @@ export const zhTWCoreMessages: Messages = {
   'settings.appLock.timeout.30': '30 分鐘',
   'settings.appLock.timeout.60': '60 分鐘',
   'settings.appLock.systemUnlock.label': '{label} 解鎖',
-  'settings.appLock.systemUnlock.desc': '在這台裝置上，使用 {label} 作為解鎖 Netcatty 的另一種方式。',
+  'settings.appLock.systemUnlock.desc': '在這台裝置上，使用 {label} 作為解鎖 PiTTY 的另一種方式。',
   'settings.appLock.systemUnlock.unavailableDesc': '這台裝置目前無法使用 {label}。',
   'settings.appLock.systemUnlock.unavailable': '這台裝置目前無法使用系統解鎖。',
-  'settings.appLock.systemUnlock.locked': '請先解鎖 Netcatty，再變更系統解鎖設定。',
+  'settings.appLock.systemUnlock.locked': '請先解鎖 PiTTY，再變更系統解鎖設定。',
   'settings.appLock.systemUnlock.autoPrompt.label': '自動開啟 {label}',
-  'settings.appLock.systemUnlock.autoPrompt.desc': '當 Netcatty 等待解鎖時，自動顯示 {label} 驗證提示。',
+  'settings.appLock.systemUnlock.autoPrompt.desc': '當 PiTTY 等待解鎖時，自動顯示 {label} 驗證提示。',
   'settings.appLock.currentPassword': '目前密碼',
   'settings.appLock.currentPasswordPlaceholder': '停用或更換時需要',
   'settings.appLock.currentPasswordForDisablePlaceholder': '用於關閉應用程式鎖定的目前密碼',
@@ -275,7 +275,7 @@ export const zhTWCoreMessages: Messages = {
   // Settings > System > Auto Launch
   'settings.autoLaunch.title': '開機自動啟動',
   'settings.autoLaunch.enabled': '開機時自動啟動',
-  'settings.autoLaunch.enabledDesc': '系統啟動時自動執行 Netcatty，並隱藏到系統匣。',
+  'settings.autoLaunch.enabledDesc': '系統啟動時自動執行 PiTTY，並隱藏到系統匣。',
   'settings.autoLaunch.unsupportedDesc': '目前平台不支援此功能，或處於開發環境。',
 
   // Settings > System > Network Proxy
@@ -291,7 +291,7 @@ export const zhTWCoreMessages: Messages = {
   'settings.system.networkProxy.bypass': '略過清單',
   'settings.system.networkProxy.bypass.placeholder': '<local>,localhost,127.0.0.1',
   'settings.system.networkProxy.bypass.desc': '逗號分隔、不走代理的主機。可用 <local> 表示本機與區域網路名稱。',
-  'settings.system.networkProxy.hint': '影響 Google Drive / OneDrive / GitHub 同步登入與 AI 服務商請求，不會改變 SSH 連線。',
+  'settings.system.networkProxy.hint': '影響應用程式更新、WebDAV、S3 與 AI 請求，不改變 SSH 連線。',
 
   // Settings > System > Crash Logs
   'settings.system.crashLogs.title': '崩潰日誌',
@@ -307,6 +307,29 @@ export const zhTWCoreMessages: Messages = {
   'settings.system.crashLogs.hint': '崩潰日誌保留 30 天，超期自動清理。',
   'settings.system.crashLogs.collapse': '收起',
   'settings.system.crashLogs.expand': '檢視詳情',
+
+  // Settings > System > Software Update
+  'settings.update.title': '軟體更新',
+  'settings.update.currentVersion': '目前版本',
+  'settings.update.checkForUpdates': '檢查更新',
+  'settings.update.checking': '檢查中...',
+  'settings.update.upToDate': '目前已是最新版本。',
+  'settings.update.available': '新版本 {version} 已釋出。',
+  'settings.update.download': '下載更新',
+  'settings.update.downloading': '正在下載... {percent}%',
+  'settings.update.readyToInstall': '更新已下載，準備安裝。',
+  'settings.update.restartNow': '重新啟動並更新',
+  'settings.update.error': '檢查更新失敗。',
+  'settings.update.downloadError': '下載失敗。',
+  'settings.update.manualDownload': '前往 GitHub 下載',
+  'settings.update.manualDownloadHint': '目前平台不支援自動更新，請前往 GitHub 下載最新版本。',
+  'settings.update.hint': 'PiTTY 從 GitHub Releases 檢查更新。',
+  'settings.update.lastCheckedJustNow': '剛剛',
+  'settings.update.lastCheckedMinutesAgo': '{n} 分鐘前',
+  'settings.update.lastCheckedHoursAgo': '{n} 小時前',
+  'settings.update.lastCheckedPrefix': '上次檢查：',
+  'settings.update.autoUpdateEnabled': '自動更新',
+  'settings.update.autoUpdateEnabledDesc': '有新版本時自動檢查並下載更新。',
 
   // Settings > Session Restore
   'settings.sessionRestore.title': '工作階段恢復',
@@ -385,7 +408,7 @@ export const zhTWCoreMessages: Messages = {
   'tray.status.unknown': '未知',
   'tray.empty.title': '一切都很安靜',
   'tray.empty.subtitle': '去連線個伺服器吧，它們想念你了 🚀',
-  'tray.quit': '結束 Netcatty',
+  'tray.quit': '結束 PiTTY',
   'tray.closeSession': '關閉工作階段',
 
   // Vault Sidebar
@@ -394,6 +417,7 @@ export const zhTWCoreMessages: Messages = {
   'vault.sidebar.resize': '調整側邊欄寬度',
 
   // Settings > Application
+  'settings.application.checkUpdates': '檢查更新',
   'settings.application.reportProblem': '反饋問題',
   'settings.application.reportProblem.subtitle': '產生預填的 GitHub issue',
   'settings.application.community': '社群',
@@ -411,20 +435,37 @@ export const zhTWCoreMessages: Messages = {
   'settings.vault.selectBeforeConnectDesc': '點一下選取主機（網格模式會顯示強調色邊框），再點一下才連線；群組同理。預設仍是點一下直接連線。',
   'settings.vault.showOnlyUngroupedHostsInRoot': '根目錄只顯示未歸類主機',
   'settings.vault.showOnlyUngroupedHostsInRootDesc': '開啟後，主機庫根目錄的主機列表只顯示沒有群組的主機，已歸類的主機請從左側群組進入檢視。',
-  'settings.vault.showSftpTab': '顯示 SFTP 分頁',
-  'settings.vault.showSftpTabDesc': '在頂部分頁列顯示獨立的 SFTP 檢視。關閉後可改用工作階段內左側的 SFTP 側欄。',
+  'settings.vault.showSftpTab': '顯示檔案管理分頁',
+  'settings.vault.showSftpTabDesc': '在頂部分頁列顯示獨立的檔案管理檢視。關閉後可改用工作階段內的檔案管理側欄。',
   'settings.vault.showHostTreeSidebar': '顯示主機列表側欄',
   'settings.vault.removeTopTabsDragArea': '移除頂部視窗拖曳區域',
   'settings.vault.removeTopTabsDragAreaDesc': '開啟後移除分頁上方的拖曳空白區域，讓頂部可供點擊分頁與視窗按鈕。',
   'settings.vault.showHostTreeSidebarDesc': '在終端和編輯器分頁顯示主機列表側欄及頂部開關。',
   'settings.vault.autoImportSystemKnownHosts': '自動匯入系統 known_hosts',
-  'settings.vault.autoImportSystemKnownHostsDesc': '開啟主機庫時靜默匯入 OpenSSH known_hosts 中的記錄。關閉後，Netcatty 已知主機與系統信任庫保持獨立；仍可透過「掃描系統」手動匯入。',
+  'settings.vault.autoImportSystemKnownHostsDesc': '開啟主機庫時靜默匯入 OpenSSH known_hosts 中的記錄。關閉後，PiTTY 已知主機與系統信任庫保持獨立；仍可透過「掃描系統」手動匯入。',
   'settings.vault.notesFont': '程式碼字型',
   'settings.vault.notesFontDesc': '自訂筆記中程式碼區塊與行內程式碼使用的字型',
   'settings.vault.notesFontSize': '筆記字級',
   'settings.vault.notesFontSizeDesc': '自訂筆記內文字型大小',
   'settings.vault.notesCodeFontSize': '程式碼字級',
   'settings.vault.notesCodeFontSizeDesc': '自訂筆記中程式碼區塊與行內程式碼的文字大小',
+
+  // Update notifications
+  'update.available.title': '發現新版本',
+  'update.available.message': '新版本 {version} 已釋出，點選前往下載。',
+  'update.checking': '正在檢查更新...',
+  'update.upToDate.title': '已是最新版本',
+  'update.upToDate.message': '目前版本 ({version}) 已是最新。',
+  'update.error': '檢查更新失敗',
+  'update.downloadNow': '立即下載',
+  'update.viewInSettings': '在設定中檢視',
+  'update.readyToInstall.title': '更新已就緒',
+  'update.readyToInstall.message': '版本 {version} 已下載完成，準備安裝。',
+  'update.restartNow': '立即重新啟動',
+  'update.downloadFailed.title': '更新失敗',
+  'update.downloadFailed.message': '下載更新失敗，可前往 GitHub 手動下載。',
+  'update.needsSave.title': '有未儲存內容',
+  'update.needsSave.message': '請先儲存已開啟的編輯器，然後再次點選「立即重新啟動」以安裝更新。',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': '介面主題',
@@ -509,11 +550,11 @@ Vaults 分頁維持扁平，不使用這塊背景。
 
 ### 終端側欄
 
-- \`terminal-side-panel\` — SFTP / 指令碼 / 主題 / AI 側欄（僅在開啟時存在）
+- \`terminal-side-panel\` — 檔案管理 / 指令碼 / 主題 / AI 側欄（僅在開啟時存在）
 - \`terminal-side-panel-tabs\`
 - \`terminal-side-panel-content\`
 
-### SFTP
+### 檔案管理
 
 - \`terminal-sftp-panel\`
 - \`terminal-sftp-host-header\`
@@ -561,7 +602,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
 }
 \`\`\`
 
-修改選取的 SFTP 檔案列：
+修改檔案管理中選取的檔案列：
 
 \`\`\`css
 [data-section="terminal-sftp-list-row"][data-selected="true"] {
@@ -580,7 +621,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
 \`\`\`
 `,
   'settings.appearance.customCss.placeholder':
-    '/* 範例 — 由於 Tailwind 優先順序較高，需要使用 !important */\n\n/* 選取的頂部分頁。不設定這些變數則維持目前外觀。 */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* 隱藏頂部分頁列裡的主機列表開關 */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 隱藏開啟快速切換器的加號按鈕 */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* SFTP / 操作側欄邊框（關閉側欄後不會殘留） */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* 修改整個操作側欄背景，而不只是頂部分頁 */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* 修改選取的 SFTP 檔案行 */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* 加粗分割分割線 */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* 標示目前聚焦的分割 */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* 也可在 設定 → 終端 → 工作區聚焦指示 → 聚焦窗格顯示邊框 */',
+    '/* 範例 — 由於 Tailwind 優先順序較高，需要使用 !important */\n\n/* 選取的頂部分頁。不設定這些變數則維持目前外觀。 */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* 隱藏頂部分頁列裡的主機列表開關 */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* 隱藏開啟快速切換器的加號按鈕 */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* 檔案管理 / 操作側欄邊框（關閉側欄後不會殘留） */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* 修改整個操作側欄背景，而不只是頂部分頁 */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* 修改檔案管理中選取的檔案列 */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* 加粗分割分割線 */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* 標示目前聚焦的分割 */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* 也可在 設定 → 終端 → 工作區聚焦指示 → 聚焦窗格顯示邊框 */',
   'settings.appearance.language': '語言',
   'settings.appearance.language.desc': '選擇介面語言',
   'settings.appearance.uiFont': '介面字型',
@@ -590,7 +631,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.appearance.windowBackgroundBlur': '毛玻璃背景',
   'settings.appearance.windowBackgroundBlur.desc': '模糊視窗後方的桌面。100% 不透明時效果不可見，但會保留你的開關設定。',
   'settings.appearance.appIcon': '應用程式圖示',
-  'settings.appearance.appIcon.desc': '選擇 Dock/工作列圖示風格，切換應用程式時更容易找到 Netcatty。Windows 通知區域圖示會使用同一套風格。執行時生效，安裝檔內的圖示不會改變。',
+  'settings.appearance.appIcon.desc': '選擇 Dock/工作列圖示風格，切換應用程式時更容易找到 PiTTY。Windows 通知區域圖示會使用同一套風格。執行時生效，安裝檔內的圖示不會改變。',
   'settings.appearance.appIcon.original': '原始',
   'settings.appearance.appIcon.bright': '明亮',
   'settings.appearance.appIcon.dark': '深色',
@@ -789,7 +830,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   // Vault hosts header/actions
   'vault.hosts.search.placeholder': '查詢主機或 ssh user@hostname / ssh -p 2222 user@hostname…',
   'vault.hosts.connect': '連線',
-  'vault.hosts.openSftp': '開啟 SFTP',
+  'vault.hosts.openSftp': '開啟檔案管理',
   'vault.view.grid': '網格',
   'vault.view.list': '列表',
   'vault.view.tree': '樹形',
@@ -882,7 +923,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'vault.import.progress.persistFailed': '匯入的主機無法儲存。請清理本機儲存空間後重試。',
   'vault.import.progress.rollbackFailed': '匯入內容無法安全回復，可能仍有部分主機留在倉庫中。請檢查後再重試。',
   'vault.import.progress.summary': '已匯入 {count} 台主機；跳過 {skipped} 條；重複 {duplicates} 條。',
-  'vault.import.progress.keepOpen': '匯入正在背景執行，請保持 Netcatty 開啟。',
+  'vault.import.progress.keepOpen': '匯入正在背景執行，請保持 PiTTY 開啟。',
   'vault.import.progress.fileSummary': '{name} · {count} 個檔案',
   'vault.import.progress.fileCount': '已處理 {completed}/{total} 個檔案',
   'vault.import.mobaxterm.chooseEncoding': '選擇如何讀取 MobaXterm 檔案。',
@@ -949,7 +990,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'pf.type.menu.dynamic': '動態轉發',
   'pf.type.local.desc': '本機轉發讓你像存取本機一樣存取遠端服務埠。',
   'pf.type.remote.desc': '遠端轉發在遠端開啟埠，並將連線轉發到本機（目前）主機。',
-  'pf.type.dynamic.desc': '動態轉發將 Netcatty 作為 SOCKS 代理使用。',
+  'pf.type.dynamic.desc': '動態轉發將 PiTTY 作為 SOCKS 代理使用。',
   'pf.wizard.type.title': '選擇埠轉發型別：',
   'pf.wizard.localConfig.title': '設定本機埠與繫結位址：',
   'pf.wizard.localConfig.desc': '該埠會在本機（目前裝置）開啟，並接收流量。',
@@ -1044,7 +1085,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'sftp.archive.success': '已建立 {fileName}',
   'sftp.context.copyToOtherPane': '複製到另一側',
   'sftp.context.duplicate': '建立副本',
-  'sftp.copyToOtherPane.unavailable': '請開啟雙欄 SFTP 檔案管理，並連線目標側後再複製檔案。',
+  'sftp.copyToOtherPane.unavailable': '請開啟雙欄檔案管理，並連線目標側後再複製檔案。',
   'sftp.copyCurrentPath': '複製目前路徑',
   'sftp.copyCurrentPath.success': '已複製目前路徑',
   'sftp.copyCurrentPath.error': '無法複製目前路徑',
@@ -1243,7 +1284,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   "settings.plugins.permissions.loading": "正在載入權限...",
   "settings.plugins.permissions.empty": "沒有已儲存的授權。單次決定不會保留。",
   "settings.plugins.permissions.always": "直到撤銷",
-  "settings.plugins.permissions.application": "直到退出 Netcatty",
+  "settings.plugins.permissions.application": "直到退出 PiTTY",
   "settings.plugins.permissions.session": "直到工作階段關閉",
   "settings.plugins.permissions.audit": "最近的安全事件（最多 100 筆）",
   "settings.plugins.permissions.revoke": "停用並撤銷全部授權",
@@ -1287,7 +1328,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   "settings.plugins.sources.remove": "移除來源",
   "settings.plugins.sources.name": "來源名稱",
   "settings.plugins.sources.address": "HTTPS 來源位址",
-  "settings.plugins.sources.risk": "第三方來源不代表 Netcatty 維護或認可。安裝前請核對真實網域、外掛權限與作者。",
+  "settings.plugins.sources.risk": "第三方來源不代表 PiTTY 維護或認可。安裝前請核對真實網域、外掛權限與作者。",
   "settings.plugins.sources.accept": "我信任此網域提供外掛目錄和套件。此操作不會授予外掛權限。",
   "settings.plugins.sources.removeNote": "保留已安裝外掛及資料，停止此來源更新，不會自動切換到其他來源。",
   "settings.plugins.sources.disablePlugins": "同時停用來自該來源的外掛",
@@ -1302,7 +1343,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   "settings.plugins.market.results": "{count} 個外掛",
   "settings.plugins.manager.lastError": "上次記錄的錯誤",
   "settings.plugins.sources.offline": "來源暫不可用。如已快取此來源通過驗證的目錄，僅可繼續瀏覽；重新整理成功前無法安裝。",
-  "settings.plugins.sources.note": "此目錄由所選第三方提供，不屬於 Netcatty 精選目錄。安裝前請核對來源網域和權限，更新需手動確認。",
+  "settings.plugins.sources.note": "此目錄由所選第三方提供，不屬於 PiTTY 精選目錄。安裝前請核對來源網域和權限，更新需手動確認。",
   "settings.plugins.sources.sourceOnly": "此提供方僅提供原始碼項目，沒有可下載外掛套件；請查看作者的建置和匯入說明。",
   "settings.plugins.market.offline": "官方目錄暫時無法使用，正在顯示上次有效目錄或內建範例。重新整理成功前無法從市集安裝。",
   "settings.plugins.manager.details": "查看詳情",
@@ -1351,7 +1392,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.plugins.scopeTarget': '{scope} 目標',
   'settings.plugins.noScopeTargets': '沒有可用的目標',
   'settings.plugins.thisDevice': '此裝置',
-  'plugins.authentication.description': '請在此 Netcatty 對話框中完成驗證要求。',
+  'plugins.authentication.description': '請在此 PiTTY 對話框中完成驗證要求。',
   'plugins.authentication.value': '值',
   'plugins.authentication.password': '密碼',
   'plugins.authentication.code': '一次性驗證碼',
@@ -1372,7 +1413,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'plugins.hostActions.invalidDraft': '請輸入有效的主機草稿。',
   'plugins.hostActions.scriptsRun': '此連線可能執行已儲存的啟動、連線或輸出觸發指令碼。',
   'plugins.hostActions.noScripts': '此主機未設定已儲存的啟動、連線或輸出觸發指令碼。',
-  'plugins.hostActions.connectionNote': 'Netcatty 將使用已儲存的設定開啟連線。這不會向外掛分享工作階段內容。',
+  'plugins.hostActions.connectionNote': 'PiTTY 將使用已儲存的設定開啟連線。這不會向外掛分享工作階段內容。',
   'plugins.hostActions.localExecution': '本機執行：這會在此裝置上開啟 Shell。',
   'plugins.hostActions.managedUnsupported': '受管理的 SSH 設定變更需在 Vault 主機編輯器中完成。',
   'plugins.hostActions.failed': '請求已過期、被撤銷或主機已變更。請重新選擇主機。',
@@ -1380,7 +1421,7 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.externalEditor.title': '外部遠端編輯器',
   'settings.externalEditor.desc': '直接在本機編輯器（如 Zed、VS Code 或 Cursor）中開啟遠端 SSH 專案與檔案。',
   'settings.externalEditor.preferredEditor': '偏好編輯器',
-  'settings.externalEditor.preferredEditor.desc': 'SFTP 右鍵選單與終端機開啟請求預設使用的本機編輯器。',
+  'settings.externalEditor.preferredEditor.desc': '檔案管理右鍵選單與終端機開啟請求預設使用的本機編輯器。',
   'settings.externalEditor.preset.custom': '自訂編輯器',
   'settings.externalEditor.executablePath': '編輯器執行檔',
   'settings.externalEditor.executablePath.desc': '留空以自動偵測，或手動選擇本機程式路徑。',
@@ -1394,8 +1435,8 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.externalEditor.customArgs': '自訂參數',
   'settings.externalEditor.customArgs.desc': '以空白分隔的參數清單（支援預留位置：{sshUri}、{sshTarget}、{remotePath}、{encodedPath}、{kind}）。',
   'settings.externalEditor.connectionMode': 'SSH 連線模式',
-  'settings.externalEditor.connectionMode.desc': 'Netcatty SSH 橋接會直接重複使用目前已完成驗證的連線，無需將私鑰或主機清單匯出至磁碟。',
-  'settings.externalEditor.connectionMode.bridge': 'Netcatty SSH 橋接 (*.netcatty)',
+  'settings.externalEditor.connectionMode.desc': 'PiTTY SSH 橋接會直接重複使用目前已完成驗證的連線，無需將私鑰或主機清單匯出至磁碟。',
+  'settings.externalEditor.connectionMode.bridge': 'PiTTY SSH 橋接 (*.netcatty)',
   'settings.externalEditor.connectionMode.direct': '直連 OpenSSH (user@host:port)',
   'settings.externalEditor.sshBridge.title': 'OpenSSH *.netcatty 橋接規則',
   'settings.externalEditor.sshBridge.desc': '僅在 OpenSSH 設定中寫入單一靜態 Host *.netcatty 規則區塊，不包含任何主機名稱、私鑰或密碼。',
@@ -1405,8 +1446,8 @@ Vaults 分頁維持扁平，不使用這塊背景。
   'settings.externalEditor.sshBridge.remove': '移除規則',
   'settings.externalEditor.terminalRequests': '允許終端機發起開啟請求 (OSC 7337)',
   'settings.externalEditor.terminalRequests.desc': '允許遠端 Shell 透過 `zed .` 等指令在本機編輯器中開啟遠端路徑。',
-  'settings.externalEditor.autoSetup': '僅在 Netcatty 工作階段啟用遠端編輯器指令',
-  'settings.externalEditor.autoSetup.desc': '將 `zed` / `ncedit` 指令稿安裝至 ~/.netcatty/bin，並僅於目前 Netcatty 終端機工作階段的 PATH 生效，不修改 ~/.bashrc 或 ~/.zshrc（亦可依主機個別切換）。',
+  'settings.externalEditor.autoSetup': '僅在 PiTTY 工作階段啟用遠端編輯器指令',
+  'settings.externalEditor.autoSetup.desc': '將 `zed` / `ncedit` 指令稿安裝至 ~/.netcatty/bin，並僅於目前 PiTTY 終端機工作階段的 PATH 生效，不修改 ~/.bashrc 或 ~/.zshrc（亦可依主機個別切換）。',
   'settings.externalEditor.defaultTrust': '預設主機信任原則',
   'settings.externalEditor.defaultTrust.desc': '尚未單獨設定信任原則的遠端主機請求開啟編輯器時的處理方式。',
   'settings.externalEditor.trust.ask': '每次詢問',

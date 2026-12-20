@@ -249,7 +249,7 @@ test("SftpSidePanel guards terminal path insertion and cd writes and SftpPaneVie
 
   assert.match(
     sidePanelSource,
-    /const handleInsertPathToTerminal = useCallback\([\s\S]*?isTerminalSensitiveInputActive\(context\.sessionId\)[\s\S]*?isTerminalReadyForCommandInjection\(context\.sessionId, \{ allowDraft: true \}\)[\s\S]*?getTerminalPromptDraftContext\(context\.sessionId\)[\s\S]*?resolveInsertSftpPathInTerminalAction\(\{[\s\S]*?promptText: draftContext\.promptText[\s\S]*?isTerminalDraftContextSafeForPathInsertion\(\{[\s\S]*?shellKind: action\.shellKind[\s\S]*?toast\.warning\(t\("sftp\.terminal\.insertBlockedUnsafeQuote"\), "SFTP"\)[\s\S]*?terminalBackend\.writeToSession\(action\.sessionId, action\.data, \{ automated: true \}\)[\s\S]*?scheduleDeferredTerminalFocus\(onRequestTerminalFocus\)/,
+    /const handleInsertPathToTerminal = useCallback\([\s\S]*?isTerminalSensitiveInputActive\(context\.sessionId\)[\s\S]*?isTerminalReadyForCommandInjection\(context\.sessionId, \{ allowDraft: true \}\)[\s\S]*?getTerminalPromptDraftContext\(context\.sessionId\)[\s\S]*?resolveInsertSftpPathInTerminalAction\(\{[\s\S]*?promptText: draftContext\.promptText[\s\S]*?isTerminalDraftContextSafeForPathInsertion\(\{[\s\S]*?shellKind: action\.shellKind[\s\S]*?toast\.warning\(t\("sftp\.terminal\.insertBlockedUnsafeQuote"\), t\("terminal\.layer\.sftp"\)\)[\s\S]*?terminalBackend\.writeToSession\(action\.sessionId, action\.data, \{ automated: true \}\)[\s\S]*?scheduleDeferredTerminalFocus\(onRequestTerminalFocus\)/,
   );
   assert.match(
     sidePanelSource,
@@ -491,6 +491,21 @@ test("prompt draft reader blocks insertion when cursor is inside an open double 
   }
 
   assert.equal(getTerminalPromptDraftContext(sessionId), null);
+});
+
+test("File Manager entry labels agree across all five locales", () => {
+  for (const [messages, label] of [
+    [en, "File Manager"], [es, "Gestor de archivos"], [ru, "Файловый менеджер"],
+    [zhCN, "文件管理"], [zhTW, "檔案管理"],
+  ] as const) {
+    for (const key of ["terminal.layer.sftp", "settings.terminal.sidePanel.pane.sftp", "settings.tab.sftpFileAssociations",
+      "settings.shortcuts.category.sftp", "remoteDesktop.toolbar.openSftp"] as const) {
+      assert.equal(messages[key], label, key);
+    }
+    for (const key of ["sftp.protocol.session", "sftp.protocol.sudo", "sftp.protocol.transfers", "sftp.protocol.failed"] as const) {
+      assert.ok(messages[key]?.trim(), key);
+    }
+  }
 });
 
 test("all 5 locales define translated labels for SFTP terminal path context menu items and unsafe-quote feedback", () => {

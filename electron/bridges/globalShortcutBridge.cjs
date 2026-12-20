@@ -1126,7 +1126,7 @@ function createTray() {
     }
 
     tray = new Tray(trayIcon || nativeImage.createEmpty());
-    tray.setToolTip("Netcatty");
+    tray.setToolTip("PiTTY");
 
     // Build and set initial context menu
     updateTrayMenu();

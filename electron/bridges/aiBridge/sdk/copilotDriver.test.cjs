@@ -75,11 +75,11 @@ test("approveNetcattyMcpOnly approves MCP permission requests and rejects local 
   );
   assert.deepEqual(
     approveNetcattyMcpOnly({ kind: "shell", fullCommandText: "rm -rf /tmp/x" }),
-    { kind: "reject", feedback: "Only Netcatty MCP tools are allowed from this integration." },
+    { kind: "reject", feedback: "Only PiTTY MCP tools are allowed from this integration." },
   );
   assert.deepEqual(
     approveNetcattyMcpOnly({ kind: "read", fileName: "/etc/passwd" }),
-    { kind: "reject", feedback: "Only Netcatty MCP tools are allowed from this integration." },
+    { kind: "reject", feedback: "Only PiTTY MCP tools are allowed from this integration." },
   );
 });
 
@@ -288,18 +288,18 @@ test("buildCopilotSessionOptions whitelists bash in skills mode", () => {
   assert.deepEqual(skills.mcpServers, {});
 });
 
-test("approveNetcattyCliShellOnly allows Netcatty CLI shell commands only", () => {
+test("approveNetcattyCliShellOnly allows PiTTY CLI shell commands only", () => {
   assert.deepEqual(
     approveNetcattyCliShellOnly({
       kind: "shell",
-      fullCommandText: 'node "/Applications/Netcatty.app/netcatty-tool-cli.cjs" env --json',
+      fullCommandText: 'node "/Applications/PiTTY.app/netcatty-tool-cli.cjs" env --json',
     }),
     { kind: "approve-once" },
   );
   assert.equal(
     approveNetcattyCliShellOnly({
       kind: "shell",
-      fullCommandText: 'node "/Applications/Netcatty.app/netcatty-tool-cli.cjs" env --chat-session abc --json',
+      fullCommandText: 'node "/Applications/PiTTY.app/netcatty-tool-cli.cjs" env --chat-session abc --json',
     }).kind,
     "reject",
   );
@@ -379,7 +379,7 @@ test("isLikelyNetcattyCliShellCommand rejects impostor binaries and quoted -- by
   );
   assert.equal(isLikelyNetcattyCliShellCommand("netcatty-tool-cli status --json  --  ; rm -rf /"), false);
   assert.equal(isLikelyNetcattyCliShellCommand("netcatty-tool-cli status --json > /tmp/out"), false);
-  assert.equal(isLikelyNetcattyCliShellCommand('"C:\\Apps\\Netcatty\\netcatty-tool-cli.cmd" status --json'), true);
+  assert.equal(isLikelyNetcattyCliShellCommand('"C:\\Apps\\PiTTY\\netcatty-tool-cli.cmd" status --json'), true);
   assert.equal(isLikelyNetcattyCliShellCommand("attacker/netcatty-tool-cli status --json"), false);
   assert.equal(isLikelyNetcattyCliShellCommand('netcatty-tool-cli status "$(id)" --json'), false);
 });

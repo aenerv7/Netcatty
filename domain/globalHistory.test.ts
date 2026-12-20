@@ -35,7 +35,7 @@ test('shouldRecordGlobalHistoryCommand: rejects empty and AI marker commands', (
   assert.equal(shouldRecordGlobalHistoryCommand('ls -la'), true);
 });
 
-test('shouldRecordGlobalHistoryCommand: rejects Netcatty managed Docker and tmux startup commands', () => {
+test('shouldRecordGlobalHistoryCommand: rejects PiTTY managed Docker and tmux startup commands', () => {
   assert.equal(shouldRecordGlobalHistoryCommand(buildContainerExecShellCommand('docker', '587abcdef123')), false);
   assert.equal(shouldRecordGlobalHistoryCommand(buildContainerLogsCommand('docker', '587abcdef123')), false);
   assert.equal(shouldRecordGlobalHistoryCommand(buildTmuxAttachCommand('my-session')), false);
@@ -57,7 +57,7 @@ test('mergeGlobalHistoryOnAppend: trims and prepends a new command', () => {
   assert.equal(next[0].command, 'pwd');
 });
 
-test('sanitizeGlobalHistoryEntries: removes persisted Netcatty managed startup commands', () => {
+test('sanitizeGlobalHistoryEntries: removes persisted PiTTY managed startup commands', () => {
   const entries = [
     baseEntry({ id: 'a', command: buildContainerLogsCommand('docker', '587abcdef123') }),
     baseEntry({ id: 'b', command: 'docker ps -a' }),

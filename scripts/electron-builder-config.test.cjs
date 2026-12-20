@@ -6,7 +6,12 @@ const path = require("node:path");
 const config = require("../electron-builder.config.cjs");
 
 test("packaged app uses the capitalized Safe Storage identity", () => {
-  assert.equal(config.extraMetadata?.name, "Netcatty");
+  assert.equal(config.appId, "github.aenerv7.pitty");
+  assert.equal(config.productName, "PiTTY");
+  assert.equal(config.extraMetadata?.name, config.productName);
+  assert.deepEqual(config.publish, [
+    { provider: "github", owner: "aenerv7", repo: "PiTTY", releaseType: "release" },
+  ]);
 });
 
 test("unpacked MCP server includes its shared CommonJS dependencies", () => {
@@ -192,8 +197,8 @@ test("Windows packaging includes the Windows Hello helper executable", () => {
   assert.ok(
     config.win.extraResources.some((entry) => (
       entry &&
-      entry.from === "electron/bridges/windowsHelloHelper/build/${arch}/NetcattyWindowsHello.exe" &&
-      entry.to === "windowsHello/NetcattyWindowsHello.exe"
+      entry.from === "electron/bridges/windowsHelloHelper/build/${arch}/PiTTYWindowsHello.exe" &&
+      entry.to === "windowsHello/PiTTYWindowsHello.exe"
     )),
     "Windows package must include the Windows Hello helper executable for the target arch",
   );
@@ -203,12 +208,8 @@ test("Windows packaging includes the Windows Hello helper executable", () => {
   );
 });
 
-test("Windows package arch is controlled by pack script CLI flags", () => {
-  assert.deepEqual(
-    config.win.target,
-    ["nsis", "portable", "zip"],
-    "win.target must not hard-code x64 and arm64 or pack:win-x64 will still invoke arm64 beforePack hooks",
-  );
+test("Windows ships only the x64 installer", () => {
+  assert.deepEqual(config.win.target, [{ target: "nsis", arch: ["x64"] }]);
 });
 
 test("packaged app declares ssh, telnet, and jms URL protocol support", () => {
@@ -364,14 +365,14 @@ test("rpm packaging uses gzip compression for RHEL-family package hosts", () => 
   );
 });
 
-test("windows packaging includes a zip archive target", () => {
-  assert.ok(
-    config.win.target.includes("zip"),
-    "windows package builds must publish a zip archive for no-install environments",
-  );
+test("macOS ships an arm64 installer and updater archive", () => {
+  assert.deepEqual(config.mac.target, [
+    { target: "dmg", arch: ["arm64"] },
+    { target: "zip", arch: ["arm64"] },
+  ]);
 });
 
-test("windows installer kills leftover Netcatty.exe before file replacement", () => {
+test("windows installer kills leftover PiTTY.exe before file replacement", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const installerScript = fs.readFileSync(
@@ -384,10 +385,10 @@ test("windows installer kills leftover Netcatty.exe before file replacement", ()
   assert.match(installerScript, /ELECTRON_RUN_AS_NODE/);
   assert.match(
     installerScript,
-    /nsExec::ExecToLog "taskkill \/F \/IM Netcatty\.exe"/,
+    /nsExec::ExecToLog "taskkill \/F \/IM PiTTY\.exe"/,
   );
   assert.match(installerScript, /Pop \$0/);
-  // /T would kill this installer while it is still a child of the UI Netcatty.exe.
+  // /T would kill this installer while it is still a child of the UI PiTTY.exe.
   assert.doesNotMatch(installerScript, /taskkill [^\r\n]*\/T/);
 });
 
@@ -405,8 +406,8 @@ test("windows installer registers and removes Explorer folder context menu entri
     path.join(__dirname, "..", config.nsis.include),
     "utf8",
   );
-  const folderKey = String.raw`Software\Classes\Directory\shell\Netcatty`;
-  const backgroundKey = String.raw`Software\Classes\Directory\Background\shell\Netcatty`;
+  const folderKey = String.raw`Software\Classes\Directory\shell\PiTTY`;
+  const backgroundKey = String.raw`Software\Classes\Directory\Background\shell\PiTTY`;
 
   assert.match(installerScript, /!macro customInstall\b/);
   assert.match(installerScript, new RegExp(`WriteRegStr SHCTX "${folderKey.replaceAll("\\", "\\\\")}"`));
@@ -486,7 +487,7 @@ test("windows installer offers finish-page desktop shortcut toggle without recre
 });
 
 
-test("windows zip follows the requested build architecture", () => {
+test("Windows x64 builds do not add a second architecture", () => {
   const { Arch } = require("builder-util");
   const { Platform } = require("app-builder-lib");
   const { computeArchToTargetNamesMap } = require("app-builder-lib/out/targets/targetFactory");
@@ -503,8 +504,8 @@ test("windows zip follows the requested build architecture", () => {
 
   assert.deepEqual(
     targetsByArch.get(Arch.x64)?.slice().sort(),
-    ["nsis", "portable", "zip"].sort(),
-    "pack:win-x64 must publish x64 nsis, portable, and zip",
+    ["nsis"],
+    "pack:win-x64 must publish only the x64 installer",
   );
   assert.equal(
     targetsByArch.has(Arch.arm64),

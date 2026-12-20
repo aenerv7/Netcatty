@@ -3,22 +3,18 @@
  * 
  * Handles:
  * - Master key setup (gatekeeper screen)
- * - Provider connections (GitHub, Google, OneDrive)
+ * - Provider connections (WebDAV, S3)
  * - Sync status and conflict resolution
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import {
     AlertTriangle,
-    Check,
     Cloud,
     CloudOff,
-    Copy,
     Download,
-    ExternalLink,
     Eye,
     EyeOff,
-    Github,
     Loader2,
     RefreshCw,
     Settings,
@@ -40,22 +36,6 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { toast } from '../ui/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
-
-// ============================================================================
-// Provider Icons
-// ============================================================================
-
-export const GoogleDriveIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5H23L16.45 3.5H9.44zM8 15l-3.43 6h13.72l3.43-6H8z" />
-    </svg>
-);
-
-export const OneDriveIcon: React.FC<{ className?: string }> = ({ className }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M10.5 18.5c0 .55-.45 1-1 1h-5c-2.21 0-4-1.79-4-4 0-1.86 1.28-3.41 3-3.86v-.14c0-2.21 1.79-4 4-4 1.1 0 2.1.45 2.82 1.18A5.003 5.003 0 0 1 15 4c2.76 0 5 2.24 5 5 0 .16 0 .32-.02.47A4.5 4.5 0 0 1 24 13.5c0 2.49-2.01 4.5-4.5 4.5h-8c-.55 0-1-.45-1-1s.45-1 1-1h8c1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5H19c-.28 0-.5-.22-.5-.5 0-2.21-1.79-4-4-4-1.87 0-3.44 1.28-3.88 3.02-.09.37-.41.63-.79.63-1.66 0-3 1.34-3 3v.5c0 .28-.22.5-.5.5-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5h5c.55 0 1 .45 1 1z" />
-    </svg>
-);
 
 // ============================================================================
 // Toggle Component
@@ -469,86 +449,6 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
                         .finally(() => setDisconnecting(false));
                 }}
             />
-        </div>
-    );
-};
-
-// ============================================================================
-// GitHub Device Flow Modal
-// ============================================================================
-
-interface GitHubDeviceFlowModalProps {
-    isOpen: boolean;
-    userCode: string;
-    verificationUri: string;
-    isPolling: boolean;
-    onClose: () => void;
-}
-
-export const GitHubDeviceFlowModal: React.FC<GitHubDeviceFlowModalProps> = ({
-    isOpen,
-    userCode,
-    verificationUri,
-    isPolling,
-    onClose,
-}) => {
-    const { t } = useI18n();
-    const [copied, setCopied] = useState(false);
-
-    const copyCode = useCallback(() => {
-        navigator.clipboard.writeText(userCode);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    }, [userCode]);
-
-    if (!isOpen) return null;
-
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-background rounded-lg shadow-xl w-full max-w-md p-6 relative">
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
-                >
-                    <X size={18} />
-                </button>
-
-                <div className="text-center">
-                    <div className="w-16 h-16 rounded-full bg-[#24292e] flex items-center justify-center mx-auto mb-4">
-                        <Github className="w-8 h-8 text-white" />
-                    </div>
-
-                    <h3 className="text-lg font-semibold mb-2">{t('cloudSync.githubFlow.title')}</h3>
-                    <p className="text-sm text-muted-foreground mb-6">
-                        {t('cloudSync.githubFlow.desc')}
-                    </p>
-
-                    <div className="bg-muted rounded-lg p-4 mb-4">
-                        <div className="font-mono text-2xl font-bold tracking-widest mb-2">
-                            {userCode}
-                        </div>
-                        <Button size="sm" variant="ghost" onClick={copyCode} className="gap-2">
-                            {copied ? <Check size={14} /> : <Copy size={14} />}
-                            {copied ? t('cloudSync.githubFlow.copied') : t('cloudSync.githubFlow.copyCode')}
-                        </Button>
-                    </div>
-
-                    <Button
-                        onClick={() => window.open(verificationUri, "_blank", "noopener,noreferrer")}
-                        className="w-full gap-2 mb-4"
-                    >
-                        <ExternalLink size={14} />
-                        {t('cloudSync.githubFlow.openGitHub')}
-                    </Button>
-
-                    {isPolling && (
-                        <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                            <Loader2 size={14} className="animate-spin" />
-                            {t('cloudSync.githubFlow.waiting')}
-                        </div>
-                    )}
-                </div>
-            </div>
         </div>
     );
 };

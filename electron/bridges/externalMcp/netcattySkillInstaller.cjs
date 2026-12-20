@@ -39,7 +39,7 @@ function resolveGrokHomeDir(shellEnv = {}) {
 
 function getUserNetcattySkillPath(client, options = {}) {
   if (!SUPPORTED_SKILL_CLIENTS.has(client)) {
-    throw new Error(`Unsupported Netcatty skill client: ${client}`);
+    throw new Error(`Unsupported PiTTY skill client: ${client}`);
   }
   const homeDir = options.homeDir || os.homedir();
   const skillRoot = client === "codex"
@@ -62,7 +62,7 @@ async function lstatIfPresent(filePath, fsApi) {
 async function readBundledSkill(sourcePath, fsApi) {
   const content = await fsApi.readFile(sourcePath, "utf8");
   if (!content.includes(NETCATTY_SKILL_MANAGED_MARKER)) {
-    throw new Error("Bundled Netcatty skill is missing its ownership marker.");
+    throw new Error("Bundled PiTTY skill is missing its ownership marker.");
   }
   return content;
 }
@@ -87,7 +87,7 @@ async function getNetcattySkillStatus(options = {}) {
       managed: false,
       conflict: true,
       skillPath,
-      reason: "The Netcatty skill directory is not a regular directory.",
+      reason: "The PiTTY skill directory is not a regular directory.",
     };
   }
 
@@ -101,7 +101,7 @@ async function getNetcattySkillStatus(options = {}) {
       managed: false,
       conflict: true,
       skillPath,
-      reason: "The Netcatty SKILL.md path is not a regular file.",
+      reason: "The PiTTY SKILL.md path is not a regular file.",
     };
   }
 

@@ -1199,7 +1199,7 @@ function createTerminalWorkerManager(options = {}) {
     }
     if (message.kind === "job-diagnostic") {
       if (isJobDiagEnabled() && typeof message.line === "string"
-        && message.line.startsWith("[Netcatty JobDiag] ")) {
+        && message.line.startsWith("[PiTTY JobDiag] ")) {
         try { console.info(message.line); } catch { /* Read-only diagnostics. */ }
       }
       return;

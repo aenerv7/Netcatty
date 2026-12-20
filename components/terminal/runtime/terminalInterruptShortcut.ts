@@ -2,7 +2,7 @@ type InterruptShortcutEvent = Pick<KeyboardEvent, "altKey" | "code" | "ctrlKey" 
 
 /**
  * macOS Terminal convention: Command-Period interrupts the running
- * command, equivalent to Ctrl+C. Netcatty does not bind Command-Period elsewhere, so on
+ * command, equivalent to Ctrl+C. PiTTY does not bind Command-Period elsewhere, so on
  * macOS it is forwarded as a SIGINT interrupt (#3408).
  */
 export function isMacCommandPeriodInterruptChord(

@@ -11,25 +11,12 @@ test('hasProviderConnectionData treats falsy scalar configs as present', () => {
   assert.equal(hasProviderConnectionData({ tokens: undefined }), false);
 });
 
-test('isProviderReadyForSync keeps error status ready when only scalar config remains', () => {
-  assert.equal(
-    isProviderReadyForSync({ status: 'error', config: false }),
-    true,
-  );
-  assert.equal(
-    isProviderReadyForSync({ status: 'error', config: 0 }),
-    true,
-  );
-  assert.equal(
-    isProviderReadyForSync({ status: 'error', config: '' }),
-    true,
-  );
-  assert.equal(
-    isProviderReadyForSync({ status: 'error' }),
-    false,
-  );
-  assert.equal(
-    isProviderReadyForSync({ status: 'disconnected', config: false }),
-    false,
-  );
+test('only supported providers with a configuration can retry errors', () => {
+  for (const config of [false, 0, '', null, undefined]) {
+    assert.equal(isProviderReadyForSync({ provider: 'webdav', status: 'error', config }), false);
+  }
+  assert.equal(isProviderReadyForSync({ provider: 'webdav', status: 'error', config: {} }), true);
+  assert.equal(isProviderReadyForSync({ provider: 's3', status: 'error', config: {} }), true);
+  assert.equal(isProviderReadyForSync({ provider: 'github', status: 'error', config: {} }), false);
+  assert.equal(isProviderReadyForSync({ provider: 's3', status: 'disconnected', config: {} }), false);
 });

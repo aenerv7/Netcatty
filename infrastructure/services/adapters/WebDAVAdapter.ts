@@ -63,7 +63,7 @@ export class WebDAVAdapter {
       }
       const bridge = netcattyBridge.get();
       if (!bridge?.cloudSyncWebdavInitialize) {
-        throw new Error('WebDAV sync requires the Netcatty desktop sync bridge');
+        throw new Error('WebDAV sync requires the PiTTY desktop sync bridge');
       }
       const result = await bridge.cloudSyncWebdavInitialize(this.config);
       this.resource = result?.resourceId || this.getSyncPath();
@@ -78,7 +78,7 @@ export class WebDAVAdapter {
       }
       const bridge = netcattyBridge.get();
       if (!bridge?.cloudSyncWebdavUpload) {
-        throw new Error('WebDAV sync requires the Netcatty desktop sync bridge');
+        throw new Error('WebDAV sync requires the PiTTY desktop sync bridge');
       }
       const result = await bridge.cloudSyncWebdavUpload(this.config, syncedFile);
       await this.recordValidator(syncedFile, result?.etag);
@@ -102,7 +102,7 @@ export class WebDAVAdapter {
       }
       const bridge = netcattyBridge.get();
       if (!bridge?.cloudSyncWebdavDownload) {
-        throw new Error('WebDAV sync requires the Netcatty desktop sync bridge');
+        throw new Error('WebDAV sync requires the PiTTY desktop sync bridge');
       }
       const result = await bridge.cloudSyncWebdavDownload(this.config, etag);
       if (result?.notModified) return { remoteFile: null, notModified: true };
@@ -125,7 +125,7 @@ export class WebDAVAdapter {
       }
       const bridge = netcattyBridge.get();
       if (!bridge?.cloudSyncWebdavDelete) {
-        throw new Error('WebDAV sync requires the Netcatty desktop sync bridge');
+        throw new Error('WebDAV sync requires the PiTTY desktop sync bridge');
       }
       await bridge.cloudSyncWebdavDelete(this.config);
     });

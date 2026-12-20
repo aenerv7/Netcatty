@@ -56,7 +56,7 @@ export class S3Adapter {
     }
     const bridge = netcattyBridge.get();
     if (!bridge?.cloudSyncS3Initialize) {
-      throw new Error('S3 sync requires the Netcatty desktop sync bridge');
+      throw new Error('S3 sync requires the PiTTY desktop sync bridge');
     }
     const result = await bridge.cloudSyncS3Initialize(this.config);
     this.resource = result?.resourceId || this.getObjectKey();
@@ -69,7 +69,7 @@ export class S3Adapter {
     }
     const bridge = netcattyBridge.get();
     if (!bridge?.cloudSyncS3Upload) {
-      throw new Error('S3 sync requires the Netcatty desktop sync bridge');
+      throw new Error('S3 sync requires the PiTTY desktop sync bridge');
     }
     const result = await bridge.cloudSyncS3Upload(this.config, syncedFile);
     this.resource = result?.resourceId || this.getObjectKey();
@@ -82,7 +82,7 @@ export class S3Adapter {
     }
     const bridge = netcattyBridge.get();
     if (!bridge?.cloudSyncS3Download) {
-      throw new Error('S3 sync requires the Netcatty desktop sync bridge');
+      throw new Error('S3 sync requires the PiTTY desktop sync bridge');
     }
     const result = await bridge.cloudSyncS3Download(this.config);
     return (result?.syncedFile ?? null) as SyncedFile | null;
@@ -94,7 +94,7 @@ export class S3Adapter {
     }
     const bridge = netcattyBridge.get();
     if (!bridge?.cloudSyncS3Delete) {
-      throw new Error('S3 sync requires the Netcatty desktop sync bridge');
+      throw new Error('S3 sync requires the PiTTY desktop sync bridge');
     }
     await bridge.cloudSyncS3Delete(this.config);
   }

@@ -37,7 +37,7 @@ before commits and content delivery, and remain invalid after a Deny-to-Allow
 flip. A late prompt reply cannot revive old work. The user must start a fresh
 operation after changing policy.
 
-Ask uses Netcatty's existing in-app Dialog, typography and theme. Its recipient
+Ask uses PiTTY's existing in-app Dialog, typography and theme. Its recipient
 must be a ready, focused, visible, unlocked top-level app renderer in the managed
 window registry, including the standalone Settings window. Arbitrary windows,
 plugin view contents and subframes cannot register or respond. Each single-use
@@ -203,8 +203,8 @@ data and do not cascade when a package version is removed.
 Plugins can ask `PluginCredentialBroker` for a `SecretLeaseRef`. A lease is
 single-consumption, opaque, maximum 60 seconds, and bound to plugin, active
 runtime, operation ID, abort signal and secret ownership. Only a host capability
-broker can redeem it. A plugin-owned `SecretRef`, a Netcatty-owned opaque
-`CredentialRef`, or a lease ID alone is not authority. Netcatty credential
+broker can redeem it. A plugin-owned `SecretRef`, a PiTTY-owned opaque
+`CredentialRef`, or a lease ID alone is not authority. PiTTY credential
 references use an injected main-process resolver. Authorization treats both
 secret and credential IDs as opaque identifiers and does not reveal whether
 they exist; secret keys are already plugin-declared resources. Ownership,

@@ -22,7 +22,7 @@ export const ruCoreMessages: Messages = {
   "settings.plugins.github.error.moved": "Репозиторий GitHub перемещён. Введите его текущий адрес.",
   "settings.plugins.github.error.redirect": "Не удалось проверить перенаправление загрузки GitHub. Загрузите доверенный пакет .ncpkg и импортируйте его из локального файла.",
   "settings.plugins.github.error.noRelease": "В репозитории нет опубликованного стабильного выпуска. Попросите автора опубликовать выпуск с файлом .ncpkg или импортируйте готовый пакет из локального файла.",
-  "settings.plugins.github.error.noAsset": "В выпуске нет файла .ncpkg. Попросите автора собрать и прикрепить его; Netcatty не собирает репозитории исходного кода.",
+  "settings.plugins.github.error.noAsset": "В выпуске нет файла .ncpkg. Попросите автора собрать и прикрепить его; PiTTY не собирает репозитории исходного кода.",
   "settings.plugins.github.error.multipleAssets": "В выпуске несколько файлов .ncpkg. Загрузите нужный пакет и импортируйте его из локального файла.",
   "settings.plugins.github.error.metadata": "Некорректные метаданные выпуска GitHub. Попросите автора проверить выпуск, тег и файл .ncpkg.",
   "settings.plugins.github.error.identity": "Пакет не соответствует выбранному репозиторию и выпуску GitHub. Установка остановлена.",
@@ -33,7 +33,7 @@ export const ruCoreMessages: Messages = {
   "settings.plugins.github.error.busy": "Операция с плагином GitHub уже выполняется. Закройте предпросмотр и повторите попытку.",
   "settings.plugins.github.error.expired": "Предпросмотр пакета GitHub устарел. Загрузите и проверьте его снова.",
   "settings.plugins.github.error.advanced": "Для этого пакета нужен расширенный режим разработчика. Обычный менеджер принимает только браузерные пакеты.",
-  "settings.plugins.github.error.incompatible": "Плагин несовместим с этой версией Netcatty. Уточните технические подробности у автора.",
+  "settings.plugins.github.error.incompatible": "Плагин несовместим с этой версией PiTTY. Уточните технические подробности у автора.",
   "settings.plugins.github.error.source": "Плагин уже привязан к другому источнику. Перед сменой источника удалите плагин и явно очистите данные прежнего источника.",
   "settings.plugins.github.error.failed": "Не удалось проверить или установить плагин. Изучите технические подробности перед повторной попыткой.",
   "settings.plugins.github.error.details": "Технические подробности",
@@ -146,11 +146,11 @@ export const ruCoreMessages: Messages = {
   'credentials.protectionUnavailable.action': 'Открыть настройки',
 
   // App Lock
-  'appLock.title': 'Netcatty заблокирован',
+  'appLock.title': 'PiTTY заблокирован',
   'appLock.reason.default': 'Введите пароль блокировки, чтобы продолжить.',
-  'appLock.reason.startup': 'Netcatty блокируется при каждом открытии этого окна.',
-  'appLock.reason.idle': 'Netcatty заблокирован после периода бездействия.',
-  'appLock.reason.manual': 'Netcatty был заблокирован вручную.',
+  'appLock.reason.startup': 'PiTTY блокируется при каждом открытии этого окна.',
+  'appLock.reason.idle': 'PiTTY заблокирован после периода бездействия.',
+  'appLock.reason.manual': 'PiTTY был заблокирован вручную.',
   'appLock.passwordLabel': 'Пароль блокировки',
   'appLock.passwordPlaceholder': 'Введите пароль для разблокировки',
   'appLock.unlock': 'Разблокировать',
@@ -162,14 +162,14 @@ export const ruCoreMessages: Messages = {
   'appLock.systemUnlock.preparing': 'Подготовка {label}...',
   'appLock.systemUnlock.verifying': 'Ожидание {label}...',
   'appLock.systemUnlock.error': 'Системная разблокировка не завершена. Используйте пароль блокировки, чтобы продолжить.',
-  'appLock.logoLabel': 'Netcatty',
+  'appLock.logoLabel': 'PiTTY',
   'appLock.reset.title': 'Сбросить блокировку',
   'appLock.reset.description': 'Это удалит текущий пароль блокировки и отключит App Lock. Новый пароль можно создать позже в настройках.',
   'appLock.reset.cancel': 'Отмена',
   'appLock.reset.confirm': 'Сбросить App Lock',
   'appLock.reset.resetting': 'Сброс...',
   'appLock.reset.error': 'Не удалось сбросить App Lock. Попробуйте ещё раз.',
-  'topTabs.lockApp': 'Заблокировать Netcatty',
+  'topTabs.lockApp': 'Заблокировать PiTTY',
 
   // Settings shell
   'settings.title': 'Настройки',
@@ -213,18 +213,18 @@ export const ruCoreMessages: Messages = {
 
   // Settings > System > App Lock
   'settings.appLock.title': 'Блокировка приложения',
-  'settings.appLock.description': 'Требовать локальный пароль блокировки при открытии Netcatty, после бездействия или при ручной блокировке.',
+  'settings.appLock.description': 'Требовать локальный пароль блокировки при открытии PiTTY, после бездействия или при ручной блокировке.',
   'settings.appLock.setupTitle': 'Задайте пароль блокировки',
   'settings.appLock.setupDescription': 'Создайте пароль ниже. Блокировка приложения включится сразу после сохранения.',
   'settings.appLock.manageTitle': 'Блокировка приложения готова',
-  'settings.appLock.enabledStatus': 'Включена. Netcatty блокируется при запуске, после бездействия и при ручной блокировке.',
+  'settings.appLock.enabledStatus': 'Включена. PiTTY блокируется при запуске, после бездействия и при ручной блокировке.',
   'settings.appLock.disabledStatus': 'Пароль сохранён, но блокировка приложения сейчас выключена.',
   'settings.appLock.disableTitle': 'Отключить блокировку приложения',
-  'settings.appLock.disableDescription': 'Введите текущий пароль блокировки, чтобы Netcatty перестал блокироваться. Сохранённый пароль будет удалён; для повторного включения нужно создать новый.',
+  'settings.appLock.disableDescription': 'Введите текущий пароль блокировки, чтобы PiTTY перестал блокироваться. Сохранённый пароль будет удалён; для повторного включения нужно создать новый.',
   'settings.appLock.disable': 'Отключить блокировку',
   'settings.appLock.disabling': 'Отключение...',
   'settings.appLock.setupPasswordTitle': 'Создайте пароль блокировки',
-  'settings.appLock.setupPasswordDescription': 'Этот пароль нужен для разблокировки Netcatty, а также для изменения или отключения блокировки позже.',
+  'settings.appLock.setupPasswordDescription': 'Этот пароль нужен для разблокировки PiTTY, а также для изменения или отключения блокировки позже.',
   'settings.appLock.changePasswordTitle': 'Изменить пароль блокировки',
   'settings.appLock.changePasswordDescription': 'Введите текущий пароль блокировки, затем выберите новый.',
   'settings.appLock.enable': 'Включить блокировку приложения',
@@ -238,12 +238,12 @@ export const ruCoreMessages: Messages = {
   'settings.appLock.timeout.30': '30 минут',
   'settings.appLock.timeout.60': '60 минут',
   'settings.appLock.systemUnlock.label': 'Разблокировка через {label}',
-  'settings.appLock.systemUnlock.desc': 'Используйте {label} как альтернативный способ разблокировать Netcatty на этом устройстве.',
+  'settings.appLock.systemUnlock.desc': 'Используйте {label} как альтернативный способ разблокировать PiTTY на этом устройстве.',
   'settings.appLock.systemUnlock.unavailableDesc': '{label} сейчас недоступен на этом устройстве.',
   'settings.appLock.systemUnlock.unavailable': 'Системная разблокировка недоступна на этом устройстве.',
-  'settings.appLock.systemUnlock.locked': 'Разблокируйте Netcatty перед изменением системной разблокировки.',
+  'settings.appLock.systemUnlock.locked': 'Разблокируйте PiTTY перед изменением системной разблокировки.',
   'settings.appLock.systemUnlock.autoPrompt.label': 'Открывать {label} автоматически',
-  'settings.appLock.systemUnlock.autoPrompt.desc': 'Автоматически показывать запрос {label}, когда Netcatty ожидает разблокировки.',
+  'settings.appLock.systemUnlock.autoPrompt.desc': 'Автоматически показывать запрос {label}, когда PiTTY ожидает разблокировки.',
   'settings.appLock.currentPassword': 'Текущий пароль',
   'settings.appLock.currentPasswordPlaceholder': 'Нужен для отключения или замены',
   'settings.appLock.currentPasswordForDisablePlaceholder': 'Текущий пароль для отключения блокировки',
@@ -267,7 +267,7 @@ export const ruCoreMessages: Messages = {
   // Settings > System > Auto Launch
   'settings.autoLaunch.title': 'Запуск при входе в систему',
   'settings.autoLaunch.enabled': 'Запускать при старте системы',
-  'settings.autoLaunch.enabledDesc': 'Автоматически запускать Netcatty при входе в систему, свернутым в системный трей.',
+  'settings.autoLaunch.enabledDesc': 'Автоматически запускать PiTTY при входе в систему, свернутым в системный трей.',
   'settings.autoLaunch.unsupportedDesc': 'Недоступно на этой платформе или в сборке для разработки.',
 
   // Settings > System > Network Proxy
@@ -283,7 +283,7 @@ export const ruCoreMessages: Messages = {
   'settings.system.networkProxy.bypass': 'Список исключений',
   'settings.system.networkProxy.bypass.placeholder': '<local>,localhost,127.0.0.1',
   'settings.system.networkProxy.bypass.desc': 'Хосты через запятую, для которых прокси не используется. <local> — localhost и локальные имена.',
-  'settings.system.networkProxy.hint': 'Влияет на вход в Google Drive, OneDrive и GitHub для синхронизации и на запросы к провайдерам ИИ. SSH-подключения не меняет.',
+  'settings.system.networkProxy.hint': 'Влияет на обновления, WebDAV, S3 и запросы к ИИ. SSH-подключения не меняет.',
 
   // Settings > System > Crash Logs
   'settings.system.crashLogs.title': 'Журналы сбоев',
@@ -300,10 +300,33 @@ export const ruCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': 'Свернуть',
   'settings.system.crashLogs.expand': 'Показать детали',
 
+  // Settings > System > Software Update
+  'settings.update.title': 'Обновление программы',
+  'settings.update.currentVersion': 'Текущая версия',
+  'settings.update.checkForUpdates': 'Проверить обновления',
+  'settings.update.checking': 'Проверка...',
+  'settings.update.upToDate': 'Вы используете последнюю версию.',
+  'settings.update.available': 'Доступна новая версия {version}.',
+  'settings.update.download': 'Скачать обновление',
+  'settings.update.downloading': 'Загрузка... {percent}%',
+  'settings.update.readyToInstall': 'Обновление загружено и готово к установке.',
+  'settings.update.restartNow': 'Перезапустить для обновления',
+  'settings.update.error': 'Не удалось проверить наличие обновлений.',
+  'settings.update.downloadError': 'Не удалось загрузить обновление.',
+  'settings.update.manualDownload': 'Скачать с GitHub',
+  'settings.update.manualDownloadHint': 'Автообновление недоступно на этой платформе. Скачайте последнюю версию с GitHub.',
+  'settings.update.hint': 'PiTTY проверяет обновления через GitHub Releases.',
+  'settings.update.lastCheckedJustNow': 'только что',
+  'settings.update.lastCheckedMinutesAgo': '{n} мин назад',
+  'settings.update.lastCheckedHoursAgo': '{n} ч назад',
+  'settings.update.lastCheckedPrefix': 'Последняя проверка: ',
+  'settings.update.autoUpdateEnabled': 'Автоматические обновления',
+  'settings.update.autoUpdateEnabledDesc': 'Автоматически проверять и загружать обновления, когда они доступны.',
+
   // Settings > Session Restore
   'settings.sessionRestore.title': 'Восстановление сеансов',
   'settings.sessionRestore.startupLanding': 'При запуске',
-  'settings.sessionRestore.startupLandingDesc': 'Выберите, что открывать при запуске Netcatty, если сеансы не восстановлены: главную страницу с хостами или локальный терминал.',
+  'settings.sessionRestore.startupLandingDesc': 'Выберите, что открывать при запуске PiTTY, если сеансы не восстановлены: главную страницу с хостами или локальный терминал.',
   'settings.sessionRestore.startupLanding.vault': 'Главная (хосты)',
   'settings.sessionRestore.startupLanding.localTerminal': 'Локальный терминал',
   'settings.sessionRestore.restorePreviousSession': 'Восстанавливать вкладки и рабочие области',
@@ -377,7 +400,7 @@ export const ruCoreMessages: Messages = {
   'tray.status.unknown': 'Неизвестно',
   'tray.empty.title': 'Пока здесь ничего нет',
   'tray.empty.subtitle': 'Подключитесь к серверу, они по вам скучают 🚀',
-  'tray.quit': 'Выйти из Netcatty',
+  'tray.quit': 'Выйти из PiTTY',
   'tray.closeSession': 'Закрыть сессию',
 
   // Vault Sidebar
@@ -386,6 +409,7 @@ export const ruCoreMessages: Messages = {
   'vault.sidebar.resize': 'Изменить ширину боковой панели',
 
   // Settings > Application
+  'settings.application.checkUpdates': 'Проверить обновления',
   'settings.application.reportProblem': 'Сообщить о проблеме',
   'settings.application.reportProblem.subtitle': 'Создать заранее заполненную задачу на GitHub',
   'settings.application.community': 'Сообщество',
@@ -403,20 +427,37 @@ export const ruCoreMessages: Messages = {
   'settings.vault.selectBeforeConnectDesc': 'Один клик выбирает хост (акцентная рамка в сетке), повторный клик подключает. Группы работают так же. По умолчанию — подключение одним кликом.',
   'settings.vault.showOnlyUngroupedHostsInRoot': 'Показывать в корне только хосты без группы',
   'settings.vault.showOnlyUngroupedHostsInRootDesc': 'Если включено, в корневом списке хостов будут показаны только хосты без группы. Откройте группу на боковой панели, чтобы увидеть сгруппированные хосты.',
-  'settings.vault.showSftpTab': 'Показывать вкладку SFTP',
-  'settings.vault.showSftpTabDesc': 'Показывать отдельный SFTP-вид в верхней панели вкладок. Если скрыто, используйте боковую панель SFTP внутри сессии.',
+  'settings.vault.showSftpTab': 'Показывать вкладку файлового менеджера',
+  'settings.vault.showSftpTabDesc': 'Показывать файловый менеджер в верхней панели вкладок. Если вкладка скрыта, используйте боковую панель файлового менеджера в сессии.',
   'settings.vault.showHostTreeSidebar': 'Показывать боковую панель хостов',
   'settings.vault.removeTopTabsDragArea': 'Убрать верхнюю область перетаскивания окна',
   'settings.vault.removeTopTabsDragAreaDesc': 'При включении удаляется область перетаскивания над вкладками, чтобы по верхнему краю можно было нажимать.',
   'settings.vault.showHostTreeSidebarDesc': 'Показывать список хостов и кнопку в верхней панели для вкладок терминала и редактора.',
   'settings.vault.autoImportSystemKnownHosts': 'Автоимпорт системного known_hosts',
-  'settings.vault.autoImportSystemKnownHostsDesc': 'При открытии хранилища тихо импортировать записи из OpenSSH known_hosts. Отключите, чтобы держать известные хосты Netcatty отдельно; кнопка «Сканировать систему» по-прежнему импортирует вручную.',
+  'settings.vault.autoImportSystemKnownHostsDesc': 'При открытии хранилища тихо импортировать записи из OpenSSH known_hosts. Отключите, чтобы держать известные хосты PiTTY отдельно; кнопка «Сканировать систему» по-прежнему импортирует вручную.',
   'settings.vault.notesFont': 'Шрифт кода',
   'settings.vault.notesFontDesc': 'Шрифт для блоков кода и встроенного кода в заметках',
   'settings.vault.notesFontSize': 'Размер шрифта заметок',
   'settings.vault.notesFontSizeDesc': 'Размер шрифта для основного текста заметок',
   'settings.vault.notesCodeFontSize': 'Размер шрифта кода',
   'settings.vault.notesCodeFontSizeDesc': 'Размер шрифта для блоков кода и встроенного кода в заметках',
+
+  // Update notifications
+  'update.available.title': 'Доступно обновление',
+  'update.available.message': 'Доступна новая версия {version}. Нажмите, чтобы скачать.',
+  'update.checking': 'Проверка обновлений...',
+  'update.upToDate.title': 'Актуальная версия',
+  'update.upToDate.message': 'У вас установлена последняя версия ({version}).',
+  'update.error': 'Не удалось проверить наличие обновлений',
+  'update.downloadNow': 'Скачать сейчас',
+  'update.viewInSettings': 'Открыть в настройках',
+  'update.readyToInstall.title': 'Обновление готово',
+  'update.readyToInstall.message': 'Версия {version} загружена и готова к установке.',
+  'update.restartNow': 'Перезапустить сейчас',
+  'update.downloadFailed.title': 'Ошибка обновления',
+  'update.downloadFailed.message': 'Не удалось скачать обновление. Вы можете скачать его вручную.',
+  'update.needsSave.title': 'Несохранённые изменения',
+  'update.needsSave.message': 'Сначала сохраните открытые редакторы, затем снова нажмите «Перезапустить сейчас», чтобы установить обновление.',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': 'Тема интерфейса',
@@ -498,11 +539,11 @@ export const ruCoreMessages: Messages = {
 
 ### Боковая панель терминала
 
-- \`terminal-side-panel\` — панель SFTP / скриптов / темы / ИИ (только пока открыта)
+- \`terminal-side-panel\` — панель файлового менеджера / скриптов / темы / ИИ (только пока открыта)
 - \`terminal-side-panel-tabs\`
 - \`terminal-side-panel-content\`
 
-### SFTP
+### Файловый менеджер
 
 - \`terminal-sftp-panel\`
 - \`terminal-sftp-host-header\`
@@ -538,7 +579,7 @@ export const ruCoreMessages: Messages = {
 }
 \`\`\`
 
-Стилизовать выбранные строки SFTP:
+Стилизовать выбранные строки файлового менеджера:
 
 \`\`\`css
 [data-section="terminal-sftp-list-row"][data-selected="true"] {
@@ -557,7 +598,7 @@ export const ruCoreMessages: Messages = {
 \`\`\`
 `,
   'settings.appearance.customCss.placeholder':
-    '/* Примеры — используйте !important, чтобы переопределить специфичность утилит Tailwind */\n\n/* Выбранная верхняя вкладка. Не задавайте переменные, чтобы сохранить текущий вид. */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* Скрыть переключатель списка хостов в верхней панели вкладок */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* Скрыть кнопку плюса, открывающую быстрый переключатель */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* Рамка вокруг боковой панели SFTP (не остаётся после закрытия) */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* Изменить фон всей боковой панели, а не только верхних вкладок */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* Настроить выбранные строки SFTP */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* Более заметные разделители сплита */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* Подсветка активной панели сплита */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* Или: Настройки → Терминал → Индикатор фокуса → Рамка вокруг активной панели */',
+    '/* Примеры — используйте !important, чтобы переопределить специфичность утилит Tailwind */\n\n/* Выбранная верхняя вкладка. Не задавайте переменные, чтобы сохранить текущий вид. */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* Скрыть переключатель списка хостов в верхней панели вкладок */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* Скрыть кнопку плюса, открывающую быстрый переключатель */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* Рамка вокруг боковой панели файлового менеджера (не остаётся после закрытия) */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* Изменить фон всей боковой панели, а не только верхних вкладок */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* Настроить выбранные строки файлового менеджера */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* Более заметные разделители сплита */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* Подсветка активной панели сплита */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* Или: Настройки → Терминал → Индикатор фокуса → Рамка вокруг активной панели */',
   'settings.appearance.language': 'Язык',
   'settings.appearance.language.desc': 'Выберите язык интерфейса',
   'settings.appearance.uiFont': 'Шрифт интерфейса',
@@ -567,7 +608,7 @@ export const ruCoreMessages: Messages = {
   'settings.appearance.windowBackgroundBlur': 'Матовое стекло',
   'settings.appearance.windowBackgroundBlur.desc': 'Размывает рабочий стол за окном. При непрозрачности 100 % эффект не виден, но ваш выбор сохраняется.',
   'settings.appearance.appIcon': 'Значок приложения',
-  'settings.appearance.appIcon.desc': 'Выберите стиль значка для Dock/панели задач, чтобы Netcatty было проще найти при переключении приложений. В Windows значок области уведомлений использует тот же стиль. Применяется во время работы; значок установленного пакета не меняется.',
+  'settings.appearance.appIcon.desc': 'Выберите стиль значка для Dock/панели задач, чтобы PiTTY было проще найти при переключении приложений. В Windows значок области уведомлений использует тот же стиль. Применяется во время работы; значок установленного пакета не меняется.',
   'settings.appearance.appIcon.original': 'Оригинал',
   'settings.appearance.appIcon.bright': 'Яркий',
   'settings.appearance.appIcon.dark': 'Тёмный',
@@ -625,7 +666,7 @@ export const ruCoreMessages: Messages = {
   'settings.terminal.font.cjk.useCustom': 'Использовать шрифт',
   'settings.terminal.font.cjk.refresh': 'Обновить список шрифтов',
   'settings.terminal.font.cjk.alignmentWarning': 'Этот шрифт не проверен как моноширинный. Проверьте выравнивание в предварительном просмотре.',
-  'settings.terminal.font.cjk.unavailableWarning': 'Этот шрифт не установлен на устройстве. Netcatty сохранит настройку и использует безопасный запасной шрифт.',
+  'settings.terminal.font.cjk.unavailableWarning': 'Этот шрифт не установлен на устройстве. PiTTY сохранит настройку и использует безопасный запасной шрифт.',
   'settings.terminal.font.size': 'Размер шрифта',
   'settings.terminal.font.size.desc': 'Размер текста терминала',
   'settings.terminal.font.weight': 'Толщина шрифта',
@@ -779,7 +820,7 @@ export const ruCoreMessages: Messages = {
   'settings.terminal.sidePanel.pane.browser': 'Браузер',
   'settings.terminal.behavior.linkBrowser': 'Открывать ссылки терминала в',
   'settings.terminal.behavior.linkBrowser.desc': 'SSH-ссылки используют подключённый хост; локальные ссылки — этот компьютер.',
-  'settings.terminal.behavior.linkBrowser.netcatty': 'Браузер Netcatty (по умолчанию)',
+  'settings.terminal.behavior.linkBrowser.netcatty': 'Браузер PiTTY (по умолчанию)',
   'settings.terminal.behavior.linkBrowser.system': 'Системный браузер',
   'settings.terminal.behavior.linkModifier': 'Клавиша-модификатор для ссылок',
   'settings.terminal.behavior.linkModifier.desc': 'Удерживайте эту клавишу, чтобы нажимать на ссылки в терминале',
@@ -830,7 +871,7 @@ export const ruCoreMessages: Messages = {
   'settings.terminal.sidePanel.autoOpen.desc': 'Автоматически открывать боковую панель после подключения терминала.',
   'settings.terminal.sidePanel.autoOpenPane': 'Боковая панель по умолчанию',
   'settings.terminal.sidePanel.autoOpenPane.desc': 'Выберите, какую панель открывать в первую очередь.',
-  'settings.terminal.sidePanel.pane.sftp': 'SFTP',
+  'settings.terminal.sidePanel.pane.sftp': 'Файловый менеджер',
   'settings.terminal.sidePanel.pane.scripts': 'Скрипты',
   'settings.terminal.sidePanel.pane.history': 'История',
   'settings.terminal.sidePanel.pane.theme': 'Тема',
@@ -968,7 +1009,7 @@ export const ruCoreMessages: Messages = {
   'settings.shortcuts.disableTerminalFontZoom.label': 'Отключить масштаб терминала',
   'settings.shortcuts.disableTerminalFontZoom.desc': 'Отключает быстрый масштаб текста в терминале, включая Cmd/Ctrl + колесо мыши.',
   'settings.shortcuts.shellOnlyTabNumberShortcuts.label': 'Сочетания без закреплённых вкладок',
-  'settings.shortcuts.shellOnlyTabNumberShortcuts.desc': 'Если включено, Cmd/Ctrl+[1...9] и Ctrl+Tab переключают только рабочие вкладки (терминалы, рабочие области, редакторы), а не закреплённые Vault и SFTP.',
+  'settings.shortcuts.shellOnlyTabNumberShortcuts.desc': 'Если включено, Cmd/Ctrl+[1...9] и Ctrl+Tab переключают только рабочие вкладки (терминалы, рабочие области, редакторы), а не закреплённые вкладки Vault и файлового менеджера.',
   'settings.shortcuts.showTabNumberBadges.label': 'Номера на вкладках',
   'settings.shortcuts.showTabNumberBadges.desc': 'Показывать 1-9 на вкладках при удержании Cmd/Ctrl, чтобы точнее переключаться через Cmd/Ctrl+[1...9].',
   'settings.shortcuts.section.custom': 'Пользовательские сочетания',
@@ -983,7 +1024,7 @@ export const ruCoreMessages: Messages = {
   'settings.shortcuts.category.terminal': 'Терминал',
   'settings.shortcuts.category.navigation': 'Навигация',
   'settings.shortcuts.category.app': 'Приложение',
-  'settings.shortcuts.category.sftp': 'SFTP',
+  'settings.shortcuts.category.sftp': 'Файловый менеджер',
   // Settings > Shortcuts -> key bings
   'settings.shortcuts.binding.switch-tab-1-9': 'Переключиться на вкладку [1...9]',
   'settings.shortcuts.binding.next-tab': 'Следующая вкладка',
@@ -1007,7 +1048,7 @@ export const ruCoreMessages: Messages = {
   'settings.shortcuts.binding.toggle-pane-zoom': 'Переключить масштаб панели',
   'settings.shortcuts.binding.open-hosts': 'Открыть список хостов',
   'settings.shortcuts.binding.open-local': 'Открыть локальный терминал',
-  'settings.shortcuts.binding.open-sftp': 'Открыть SFTP',
+  'settings.shortcuts.binding.open-sftp': 'Открыть файловый менеджер',
   'settings.shortcuts.binding.open-settings': 'Открыть настройки',
   'settings.shortcuts.binding.port-forwarding': 'Открыть перенаправление портов',
   'settings.shortcuts.binding.command-palette': 'Открыть палитру команд',
@@ -1264,7 +1305,7 @@ export const ruCoreMessages: Messages = {
   "plugins.interaction.closeDraft": "Закрыть черновик",
   "settings.plugins.permissions.current": "Соответствует текущему запуску",
   "settings.plugins.permissions.inactive": "Не действует для текущего запуска",
-  "settings.plugins.permissions.note": "Заявленные возможности по умолчанию разрешены. В режиме «Спрашивать» Netcatty запрашивает разрешение с ограниченной областью действия. Режим «Запретить» сразу блокирует доступ. Цель можно выбрать, а черновик отредактировать в интерфейсе Netcatty.",
+  "settings.plugins.permissions.note": "Заявленные возможности по умолчанию разрешены. В режиме «Спрашивать» PiTTY запрашивает разрешение с ограниченной областью действия. Режим «Запретить» сразу блокирует доступ. Цель можно выбрать, а черновик отредактировать в интерфейсе PiTTY.",
   "settings.plugins.permissions.allow": "Разрешить",
   "settings.plugins.permissions.ask": "Спрашивать",
   "settings.plugins.permissions.deny": "Запретить",
@@ -1273,7 +1314,7 @@ export const ruCoreMessages: Messages = {
   "settings.plugins.permissions.loading": "Загрузка разрешений...",
   "settings.plugins.permissions.empty": "Сохранённых разрешений нет. Одноразовые решения не сохраняются.",
   "settings.plugins.permissions.always": "До отзыва",
-  "settings.plugins.permissions.application": "До выхода из Netcatty",
+  "settings.plugins.permissions.application": "До выхода из PiTTY",
   "settings.plugins.permissions.session": "До закрытия сеанса",
   "settings.plugins.permissions.audit": "Последние события безопасности (до 100)",
   "settings.plugins.permissions.revoke": "Отключить и отозвать все разрешения",
@@ -1303,7 +1344,7 @@ export const ruCoreMessages: Messages = {
   "settings.plugins.market.results": "Плагинов: {count}",
   "settings.plugins.manager.lastError": "Последняя записанная ошибка",
   "settings.plugins.sources.offline": "Источник недоступен. Ранее проверенный каталог этого источника, если он есть в кэше, доступен только для просмотра. Установка недоступна до успешного обновления.",
-  "settings.plugins.sources.note": "Этот каталог предоставляет выбранная третья сторона; Netcatty не отбирает его содержимое. Перед установкой проверьте домен источника и разрешения. Обновления выполняются вручную.",
+  "settings.plugins.sources.note": "Этот каталог предоставляет выбранная третья сторона; PiTTY не отбирает его содержимое. Перед установкой проверьте домен источника и разрешения. Обновления выполняются вручную.",
   "settings.plugins.sources.sourceOnly": "Запись с исходным кодом от этого поставщика. Пакет для загрузки отсутствует; см. инструкции автора по сборке и импорту.",
   "settings.plugins.market.offline": "Реестр недоступен. Показан последний корректный каталог или встроенные примеры. Для установки необходимо успешно обновить каталог.",
   "settings.plugins.manager.details": "Подробнее",
@@ -1352,7 +1393,7 @@ export const ruCoreMessages: Messages = {
   "settings.plugins.sources.remove": "Удалить источник",
   "settings.plugins.sources.name": "Название источника",
   "settings.plugins.sources.address": "HTTPS-адрес источника",
-  "settings.plugins.sources.risk": "Netcatty не поддерживает и не рекомендует сторонние источники. Перед установкой проверьте фактический домен, разрешения пакета и сведения об авторе.",
+  "settings.plugins.sources.risk": "PiTTY не поддерживает и не рекомендует сторонние источники. Перед установкой проверьте фактический домен, разрешения пакета и сведения об авторе.",
   "settings.plugins.sources.accept": "Я доверяю этому домену как источнику метаданных и пакетов плагинов. Это не выдаёт плагинам разрешений.",
   "settings.plugins.sources.removeNote": "Установленные плагины и их данные сохранятся. Обновления из этого источника прекратятся. Другой источник не заменит его.",
   "settings.plugins.sources.disablePlugins": "Также отключить плагины из этого источника",
@@ -1381,7 +1422,7 @@ export const ruCoreMessages: Messages = {
   'settings.plugins.scopeTarget': 'Цель {scope}',
   'settings.plugins.noScopeTargets': 'Нет доступных целей',
   'settings.plugins.thisDevice': 'Это устройство',
-  'plugins.authentication.description': 'Завершите запрос аутентификации в этом диалоге Netcatty.',
+  'plugins.authentication.description': 'Завершите запрос аутентификации в этом диалоге PiTTY.',
   'plugins.authentication.value': 'Значение',
   'plugins.authentication.password': 'Пароль',
   'plugins.authentication.code': 'Одноразовый код',
@@ -1402,7 +1443,7 @@ export const ruCoreMessages: Messages = {
   'plugins.hostActions.invalidDraft': 'Введите корректные данные хоста.',
   'plugins.hostActions.scriptsRun': 'При подключении могут выполняться сохранённые скрипты запуска, подключения или вывода.',
   'plugins.hostActions.noScripts': 'Для этого хоста не настроены сохранённые скрипты запуска, подключения или вывода.',
-  'plugins.hostActions.connectionNote': 'Netcatty откроет подключение с сохранёнными настройками. Содержимое сеанса не передаётся плагину.',
+  'plugins.hostActions.connectionNote': 'PiTTY откроет подключение с сохранёнными настройками. Содержимое сеанса не передаётся плагину.',
   'plugins.hostActions.localExecution': 'Локальное выполнение: откроется оболочка на этом устройстве.',
   'plugins.hostActions.managedUnsupported': 'Изменяйте управляемые настройки SSH в редакторе хостов Vault.',
   'plugins.hostActions.failed': 'Запрос истёк, был отозван или хост изменился. Выберите хост заново.',
@@ -1410,7 +1451,7 @@ export const ruCoreMessages: Messages = {
   'settings.externalEditor.title': 'Внешний удалённый редактор',
   'settings.externalEditor.desc': 'Открывайте удалённые SSH-проекты и файлы напрямую в локальных редакторах, таких как Zed, VS Code или Cursor.',
   'settings.externalEditor.preferredEditor': 'Предпочитаемый редактор',
-  'settings.externalEditor.preferredEditor.desc': 'Локальный редактор по умолчанию для контекстного меню SFTP и запросов из терминала.',
+  'settings.externalEditor.preferredEditor.desc': 'Локальный редактор по умолчанию для контекстного меню файлового менеджера и запросов из терминала.',
   'settings.externalEditor.preset.custom': 'Другой редактор',
   'settings.externalEditor.executablePath': 'Исполняемый файл редактора',
   'settings.externalEditor.executablePath.desc': 'Оставьте пустым для автоопределения или выберите локальный файл вручную.',
@@ -1424,8 +1465,8 @@ export const ruCoreMessages: Messages = {
   'settings.externalEditor.customArgs': 'Пользовательские аргументы',
   'settings.externalEditor.customArgs.desc': 'Аргументы через пробел (подстановки: {sshUri}, {sshTarget}, {remotePath}, {encodedPath}, {kind}).',
   'settings.externalEditor.connectionMode': 'Режим SSH-подключения',
-  'settings.externalEditor.connectionMode.desc': 'SSH-мост Netcatty переиспользует активную аутентифицированную сессию без раскрытия ключей или списка хостов.',
-  'settings.externalEditor.connectionMode.bridge': 'SSH-мост Netcatty (*.netcatty)',
+  'settings.externalEditor.connectionMode.desc': 'SSH-мост PiTTY переиспользует активную аутентифицированную сессию без раскрытия ключей или списка хостов.',
+  'settings.externalEditor.connectionMode.bridge': 'SSH-мост PiTTY (*.netcatty)',
   'settings.externalEditor.connectionMode.direct': 'Прямой OpenSSH (user@host:port)',
   'settings.externalEditor.sshBridge.title': 'Правило OpenSSH *.netcatty',
   'settings.externalEditor.sshBridge.desc': 'Добавляет один статический блок Host *.netcatty в конфиг OpenSSH без записи хостов, ключей и паролей.',
@@ -1435,8 +1476,8 @@ export const ruCoreMessages: Messages = {
   'settings.externalEditor.sshBridge.remove': 'Удалить правило',
   'settings.externalEditor.terminalRequests': 'Разрешить запросы из терминала (OSC 7337)',
   'settings.externalEditor.terminalRequests.desc': 'Позволяет удалённой оболочке открывать пути в локальном редакторе командами вроде `zed .`.',
-  'settings.externalEditor.autoSetup': 'Включить команды редактора только в сессиях Netcatty',
-  'settings.externalEditor.autoSetup.desc': 'Устанавливает утилиты `zed` / `ncedit` в ~/.netcatty/bin и добавляет их в PATH только для этой сессии Netcatty, не изменяя ~/.bashrc и ~/.zshrc (можно задать отдельно для хоста).',
+  'settings.externalEditor.autoSetup': 'Включить команды редактора только в сессиях PiTTY',
+  'settings.externalEditor.autoSetup.desc': 'Устанавливает утилиты `zed` / `ncedit` в ~/.netcatty/bin и добавляет их в PATH только для этой сессии PiTTY, не изменяя ~/.bashrc и ~/.zshrc (можно задать отдельно для хоста).',
   'settings.externalEditor.defaultTrust': 'Доверие хостам по умолчанию',
   'settings.externalEditor.defaultTrust.desc': 'Политика разрешений, когда неизвестный удалённый хост запрашивает открытие локального редактора.',
   'settings.externalEditor.trust.ask': 'Спрашивать каждый раз',

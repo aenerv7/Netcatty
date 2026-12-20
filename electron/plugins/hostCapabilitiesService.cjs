@@ -67,7 +67,7 @@ function probeTcpReachability({ host, port, timeoutMs, signal }) {
 }
 
 /**
- * Registers extended safe Netcatty host capabilities for ordinary browserOnly
+ * Registers extended safe PiTTY host capabilities for ordinary browserOnly
  * plugins: host probing, pooled SFTP, Vault groups/annotations, Port Forwarding,
  * Snippets, Terminal session inspection/control, and Workspace tabs.
  */
@@ -419,7 +419,7 @@ class PluginHostCapabilitiesService {
       metadata: { capability: "workspace", mutating: false },
       authorization: (_params, context) => {
         this.#requireFeature(context, "workspace.tabs");
-        return { permission: "workspace.read", resources: ["*"], reason: "List open Netcatty tabs", operationId: "workspace.listTabs" };
+        return { permission: "workspace.read", resources: ["*"], reason: "List open PiTTY tabs", operationId: "workspace.listTabs" };
       },
     });
 
@@ -431,7 +431,7 @@ class PluginHostCapabilitiesService {
       validateParams: (params) => this.#validate("WorkspaceFocusTabParams", params),
       authorization: (_params, context) => {
         this.#requireFeature(context, "workspace.tabs");
-        return { permission: "workspace.navigate", resources: ["*"], reason: "Switch focus to an open Netcatty tab", operationId: "workspace.focusTab" };
+        return { permission: "workspace.navigate", resources: ["*"], reason: "Switch focus to an open PiTTY tab", operationId: "workspace.focusTab" };
       },
     });
   }

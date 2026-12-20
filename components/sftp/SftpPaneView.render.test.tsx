@@ -537,6 +537,79 @@ test("SftpPaneView preserves null activeTabId fallbacks and SftpSidePanel 0-arg 
   }
 });
 
+test("File Manager shows the negotiated protocol and switches only the active remote pane", async () => {
+  const env = installSftpDom();
+  const { act } = await import("react");
+  const { createRoot } = await import("react-dom/client");
+  const { I18nProvider } = await import("../../application/i18n/I18nProvider.tsx");
+  const { TooltipProvider } = await import("../ui/tooltip.tsx");
+  const { SftpContextProvider } = await import("./SftpContext.tsx");
+  const { SftpPaneView } = await import("./SftpPaneView.tsx");
+  const callbacks = createNoopCallbacks();
+  const root = createRoot(env.window.document.getElementById("root")!);
+  const pane = createTrackedPane("remote", new Map());
+  pane.connection = { ...pane.connection!, fileProtocol: "scp", requestedFileProtocol: "auto" };
+  const calls: string[][] = [];
+  let finish: () => void;
+  const pending = new Promise<void>((resolve) => { finish = resolve; });
+  const switchFileProtocol = (side: string, protocol: string) => {
+    calls.push([side, protocol]);
+    return pending;
+  };
+
+  async function render(
+    side: "left" | "right",
+    options: { sessionSudo?: boolean; transfersActive?: boolean; pane?: SftpPane } = {},
+  ): Promise<HTMLSelectElement | null> {
+    await act(async () => {
+      root.render(
+        <I18nProvider locale="en">
+          <TooltipProvider>
+            <SftpContextProvider hosts={[]} updateHosts={() => {}} draggedFiles={null}
+              dragCallbacks={{ onDragStart() {}, onDragEnd() {} }} leftCallbacks={callbacks} rightCallbacks={callbacks}>
+              <SftpPaneView side={side} pane={pane} dialogActionScopeId="protocol-test" forceActive
+                sftpDefaultViewMode="list" switchFileProtocol={switchFileProtocol} {...options} />
+            </SftpContextProvider>
+          </TooltipProvider>
+        </I18nProvider>,
+      );
+    });
+    return env.window.document.querySelector<HTMLSelectElement>('[data-section="terminal-sftp-path-row"] select');
+  }
+
+  try {
+    const control = await render("right");
+    assert.ok(control);
+    assert.equal(control.getAttribute("aria-label"), "File Protocol · Right · Host remote");
+    assert.match(env.window.document.getElementById(control.getAttribute("aria-describedby")!)!.textContent!, /session only/);
+    assert.deepEqual(Array.from(control.options, (option) => option.value), ["auto", "sftp", "scp"]);
+    assert.equal(control.selectedOptions[0].textContent, "Auto → SCP");
+    await act(async () => {
+      control.value = "sftp";
+      control.dispatchEvent(new env.window.Event("change", { bubbles: true }));
+    });
+    assert.deepEqual(calls, [["right", "sftp"]]);
+    assert.equal(control.disabled, true);
+    await act(async () => finish());
+    assert.equal(control.disabled, false);
+    assert.equal(control.value, "auto");
+
+    const left = await render("left", { sessionSudo: true });
+    assert.ok(left?.disabled);
+    assert.match(left.getAttribute("aria-label")!, /Left/);
+    assert.match(left.parentElement!.title, /requires SFTP/);
+    const transfer = await render("left", { transfersActive: true });
+    assert.ok(transfer?.disabled);
+    assert.match(transfer.parentElement!.title, /transfers/);
+    assert.ok((await render("left", { pane: { ...pane, reconnecting: true } }))?.disabled);
+    assert.equal(await render("left", { pane: { ...pane, connection: { ...pane.connection, isLocal: true } } }), null);
+    assert.equal(await render("left", { pane: { ...pane, connection: null } }), null);
+  } finally {
+    await act(async () => root.unmount());
+    env.cleanup();
+  }
+});
+
 test("SFTP list and tree menus show file shortcuts and keep basic navigation when hotkeys are disabled", async () => {
   const env = installSftpDom();
   const { act } = await import("react");

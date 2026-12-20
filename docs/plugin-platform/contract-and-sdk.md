@@ -1,7 +1,7 @@
-# Netcatty plugin contract and SDK
+# PiTTY plugin contract and SDK
 
 Status: internal preview (`0.1.0-internal.1`; legacy `0.1.0-internal` remains offered)
-Tracking issue: [#2269](https://github.com/binaricat/Netcatty/issues/2269)
+Tracking issue: upstream #2269
 
 Phases 2 and 3 consume this contract in the isolated host runtime and secure
 capability boundary. See
@@ -167,7 +167,7 @@ accept `0.2.0-alpha`.
 The optional manifest `features` object separates required and optional feature
 IDs. Required and optional sets cannot overlap. During runtime initialization,
 the host sends the `plugin.initialize` JSON-RPC method using
-`RuntimeInitializeRequest` and `RuntimeInitializeParams` with its exact Netcatty
+`RuntimeInitializeRequest` and `RuntimeInitializeParams` with its exact PiTTY
 version, API version, and supported features. The plugin answers with
 `RuntimeInitializeSuccess` and `RuntimeInitializeResult`, including only the
 features enabled for that runtime.
@@ -346,7 +346,7 @@ lifecycle primitives:
 - `CancellationTokenSource` provides cooperative cancellation without exposing
   host abort controllers;
 - `PluginError` carries a stable machine-readable error code and JSON details;
-- `PluginContext` exposes the exact Netcatty/API versions, negotiated feature
+- `PluginContext` exposes the exact PiTTY/API versions, negotiated feature
   set, storage, opaque secret references, credential leases, mediated network
   and filesystem access, companion handles, contribution settings, command
   registration/execution, Context Keys, view messaging/state, locale/theme/
@@ -410,7 +410,7 @@ Importer Providers use their own operation-keyed handler map, so `detect` must
 return a detection result and `parse` must return completion counters. Streamed
 records use the public `ImporterLimits` byte and count bounds. A plugin
 connection draft may reference an identity or key draft from the same import by
-its source ID; Netcatty maps that reference to the new host-owned credential ID
+its source ID; PiTTY maps that reference to the new host-owned credential ID
 before encrypted persistence and rejects unresolved or ambiguous references.
 
 PR 8 adds sync Providers as another operation-keyed map under permission
@@ -419,7 +419,7 @@ PR 8 adds sync Providers as another operation-keyed map under permission
 `deleteObject`. Capability reporting covers revisions, conditional writes,
 atomic replacement, and size limits (`SyncLimits`). Large objects leave the
 JSON control plane on the existing stream seam; plugins never receive the cloud
-master key or plaintext vault. Netcatty continues to own encryption, CRDT merge,
+master key or plaintext vault. PiTTY continues to own encryption, CRDT merge,
 migrations, protection snapshots, conflict handling, and read-merge-write-verify.
 WebDAV is adapted through the shared encrypted-object storage interface so the
 same path can exercise configuration, secret handles, upload/download,
@@ -432,7 +432,7 @@ immediately transfers a value already known to the plugin into host storage
 before returning the same kind of reference. Network,
 authentication, and companion brokers can consume a one-use lease for the
 reference while the main process revalidates plugin ownership and operation
-scope. PR 7 also supplies a host-issued `CredentialRef` for Netcatty-owned
+scope. PR 7 also supplies a host-issued `CredentialRef` for PiTTY-owned
 Vault credentials through the same SDK method; its injected resolver does not
 materialize plaintext until lease consumption. Neither reference kind is a
 bearer capability, and neither may bypass permission, ownership, runtime, and
@@ -482,7 +482,7 @@ manifest declarations. Provider capability IDs use the same lowercase,
 namespaced feature-ID grammar as runtime negotiation.
 Provider `configurationSchema` values are declarative JSON data interpreted by
 the host's restricted schema validator; providers never receive a way to inject
-configuration UI code into Netcatty.
+configuration UI code into PiTTY.
 
 Terminal Provider declarations are also tied to their least-privilege data
 capabilities. Completion requires `terminal.complete`; text-derived visual
@@ -514,7 +514,7 @@ arbitrary JavaScript without terminating the isolated runtime.
 
 - `init` creates a minimal TypeScript plugin;
 - `validate` checks a source directory or packaged archive;
-- `compatibility` checks Netcatty/API ranges and negotiates required and
+- `compatibility` checks PiTTY/API ranges and negotiates required and
   optional features;
 - `build` validates the manifest and runs the plugin's npm build script without
   a shell;

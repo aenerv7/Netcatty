@@ -11,10 +11,10 @@
  * After verifying a 256-bit per-instance discovery token, this bridge multiplexes
  * SSH channels (`exec`, `shell`, `pty`, `env`, `window-change`, `signal`,
  * `subsystem` including `sftp`, `direct-tcpip`, and `tcpip-forward`) directly
- * onto Netcatty's already-authenticated remote `ssh2.Client` transport.
+ * onto PiTTY's already-authenticated remote `ssh2.Client` transport.
  *
  * Security & privacy properties:
- * - Zero Netcatty hostnames, IPs, ports, jump hosts, passwords, or private keys
+ * - Zero PiTTY hostnames, IPs, ports, jump hosts, passwords, or private keys
  *   are ever written to `~/.ssh/config` or exported to disk.
  * - Local bridge authentication uses a 256-bit random token stored in a `0600`
  *   discovery file, plus a verified per-installation Ed25519 host key stored in
@@ -1119,7 +1119,7 @@ function createSshChannelBridge(options = {}) {
       if (!target) {
         writeHandshakeReply(socket, {
           ok: false,
-          error: `No active Netcatty session registered for ${bridgeHost}. Open it from Netcatty first.`,
+          error: `No active PiTTY session registered for ${bridgeHost}. Open it from PiTTY first.`,
         });
         socket.destroy();
         return;
@@ -1129,7 +1129,7 @@ function createSshChannelBridge(options = {}) {
       if (!resolved?.conn) {
         writeHandshakeReply(socket, {
           ok: false,
-          error: `Netcatty SSH session for ${bridgeHost} is disconnected. Reconnect in Netcatty and try again.`,
+          error: `PiTTY SSH session for ${bridgeHost} is disconnected. Reconnect in PiTTY and try again.`,
         });
         socket.destroy();
         return;

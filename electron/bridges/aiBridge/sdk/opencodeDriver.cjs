@@ -594,7 +594,7 @@ async function runOpenCodeV1Turn({
 
     if (!sessionId) {
       const created = await client.session.create({
-        body: { title: "Netcatty OpenCode" },
+        body: { title: "PiTTY OpenCode" },
         query: directoryQuery,
       });
       sessionId = created?.data?.id || created?.id || null;
@@ -856,7 +856,7 @@ function buildOpenCodeListServerKey(binPath, env) {
 }
 
 // Shared list-models servers: coalesce concurrent catalog loads for the same
-// binary, then tear down after an idle window so idle Netcatty does not keep
+// binary, then tear down after an idle window so idle PiTTY does not keep
 // opencode processes around (issue #2184). The idle window stays generous
 // (30s, unref'd) because Windows opencode server cold starts take 4.6–8.9s
 // (#3584): killing the server 1.5s after a load makes every agent switch pay

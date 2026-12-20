@@ -1,10 +1,10 @@
 import { RemoteHistoryEntry, RemoteHistorySource } from './models';
 import { NETCATTY_POPUP_HISTORY_MARKER } from './systemManager/containerRuntime.ts';
 
-/** Marker prefix Netcatty AI uses when executing commands via the PTY bridge. */
+/** Marker prefix PiTTY AI uses when executing commands via the PTY bridge. */
 export const NETCATTY_AI_HISTORY_MARKER = '__NCMCP_';
 
-/** True when a shell history line came from Netcatty AI PTY exec, not the user. */
+/** True when a shell history line came from PiTTY AI PTY exec, not the user. */
 export function isNetcattyAiHistoryCommand(command: string): boolean {
   return command.includes(NETCATTY_AI_HISTORY_MARKER);
 }
@@ -15,7 +15,7 @@ const NETCATTY_MANAGED_STARTUP_COMMAND =
 const NETCATTY_WINDOWS_CONTAINER_POPUP_COMMAND =
   /^(?:\$__nc_popup='__NC_POPUP__'; |set "__NC_POPUP__=1"& )?(?:docker|podman|nerdctl) inspect [a-zA-Z0-9]+ (?:>\$null; if \(\$LASTEXITCODE -eq 0\) \{|>nul && )/;
 
-/** True when a shell history line came from a Netcatty-managed terminal launch. */
+/** True when a shell history line came from a PiTTY-managed terminal launch. */
 export function isNetcattyManagedStartupHistoryCommand(command: string): boolean {
   const text = command.trim();
   return text.includes(NETCATTY_POPUP_HISTORY_MARKER)

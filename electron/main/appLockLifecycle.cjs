@@ -154,6 +154,7 @@ async function handleBeforeQuit({
   setQuitGuardChannelBusy,
   setQuitConfirmed,
   commitQuit,
+  cancelPendingUpdateInstall,
   dialog: injectedDialog,
 }) {
   if (quitConfirmed) return { committed: false, skipped: "quit-confirmed" };
@@ -270,6 +271,19 @@ async function handleBeforeQuit({
       }
     }
 
+    if (windowManager?.isQuittingForUpdate?.()) {
+      // Cancel the install bridge's in-flight state as well as the
+      // window-manager flag so a cancelled update can be retried immediately
+      // instead of waiting for its watchdog (#1215 review).
+      try {
+        cancelPendingUpdateInstall?.();
+      } catch {
+        // ignore
+      }
+      if (windowManager.isQuittingForUpdate?.()) {
+        windowManager.setQuittingForUpdate?.(false);
+      }
+    }
     return { committed: false, skipped: "dirty" };
   } catch {
     setQuitGuardChannelBusy?.(false);

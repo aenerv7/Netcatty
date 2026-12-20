@@ -19,7 +19,7 @@ import {
   healPoisonedSecretsForMerge,
   stripSyncPayloadEncryptedCredentials,
 } from '../../domain/credentials';
-import { isProviderReadyForSync, SYNC_STORAGE_KEYS, type CloudProvider, type SyncPayload } from '../../domain/sync';
+import { firstReadyProvider, SYNC_STORAGE_KEYS, type SyncPayload } from '../../domain/sync';
 import { mergeSyncPayloads } from '../../domain/syncMerge';
 import { materializeSyncPayloadFromConvergentState } from '../../domain/convergentSync';
 import {
@@ -100,22 +100,6 @@ interface AutoSyncConfig {
 
 // Get manager singleton for direct state access
 const manager = getCloudSyncManager();
-const AUTO_SYNC_PROVIDER_ORDER: CloudProvider[] = ['github', 'google', 'onedrive', 'webdav', 's3'];
-
-/** Prefer built-in order, then any connected namespaced plugin provider. */
-function pickConnectedAutoSyncProvider(
-  providers: Record<string, { status?: string; tokens?: unknown; config?: unknown }>,
-): CloudProvider | undefined {
-  for (const id of AUTO_SYNC_PROVIDER_ORDER) {
-    const conn = providers[id];
-    if (conn && isProviderReadyForSync(conn as never)) return id;
-  }
-  for (const [id, conn] of Object.entries(providers)) {
-    if (AUTO_SYNC_PROVIDER_ORDER.includes(id as CloudProvider)) continue;
-    if (conn && isProviderReadyForSync(conn as never)) return id as CloudProvider;
-  }
-  return undefined;
-}
 const SYNCABLE_SETTING_STORAGE_KEY_SET = new Set<string>(SYNCABLE_SETTING_STORAGE_KEYS);
 
 // Cross-window restore barrier: stored as an epoch-ms deadline. Any value
@@ -364,7 +348,7 @@ export const useAutoSync = (config: AutoSyncConfig) => {
       // Get fresh state directly from CloudSyncManager singleton
       let state = manager.getState();
 
-      const hasProvider = Object.values(state.providers).some((provider) => isProviderReadyForSync(provider));
+      const hasProvider = firstReadyProvider(state.providers) !== undefined;
       const syncing = state.syncState === 'SYNCING';
 
       if (!hasProvider) {
@@ -662,7 +646,7 @@ export const useAutoSync = (config: AutoSyncConfig) => {
     const force = options?.force === true;
     const notifyOnFailure = options?.notifyOnFailure !== false;
     const state = manager.getState();
-    const hasProvider = Object.values(state.providers).some((provider) => isProviderReadyForSync(provider));
+    const hasProvider = firstReadyProvider(state.providers) !== undefined;
     const unlocked = state.securityState === 'UNLOCKED';
 
     if (!hasProvider || !unlocked || (!force && hasCheckedRemoteRef.current) || startupReadyRef.current === false) {
@@ -673,7 +657,7 @@ export const useAutoSync = (config: AutoSyncConfig) => {
     // "nothing to check" early return doesn't leak the lock and wedge
     // the retry timer. Any path that takes the lock MUST reach the
     // finally-release below.
-    const connectedProvider = pickConnectedAutoSyncProvider(state.providers) ?? null;
+    const connectedProvider = firstReadyProvider(state.providers) ?? null;
 
     if (!connectedProvider) {
       // Nothing to check — mark as done so the auto-sync gate opens.

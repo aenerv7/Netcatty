@@ -4,6 +4,8 @@ import { createNavHistory, type SftpNavHistory } from "../../../domain/sftpNavHi
 export interface SftpPane {
   id: string;
   connection: SftpConnection | null;
+  /** Original terminal endpoint while this tab overrides the file protocol. */
+  profileKey?: string;
   files: SftpFileEntry[];
   loading: boolean;
   reconnecting: boolean;

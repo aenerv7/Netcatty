@@ -49,7 +49,7 @@ export function logTerminalInterruptTrace(
   if (!trace?.debug) return;
   const now = Date.now();
   try {
-    console.info("[Netcatty Ctrl+C]", {
+    console.info("[PiTTY Ctrl+C]", {
       event,
       traceId: trace.traceId,
       sessionId: trace.sessionId,

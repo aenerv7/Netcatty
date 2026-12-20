@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import {
+  STORAGE_KEY_AUTO_UPDATE_ENABLED,
   STORAGE_KEY_CLOSE_TO_TRAY,
   STORAGE_KEY_SHOW_TRAY_ICON,
   STORAGE_KEY_AUTO_LAUNCH_ENABLED,
@@ -51,9 +52,11 @@ interface UseSystemSettingsEffectsParams {
   windowOpacityMutationSourceRef: MutableRefObject<WindowOpacityMutationSource>;
   windowBackgroundBlur: boolean;
   appIconVariant: AppIconVariant;
+  autoUpdateEnabled: boolean;
   httpNetworkProxy: HttpNetworkProxySettings;
   persistMountedRef: MutableRefObject<boolean>;
   setHotkeyRegistrationError: (error: string | null) => void;
+  setAutoUpdateEnabled: (enabled: boolean | ((prev: boolean) => boolean)) => void;
   setAppIconVariant: (variant: AppIconVariant | ((prev: AppIconVariant) => AppIconVariant)) => void;
   setAutoLaunchEnabled: (enabled: boolean | ((prev: boolean) => boolean)) => void;
   setAutoLaunchSupported: (supported: boolean) => void;
@@ -71,9 +74,11 @@ export function useSystemSettingsEffects({
   windowOpacityMutationSourceRef,
   windowBackgroundBlur,
   appIconVariant,
+  autoUpdateEnabled,
   httpNetworkProxy,
   persistMountedRef,
   setHotkeyRegistrationError,
+  setAutoUpdateEnabled,
   setAppIconVariant,
   setAutoLaunchEnabled,
   setAutoLaunchSupported,
@@ -393,5 +398,38 @@ export function useSystemSettingsEffects({
       cancelled = true;
     };
   }, [enabled, appIconVariant, notifySettingsChanged, persistMountedRef, setAppIconVariant]);
+
+  // Hydrate auto-update state from the main-process preference file on mount.
+  // This reconciles localStorage (renderer) with auto-update-pref.json (main)
+  // in case localStorage was cleared or is stale.
+  useEffect(() => {
+    if (!enabled) return;
+    const bridge = netcattyBridge.get();
+    void bridge?.getAutoUpdate?.().then((result) => {
+      if (result && typeof result.enabled === 'boolean') {
+        setAutoUpdateEnabled((prev) => {
+          if (prev === result.enabled) return prev;
+          // Sync localStorage with the main-process truth
+          localStorageAdapter.writeString(STORAGE_KEY_AUTO_UPDATE_ENABLED, result.enabled ? 'true' : 'false');
+          return result.enabled;
+        });
+      }
+    }).catch(() => { /* bridge unavailable */ });
+  }, [enabled, setAutoUpdateEnabled]);
+
+  // Persist auto-update enabled setting.
+  // Initial mount still writes localStorage, but skips cross-window/main-process IPC.
+  useEffect(() => {
+    if (!enabled) return;
+    localStorageAdapter.writeString(STORAGE_KEY_AUTO_UPDATE_ENABLED, autoUpdateEnabled ? 'true' : 'false');
+    if (!persistMountedRef.current) return;
+    notifySettingsChanged(STORAGE_KEY_AUTO_UPDATE_ENABLED, autoUpdateEnabled);
+    // Notify main process on user-initiated changes
+    const bridge = netcattyBridge.get();
+    bridge?.setAutoUpdate?.(autoUpdateEnabled).catch((err: unknown) => {
+      console.warn('[AutoUpdate] Failed to set auto-update:', err);
+    });
+  }, [enabled, autoUpdateEnabled, notifySettingsChanged, persistMountedRef]);
+
 
 }

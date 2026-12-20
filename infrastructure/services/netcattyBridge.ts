@@ -510,7 +510,7 @@ declare global {
 }
 
 export class BridgeUnavailableError extends Error {
-  constructor(message = "Netcatty bridge unavailable") {
+  constructor(message = "PiTTY bridge unavailable") {
     super(message);
     this.name = "BridgeUnavailableError";
   }

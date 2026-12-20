@@ -419,7 +419,7 @@ test('buildExternalEditorAutoSetupCommand installs session-scoped ~/.netcatty/bi
     );
     assert.ok(tmuxOut.startsWith('\x1bPtmux;\x1b\x1b]7337;') && tmuxOut.endsWith('\x07\x1b\\'));
 
-    // Running the helper outside a Netcatty session (without NETCATTY_EXTERNAL_EDITOR) refuses safely.
+    // Running the helper outside a PiTTY session (without NETCATTY_EXTERNAL_EDITOR) refuses safely.
     assert.throws(() => {
       execFileSync(zedBin, [projDir], { encoding: 'utf8', env });
     });

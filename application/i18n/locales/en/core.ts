@@ -22,7 +22,7 @@ export const enCoreMessages: Messages = {
   "settings.plugins.github.error.moved": "This GitHub repository has moved. Enter its current repository URL.",
   "settings.plugins.github.error.redirect": "The GitHub download redirect could not be verified. Download a trusted .ncpkg package and import it locally.",
   "settings.plugins.github.error.noRelease": "This repository has no published stable release. Ask the author to publish one with a .ncpkg asset, or import a built package locally.",
-  "settings.plugins.github.error.noAsset": "This release has no .ncpkg asset. Ask the author to build and attach one; Netcatty cannot build source repositories.",
+  "settings.plugins.github.error.noAsset": "This release has no .ncpkg asset. Ask the author to build and attach one; PiTTY cannot build source repositories.",
   "settings.plugins.github.error.multipleAssets": "This release contains multiple .ncpkg assets. Download the intended package and import it locally.",
   "settings.plugins.github.error.metadata": "The GitHub release metadata is invalid. Ask the author to check the release, tag and .ncpkg asset.",
   "settings.plugins.github.error.identity": "The package does not match the selected GitHub repository and release. Installation was stopped.",
@@ -33,7 +33,7 @@ export const enCoreMessages: Messages = {
   "settings.plugins.github.error.busy": "A GitHub plugin operation is already active. Close the preview and try again.",
   "settings.plugins.github.error.expired": "The GitHub package preview expired. Download and review it again.",
   "settings.plugins.github.error.advanced": "This package requires advanced developer mode. Normal plugin management accepts browser-only packages.",
-  "settings.plugins.github.error.incompatible": "This plugin is incompatible with this version of Netcatty. Check the technical details with the author.",
+  "settings.plugins.github.error.incompatible": "This plugin is incompatible with this version of PiTTY. Check the technical details with the author.",
   "settings.plugins.github.error.source": "This plugin is already bound to another source. Uninstall it and explicitly clear its old source data before changing sources.",
   "settings.plugins.github.error.failed": "The plugin could not be validated or installed. Check the technical details before trying again.",
   "settings.plugins.github.error.details": "Technical details",
@@ -147,11 +147,11 @@ export const enCoreMessages: Messages = {
   'credentials.protectionUnavailable.action': 'Open Settings',
 
   // App Lock
-  'appLock.title': 'Netcatty is locked',
+  'appLock.title': 'PiTTY is locked',
   'appLock.reason.default': 'Enter your lock password to continue.',
-  'appLock.reason.startup': 'Netcatty locks each time this window opens.',
-  'appLock.reason.idle': 'Netcatty locked after the inactivity timeout.',
-  'appLock.reason.manual': 'Netcatty was locked manually.',
+  'appLock.reason.startup': 'PiTTY locks each time this window opens.',
+  'appLock.reason.idle': 'PiTTY locked after the inactivity timeout.',
+  'appLock.reason.manual': 'PiTTY was locked manually.',
   'appLock.passwordLabel': 'Lock password',
   'appLock.passwordPlaceholder': 'Enter password to unlock',
   'appLock.unlock': 'Unlock',
@@ -163,14 +163,14 @@ export const enCoreMessages: Messages = {
   'appLock.systemUnlock.preparing': 'Preparing {label}...',
   'appLock.systemUnlock.verifying': 'Waiting for {label}...',
   'appLock.systemUnlock.error': 'System unlock was not completed. Use the lock password to continue.',
-  'appLock.logoLabel': 'Netcatty',
+  'appLock.logoLabel': 'PiTTY',
   'appLock.reset.title': 'Reset App Lock',
   'appLock.reset.description': 'This removes the current lock password and turns off App Lock. Set a new password from Settings when you need it again.',
   'appLock.reset.cancel': 'Cancel',
   'appLock.reset.confirm': 'Reset App Lock',
   'appLock.reset.resetting': 'Resetting...',
   'appLock.reset.error': 'Could not reset App Lock. Try again.',
-  'topTabs.lockApp': 'Lock Netcatty',
+  'topTabs.lockApp': 'Lock PiTTY',
 
   // Settings shell
   'settings.title': 'Settings',
@@ -202,7 +202,7 @@ export const enCoreMessages: Messages = {
   'settings.system.tempDirApply': 'Apply',
   'settings.system.tempDirReset': 'Reset to default',
   'settings.system.tempDirError': 'Unable to use this folder.',
-  'settings.system.tempDirectoryHint': 'Netcatty creates a Netcatty temp subfolder in the chosen folder for SFTP staging and external editing. Changing the folder during a transfer may affect that transfer.',
+  'settings.system.tempDirectoryHint': 'PiTTY creates a PiTTY temp subfolder in the chosen folder for SFTP staging and external editing. Changing the folder during a transfer may affect that transfer.',
   'settings.system.credentials.title': 'Credential Protection',
   'settings.system.credentials.status': 'Status',
   'settings.system.credentials.checking': 'Checking...',
@@ -214,18 +214,18 @@ export const enCoreMessages: Messages = {
 
   // Settings > System > App Lock
   'settings.appLock.title': 'App Lock',
-  'settings.appLock.description': 'Require a local lock password when Netcatty opens, after inactivity, or when you lock it manually.',
+  'settings.appLock.description': 'Require a local lock password when PiTTY opens, after inactivity, or when you lock it manually.',
   'settings.appLock.setupTitle': 'Set a lock password',
   'settings.appLock.setupDescription': 'Create the password below. App Lock turns on immediately after it is saved.',
   'settings.appLock.manageTitle': 'App Lock is ready',
-  'settings.appLock.enabledStatus': 'Enabled. Netcatty locks on startup, after inactivity, and when you lock it manually.',
+  'settings.appLock.enabledStatus': 'Enabled. PiTTY locks on startup, after inactivity, and when you lock it manually.',
   'settings.appLock.disabledStatus': 'Password saved, but App Lock is currently off.',
   'settings.appLock.disableTitle': 'Turn off App Lock',
-  'settings.appLock.disableDescription': 'Enter the current lock password to stop locking Netcatty. The saved password will be removed; turning App Lock on again requires creating a new one.',
+  'settings.appLock.disableDescription': 'Enter the current lock password to stop locking PiTTY. The saved password will be removed; turning App Lock on again requires creating a new one.',
   'settings.appLock.disable': 'Turn off App Lock',
   'settings.appLock.disabling': 'Turning off...',
   'settings.appLock.setupPasswordTitle': 'Create lock password',
-  'settings.appLock.setupPasswordDescription': 'This password is required to unlock Netcatty and to change or turn off App Lock later.',
+  'settings.appLock.setupPasswordDescription': 'This password is required to unlock PiTTY and to change or turn off App Lock later.',
   'settings.appLock.changePasswordTitle': 'Change lock password',
   'settings.appLock.changePasswordDescription': 'Enter the current lock password, then choose a new one.',
   'settings.appLock.enable': 'Enable app lock',
@@ -239,12 +239,12 @@ export const enCoreMessages: Messages = {
   'settings.appLock.timeout.30': '30 minutes',
   'settings.appLock.timeout.60': '60 minutes',
   'settings.appLock.systemUnlock.label': '{label} unlock',
-  'settings.appLock.systemUnlock.desc': 'Use {label} as an alternate way to unlock Netcatty on this device.',
+  'settings.appLock.systemUnlock.desc': 'Use {label} as an alternate way to unlock PiTTY on this device.',
   'settings.appLock.systemUnlock.unavailableDesc': '{label} is not available on this device right now.',
   'settings.appLock.systemUnlock.unavailable': 'System unlock is not available on this device.',
-  'settings.appLock.systemUnlock.locked': 'Unlock Netcatty before changing system unlock.',
+  'settings.appLock.systemUnlock.locked': 'Unlock PiTTY before changing system unlock.',
   'settings.appLock.systemUnlock.autoPrompt.label': 'Open {label} automatically',
-  'settings.appLock.systemUnlock.autoPrompt.desc': 'Show the {label} prompt automatically when Netcatty is waiting to unlock.',
+  'settings.appLock.systemUnlock.autoPrompt.desc': 'Show the {label} prompt automatically when PiTTY is waiting to unlock.',
   'settings.appLock.currentPassword': 'Current password',
   'settings.appLock.currentPasswordPlaceholder': 'Required to disable or replace',
   'settings.appLock.currentPasswordForDisablePlaceholder': 'Current password to turn off App Lock',
@@ -268,7 +268,7 @@ export const enCoreMessages: Messages = {
   // Settings > System > Auto Launch
   'settings.autoLaunch.title': 'Launch at Login',
   'settings.autoLaunch.enabled': 'Launch at system startup',
-  'settings.autoLaunch.enabledDesc': 'Automatically start Netcatty when you log in, hidden in the system tray.',
+  'settings.autoLaunch.enabledDesc': 'Automatically start PiTTY when you log in, hidden in the system tray.',
   'settings.autoLaunch.unsupportedDesc': 'Not available on this platform or in a development build.',
 
   // Settings > System > Network Proxy
@@ -284,7 +284,7 @@ export const enCoreMessages: Messages = {
   'settings.system.networkProxy.bypass': 'Bypass list',
   'settings.system.networkProxy.bypass.placeholder': '<local>,localhost,127.0.0.1',
   'settings.system.networkProxy.bypass.desc': 'Comma-separated hosts that skip the proxy. Use <local> for loopback and LAN names.',
-  'settings.system.networkProxy.hint': 'Affects Google Drive / OneDrive / GitHub sync login and AI provider requests. Does not change SSH connections.',
+  'settings.system.networkProxy.hint': 'Affects updates, WebDAV, S3 and AI requests. Does not change SSH connections.',
 
   // Settings > System > Crash Logs
   'settings.system.crashLogs.title': 'Crash Logs',
@@ -301,10 +301,33 @@ export const enCoreMessages: Messages = {
   'settings.system.crashLogs.collapse': 'Collapse',
   'settings.system.crashLogs.expand': 'Show details',
 
+  // Settings > System > Software Update
+  'settings.update.title': 'Software Update',
+  'settings.update.currentVersion': 'Current version',
+  'settings.update.checkForUpdates': 'Check for Updates',
+  'settings.update.checking': 'Checking...',
+  'settings.update.upToDate': 'You are using the latest version.',
+  'settings.update.available': 'New version {version} is available.',
+  'settings.update.download': 'Download Update',
+  'settings.update.downloading': 'Downloading... {percent}%',
+  'settings.update.readyToInstall': 'Update downloaded and ready to install.',
+  'settings.update.restartNow': 'Restart to Update',
+  'settings.update.error': 'Failed to check for updates.',
+  'settings.update.downloadError': 'Download failed.',
+  'settings.update.manualDownload': 'Download from GitHub',
+  'settings.update.manualDownloadHint': 'Auto-update is not available on this platform. Download the latest version from GitHub.',
+  'settings.update.hint': 'PiTTY checks for updates from GitHub Releases.',
+  'settings.update.lastCheckedJustNow': 'just now',
+  'settings.update.lastCheckedMinutesAgo': '{n} min ago',
+  'settings.update.lastCheckedHoursAgo': '{n} hr ago',
+  'settings.update.lastCheckedPrefix': 'Last checked: ',
+  'settings.update.autoUpdateEnabled': 'Automatic Updates',
+  'settings.update.autoUpdateEnabledDesc': 'Automatically check and download updates when available.',
+
   // Settings > Session Restore
   'settings.sessionRestore.title': 'Session Restore',
   'settings.sessionRestore.startupLanding': 'On launch',
-  'settings.sessionRestore.startupLandingDesc': 'Choose whether to open the host home page or a local terminal when Netcatty starts with no restored sessions.',
+  'settings.sessionRestore.startupLandingDesc': 'Choose whether to open the host home page or a local terminal when PiTTY starts with no restored sessions.',
   'settings.sessionRestore.startupLanding.vault': 'Home (hosts)',
   'settings.sessionRestore.startupLanding.localTerminal': 'Local terminal',
   'settings.sessionRestore.restorePreviousSession': 'Restore previous tabs and workspaces',
@@ -378,7 +401,7 @@ export const enCoreMessages: Messages = {
   'tray.status.unknown': 'Unknown',
   'tray.empty.title': 'Nothing here yet',
   'tray.empty.subtitle': 'Go connect to a server, they miss you 🚀',
-  'tray.quit': 'Quit Netcatty',
+  'tray.quit': 'Quit PiTTY',
   'tray.closeSession': 'Close session',
 
   // Vault Sidebar
@@ -387,6 +410,7 @@ export const enCoreMessages: Messages = {
   'vault.sidebar.resize': 'Resize sidebar',
 
   // Settings > Application
+  'settings.application.checkUpdates': 'Check for updates',
   'settings.application.reportProblem': 'Report a problem',
   'settings.application.reportProblem.subtitle': 'Generate a pre-filled GitHub issue',
   'settings.application.community': 'Community',
@@ -404,20 +428,37 @@ export const enCoreMessages: Messages = {
   'settings.vault.selectBeforeConnectDesc': 'Click once to select a host (accent highlight in grid view), click again to connect. Groups work the same way. Default remains single-click connect.',
   'settings.vault.showOnlyUngroupedHostsInRoot': 'Only show ungrouped hosts at root',
   'settings.vault.showOnlyUngroupedHostsInRootDesc': 'When enabled, the root host list only shows hosts without a group. Open a group from the sidebar to see grouped hosts.',
-  'settings.vault.showSftpTab': 'Show SFTP tab',
-  'settings.vault.showSftpTabDesc': 'Display the standalone SFTP view in the top tab bar. When hidden, use the in-session SFTP side panel instead.',
+  'settings.vault.showSftpTab': 'Show File Manager tab',
+  'settings.vault.showSftpTabDesc': 'Display File Manager in the top tab bar. When hidden, use the File Manager side panel in a session.',
   'settings.vault.showHostTreeSidebar': 'Show host list sidebar',
   'settings.vault.removeTopTabsDragArea': 'Remove the top window-drag area',
   'settings.vault.removeTopTabsDragAreaDesc': 'When enabled, remove the draggable space above the tabs so the top edge is available for clicks.',
   'settings.vault.showHostTreeSidebarDesc': 'Display the host list sidebar and its top-bar toggle on terminal and editor tabs.',
   'settings.vault.autoImportSystemKnownHosts': 'Auto-import system known_hosts',
-  'settings.vault.autoImportSystemKnownHostsDesc': 'When Vault loads, silently import entries from the OpenSSH known_hosts file. Turn this off to keep Netcatty known hosts separate; Scan System still imports on demand.',
+  'settings.vault.autoImportSystemKnownHostsDesc': 'When Vault loads, silently import entries from the OpenSSH known_hosts file. Turn this off to keep PiTTY known hosts separate; Scan System still imports on demand.',
   'settings.vault.notesFont': 'Code font',
   'settings.vault.notesFontDesc': 'Font family used for code blocks and inline code in notes',
   'settings.vault.notesFontSize': 'Note font size',
   'settings.vault.notesFontSizeDesc': 'Font size used for note body text',
   'settings.vault.notesCodeFontSize': 'Code font size',
   'settings.vault.notesCodeFontSizeDesc': 'Font size used for code blocks and inline code in notes',
+
+  // Update notifications
+  'update.available.title': 'Update Available',
+  'update.available.message': 'A new version {version} is available. Click to download.',
+  'update.checking': 'Checking for updates...',
+  'update.upToDate.title': 'Up to Date',
+  'update.upToDate.message': 'You are running the latest version ({version}).',
+  'update.error': 'Failed to check for updates',
+  'update.downloadNow': 'Download Now',
+  'update.viewInSettings': 'View in Settings',
+  'update.readyToInstall.title': 'Update Ready',
+  'update.readyToInstall.message': 'Version {version} downloaded and ready to install.',
+  'update.restartNow': 'Restart Now',
+  'update.downloadFailed.title': 'Update Failed',
+  'update.downloadFailed.message': 'Failed to download update. You can download it manually.',
+  'update.needsSave.title': 'Unsaved Changes',
+  'update.needsSave.message': 'Save your open editors first, then click Restart Now again to install the update.',
 
   // Settings > Appearance
   'settings.appearance.uiTheme': 'UI Theme',
@@ -502,11 +543,11 @@ The Vaults tab stays flat and does not use the fill.
 
 ### Terminal side panel
 
-- \`terminal-side-panel\` — SFTP / Scripts / Theme / AI panel (only present while open)
+- \`terminal-side-panel\` — File Manager / Scripts / Theme / AI panel (only present while open)
 - \`terminal-side-panel-tabs\`
 - \`terminal-side-panel-content\`
 
-### SFTP
+### File Manager
 
 - \`terminal-sftp-panel\`
 - \`terminal-sftp-host-header\`
@@ -554,7 +595,7 @@ Hide the host-list toggle in the top tab bar:
 }
 \`\`\`
 
-Style selected SFTP file rows:
+Style selected rows in File Manager:
 
 \`\`\`css
 [data-section="terminal-sftp-list-row"][data-selected="true"] {
@@ -573,7 +614,7 @@ Highlight the focused split pane:
 \`\`\`
 `,
   'settings.appearance.customCss.placeholder':
-    '/* Examples — use !important to beat Tailwind utility specificity */\n\n/* Selected top tab. Leave these unset to keep the current look. */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* Hide the host-list toggle in the top tab bar */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* Hide the plus button that opens the quick switcher */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* Border around the SFTP / side panel (does not linger after closing) */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* Change the whole side panel background, not only the top tabs */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* Style selected SFTP file rows */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* Thicker split dividers */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* Highlight the focused split pane */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* Or use Settings → Terminal → Workspace Focus Indicator → Border on focused pane */',
+    '/* Examples — use !important to beat Tailwind utility specificity */\n\n/* Selected top tab. Leave these unset to keep the current look. */\n.top-tab[data-active="true"] {\n  --top-tab-active-bg: #2563eb;\n  --top-tab-active-fg: #ffffff;\n  --top-tab-active-border: #1d4ed8;\n}\n\n/* Hide the host-list toggle in the top tab bar */\n[data-section="top-tabs-host-tree-toggle"] {\n  width: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n}\n\n/* Hide the plus button that opens the quick switcher */\n[data-section="top-tabs-quick-switcher-toggle"] {\n  display: none !important;\n}\n\n/* Border around the File Manager side panel (does not linger after closing) */\n[data-section="terminal-side-panel"] {\n  border: 2px solid #00c851 !important;\n  border-radius: 6px !important;\n}\n\n/* Change the whole side panel background, not only the top tabs */\n[data-section="terminal-side-panel"],\n[data-section="terminal-side-panel-tabs"],\n[data-section="terminal-side-panel-content"],\n[data-section="terminal-sftp-panel"],\n[data-section="terminal-sftp-pane"],\n[data-section="terminal-sftp-list"],\n[data-section="terminal-sftp-tree"],\n[data-section="terminal-sftp-transfer-queue"] {\n  background-color: #1c384a !important;\n}\n\n/* Style selected rows in File Manager */\n[data-section="terminal-sftp-list-row"][data-selected="true"] {\n  background-color: #00c851 !important;\n  color: #001b10 !important;\n}\n\n/* Thicker split dividers */\n[data-section="terminal-split-resizer-bar"] {\n  background-color: hsl(var(--primary)) !important;\n  transform: scale(2) !important;\n}\n\n/* Highlight the focused split pane */\n[data-section="terminal-split-pane"][data-focused="true"] {\n  outline: 2px solid hsl(var(--primary)) !important;\n  outline-offset: -2px;\n}\n\n/* Or use Settings → Terminal → Workspace Focus Indicator → Border on focused pane */',
   'settings.appearance.language': 'Language',
   'settings.appearance.language.desc': 'Choose the UI language',
   'settings.appearance.uiFont': 'Interface Font',
@@ -583,7 +624,7 @@ Highlight the focused split pane:
   'settings.appearance.windowBackgroundBlur': 'Frosted glass background',
   'settings.appearance.windowBackgroundBlur.desc': 'Blur the desktop behind the window. At 100% opacity the effect is hidden, but your choice is preserved.',
   'settings.appearance.appIcon': 'App Icon',
-  'settings.appearance.appIcon.desc': 'Choose a dock/taskbar icon style to make Netcatty easier to spot when switching apps. On Windows, the notification area icon uses the same style. Applies at runtime; the installed app bundle icon is unchanged.',
+  'settings.appearance.appIcon.desc': 'Choose a dock/taskbar icon style to make PiTTY easier to spot when switching apps. On Windows, the notification area icon uses the same style. Applies at runtime; the installed app bundle icon is unchanged.',
   'settings.appearance.appIcon.original': 'Original',
   'settings.appearance.appIcon.bright': 'Bright',
   'settings.appearance.appIcon.dark': 'Dark',
@@ -641,7 +682,7 @@ Highlight the focused split pane:
   'settings.terminal.font.cjk.useCustom': 'Use font',
   'settings.terminal.font.cjk.refresh': 'Refresh installed fonts',
   'settings.terminal.font.cjk.alignmentWarning': 'This font is not verified as monospaced. Check the preview for column alignment.',
-  'settings.terminal.font.cjk.unavailableWarning': 'This font is not installed on this device. Netcatty will keep the setting and use a safe fallback.',
+  'settings.terminal.font.cjk.unavailableWarning': 'This font is not installed on this device. PiTTY will keep the setting and use a safe fallback.',
   'settings.terminal.font.size': 'Font size',
   'settings.terminal.font.size.desc': 'Terminal text size',
   'settings.terminal.font.weight': 'Font weight',
@@ -688,7 +729,7 @@ Highlight the focused split pane:
   'settings.terminal.sidePanel.autoOpen.desc': 'Automatically open a side panel when a terminal connects.',
   'settings.terminal.sidePanel.autoOpenPane': 'Default side panel',
   'settings.terminal.sidePanel.autoOpenPane.desc': 'Choose which panel opens first.',
-  'settings.terminal.sidePanel.pane.sftp': 'SFTP',
+  'settings.terminal.sidePanel.pane.sftp': 'File Manager',
   'settings.terminal.sidePanel.pane.scripts': 'Scripts',
   'settings.terminal.sidePanel.pane.history': 'History',
   'settings.terminal.sidePanel.pane.theme': 'Theme',
@@ -812,7 +853,7 @@ Highlight the focused split pane:
   'settings.terminal.sidePanel.pane.browser': 'Browser',
   'settings.terminal.behavior.linkBrowser': 'Open terminal links in',
   'settings.terminal.behavior.linkBrowser.desc': 'SSH links use the connected host; local terminal links use this computer.',
-  'settings.terminal.behavior.linkBrowser.netcatty': 'Netcatty browser (default)',
+  'settings.terminal.behavior.linkBrowser.netcatty': 'PiTTY browser (default)',
   'settings.terminal.behavior.linkBrowser.system': 'System default browser',
   'settings.terminal.behavior.linkModifier': 'Link modifier key',
   'settings.terminal.behavior.linkModifier.desc': 'Hold this key to click on links in terminal',
@@ -983,7 +1024,7 @@ Highlight the focused split pane:
   'settings.shortcuts.disableTerminalFontZoom.label': 'Disable terminal zoom',
   'settings.shortcuts.disableTerminalFontZoom.desc': 'Turn off terminal font zoom shortcuts, including Cmd/Ctrl + mouse wheel.',
   'settings.shortcuts.shellOnlyTabNumberShortcuts.label': 'Tab shortcuts skip pinned tabs',
-  'settings.shortcuts.shellOnlyTabNumberShortcuts.desc': 'When enabled, Cmd/Ctrl+[1...9] and Ctrl+Tab switch only work tabs (terminals, workspaces, editors), not the pinned Vault or SFTP tabs.',
+  'settings.shortcuts.shellOnlyTabNumberShortcuts.desc': 'When enabled, Cmd/Ctrl+[1...9] and Ctrl+Tab switch only work tabs (terminals, workspaces, editors), not the pinned Vault or File Manager tabs.',
   'settings.shortcuts.showTabNumberBadges.label': 'Show tab number badges',
   'settings.shortcuts.showTabNumberBadges.desc': 'While holding Cmd/Ctrl, show 1-9 on tabs that match Cmd/Ctrl+[1...9], so you can jump accurately.',
   'settings.shortcuts.section.custom': 'Custom Shortcuts',
@@ -998,7 +1039,7 @@ Highlight the focused split pane:
   'settings.shortcuts.category.terminal': 'Terminal',
   'settings.shortcuts.category.navigation': 'Navigation',
   'settings.shortcuts.category.app': 'App',
-  'settings.shortcuts.category.sftp': 'SFTP',
+  'settings.shortcuts.category.sftp': 'File Manager',
 
   // Settings > Shortcuts -> key bindings
   'settings.shortcuts.binding.switch-tab-1-9': 'Switch to Tab [1...9]',
@@ -1023,7 +1064,7 @@ Highlight the focused split pane:
   'settings.shortcuts.binding.toggle-pane-zoom': 'Toggle Pane Zoom',
   'settings.shortcuts.binding.open-hosts': 'Open Hosts Page',
   'settings.shortcuts.binding.open-local': 'Open Local Terminal',
-  'settings.shortcuts.binding.open-sftp': 'Open SFTP',
+  'settings.shortcuts.binding.open-sftp': 'Open File Manager',
   'settings.shortcuts.binding.port-forwarding': 'Open Port Forwarding',
   'settings.shortcuts.binding.command-palette': 'Open Command Palette',
   'settings.shortcuts.binding.quick-switch': 'Quick Switch',
@@ -1236,7 +1277,7 @@ Highlight the focused split pane:
   // Vault hosts header/actions
   'vault.hosts.search.placeholder': 'Find a host or ssh user@hostname / ssh -p 2222 user@hostname...',
   'vault.hosts.connect': 'Connect',
-  'vault.hosts.openSftp': 'Open SFTP',
+  'vault.hosts.openSftp': 'Open File Manager',
   'vault.view.grid': 'Grid',
   'vault.view.list': 'List',
   'vault.view.tree': 'Tree',
@@ -1332,7 +1373,7 @@ Highlight the focused split pane:
   "settings.plugins.permissions.loading": "Loading permissions...",
   "settings.plugins.permissions.empty": "No saved grants. One-use decisions are not retained.",
   "settings.plugins.permissions.always": "Until revoked",
-  "settings.plugins.permissions.application": "Until Netcatty exits",
+  "settings.plugins.permissions.application": "Until PiTTY exits",
   "settings.plugins.permissions.session": "Until the session closes",
   "settings.plugins.permissions.audit": "Recent security events (up to 100)",
   "settings.plugins.permissions.revoke": "Disable and revoke all grants",
@@ -1362,7 +1403,7 @@ Highlight the focused split pane:
   "settings.plugins.market.results": "{count} plugins",
   "settings.plugins.manager.lastError": "Last recorded error",
   "settings.plugins.sources.offline": "Source unavailable. If a previously validated catalog exists for this source, it remains available for browsing only. Installation is unavailable until refresh succeeds.",
-  "settings.plugins.sources.note": "This catalog is provided by the selected third party, not curated by Netcatty. Review the source domain and permissions before installing. Updates are manual.",
+  "settings.plugins.sources.note": "This catalog is provided by the selected third party, not curated by PiTTY. Review the source domain and permissions before installing. Updates are manual.",
   "settings.plugins.sources.sourceOnly": "Source-only entry from this provider. No downloadable package is available; review the author’s build and import instructions.",
   "settings.plugins.market.offline": "Registry unavailable. Showing the last valid catalog or bundled examples. Installation is unavailable until refresh succeeds.",
   "settings.plugins.manager.details": "View details",
@@ -1411,7 +1452,7 @@ Highlight the focused split pane:
   "settings.plugins.sources.remove": "Remove source",
   "settings.plugins.sources.name": "Source name",
   "settings.plugins.sources.address": "HTTPS source address",
-  "settings.plugins.sources.risk": "Third-party sources are not maintained or endorsed by Netcatty. Review the real domain, package permissions and author before installing.",
+  "settings.plugins.sources.risk": "Third-party sources are not maintained or endorsed by PiTTY. Review the real domain, package permissions and author before installing.",
   "settings.plugins.sources.accept": "I trust this domain to supply plugin metadata and packages. This does not grant plugin permissions.",
   "settings.plugins.sources.removeNote": "Installed plugins and their data remain. Updates from this source stop; another source will not replace it.",
   "settings.plugins.sources.disablePlugins": "Also disable plugins installed from this source",
@@ -1440,7 +1481,7 @@ Highlight the focused split pane:
   'settings.plugins.scopeTarget': '{scope} target',
   'settings.plugins.noScopeTargets': 'No available targets',
   'settings.plugins.thisDevice': 'This device',
-  'plugins.authentication.description': 'Complete the authentication request in this Netcatty dialog.',
+  'plugins.authentication.description': 'Complete the authentication request in this PiTTY dialog.',
   'plugins.authentication.value': 'Value',
   'plugins.authentication.password': 'Password',
   'plugins.authentication.code': 'One-time code',
@@ -1461,7 +1502,7 @@ Highlight the focused split pane:
   'plugins.hostActions.invalidDraft': 'Enter a valid host draft.',
   'plugins.hostActions.scriptsRun': 'Saved startup, connect or output scripts may run with this connection.',
   'plugins.hostActions.noScripts': 'No saved startup, connect or output scripts are configured for this host.',
-  'plugins.hostActions.connectionNote': 'Netcatty will open this connection using the saved settings. This does not share session content with the plugin.',
+  'plugins.hostActions.connectionNote': 'PiTTY will open this connection using the saved settings. This does not share session content with the plugin.',
   'plugins.hostActions.localExecution': 'Local execution: this opens a shell on this device.',
   'plugins.hostActions.managedUnsupported': 'Managed SSH config changes require the Vault host editor.',
   'plugins.hostActions.failed': 'The request expired, was revoked, or the host changed. Select the host again.',
@@ -1469,7 +1510,7 @@ Highlight the focused split pane:
   'settings.externalEditor.title': 'External Remote Editor',
   'settings.externalEditor.desc': 'Open remote SSH projects and files directly in local editors such as Zed, VS Code, or Cursor.',
   'settings.externalEditor.preferredEditor': 'Preferred editor',
-  'settings.externalEditor.preferredEditor.desc': 'Default local editor used for SFTP context menu actions and terminal open requests.',
+  'settings.externalEditor.preferredEditor.desc': 'Default local editor used for File Manager context menu actions and terminal open requests.',
   'settings.externalEditor.preset.custom': 'Custom Editor',
   'settings.externalEditor.executablePath': 'Editor executable',
   'settings.externalEditor.executablePath.desc': 'Leave empty to auto-detect, or choose the local binary manually.',
@@ -1483,8 +1524,8 @@ Highlight the focused split pane:
   'settings.externalEditor.customArgs': 'Custom arguments',
   'settings.externalEditor.customArgs.desc': 'Space-separated arguments (placeholders: {sshUri}, {sshTarget}, {remotePath}, {encodedPath}, {kind}).',
   'settings.externalEditor.connectionMode': 'SSH connection mode',
-  'settings.externalEditor.connectionMode.desc': 'Netcatty SSH Bridge reuses your active authenticated session without exposing vault keys or host lists.',
-  'settings.externalEditor.connectionMode.bridge': 'Netcatty SSH Bridge (*.netcatty)',
+  'settings.externalEditor.connectionMode.desc': 'PiTTY SSH Bridge reuses your active authenticated session without exposing vault keys or host lists.',
+  'settings.externalEditor.connectionMode.bridge': 'PiTTY SSH Bridge (*.netcatty)',
   'settings.externalEditor.connectionMode.direct': 'Direct OpenSSH (user@host:port)',
   'settings.externalEditor.sshBridge.title': 'OpenSSH *.netcatty bridge rule',
   'settings.externalEditor.sshBridge.desc': 'Adds a single static Host *.netcatty block to your OpenSSH config without writing any hostnames, keys, or passwords.',
@@ -1494,8 +1535,8 @@ Highlight the focused split pane:
   'settings.externalEditor.sshBridge.remove': 'Remove rule',
   'settings.externalEditor.terminalRequests': 'Allow terminal open requests (OSC 7337)',
   'settings.externalEditor.terminalRequests.desc': 'Let remote shells open paths in your configured local editor via commands like `zed .`.',
-  'settings.externalEditor.autoSetup': 'Enable remote editor commands for Netcatty sessions',
-  'settings.externalEditor.autoSetup.desc': 'Install `zed` / `ncedit` helpers into ~/.netcatty/bin and activate them in PATH for this Netcatty terminal session only, without modifying ~/.bashrc or ~/.zshrc (can also be toggled per host).',
+  'settings.externalEditor.autoSetup': 'Enable remote editor commands for PiTTY sessions',
+  'settings.externalEditor.autoSetup.desc': 'Install `zed` / `ncedit` helpers into ~/.netcatty/bin and activate them in PATH for this PiTTY terminal session only, without modifying ~/.bashrc or ~/.zshrc (can also be toggled per host).',
   'settings.externalEditor.defaultTrust': 'Default host trust',
   'settings.externalEditor.defaultTrust.desc': 'Permission policy when an unrecognized remote host requests opening a local editor.',
   'settings.externalEditor.trust.ask': 'Ask every time',

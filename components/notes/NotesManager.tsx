@@ -962,7 +962,7 @@ export const NotesManager: React.FC<NotesManagerProps> = ({
 
       const blob = buildTextFilesZipBlob(files);
       const safeName = sanitizeNoteExportFileNamePart(fileNamePart, "notes");
-      downloadNotesBlob(blob, `netcatty-notes-${safeName}.zip`);
+      downloadNotesBlob(blob, `pitty-notes-${safeName}.zip`);
       toast.success(t("notes.export.toast.success", { count: files.length }));
     } catch (err) {
       logger.error("Failed to export notes:", err);

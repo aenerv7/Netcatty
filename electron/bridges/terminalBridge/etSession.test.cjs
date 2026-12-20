@@ -760,7 +760,7 @@ test("prepareEtSshAgentOptions releases the current hop FIDO agent when forwardi
     getAvailableAgentSocket: async () => "/tmp/login-agent.sock",
     getAvailableForwardingAgentSocket: async () => {
       const error = new Error(
-        "This SSH agent is available only to Netcatty's built-in SSH client.",
+        "This SSH agent is available only to PiTTY's built-in SSH client.",
       );
       error.code = "ERR_SSH_AGENT_NATIVE_UNSUPPORTED";
       throw error;
@@ -1490,7 +1490,7 @@ test("execOnEtSession keeps the default execFile maxBuffer when no override is p
   assert.equal(Object.hasOwn(capturedOptions, "maxBuffer"), false);
 });
 
-test("cleanupStaleEtTempDirs only removes Netcatty ET temp directories by prefix", (t) => {
+test("cleanupStaleEtTempDirs only removes PiTTY ET temp directories by prefix", (t) => {
   const { api, base } = makeApi(t);
   const staleEtDir = path.join(base, "et-ssh-home-old-session");
   const unrelatedDir = path.join(base, "cache-et-ssh-home-keep");

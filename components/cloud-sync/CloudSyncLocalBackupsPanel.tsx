@@ -3,7 +3,7 @@
  * 
  * Handles:
  * - Master key setup (gatekeeper screen)
- * - Provider connections (GitHub, Google, OneDrive)
+ * - Provider connections (WebDAV, S3)
  * - Sync status and conflict resolution
  */
 

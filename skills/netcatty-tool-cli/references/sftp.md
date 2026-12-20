@@ -12,7 +12,7 @@ Use this reference for remote file or directory tasks.
 - Use SFTP only when that `session` result shows a connected SSH-backed session. For local, Mosh, Telnet, serial/raw, or network-device sessions, do not use SFTP.
 - Keep path semantics strict:
   - `--remote-path` always means a path on the remote host.
-  - `--local-path` always means a path on the local machine running Netcatty.
+  - `--local-path` always means a path on the local machine running PiTTY.
 - If the user says "download" to a local destination such as `/tmp`, `~/Downloads`, or Desktop, use `sftp download`.
 - If the user says to create or modify a file on the remote host, use `sftp write`, `sftp upload`, or another remote SFTP operation. Do not reinterpret that as a local download.
 

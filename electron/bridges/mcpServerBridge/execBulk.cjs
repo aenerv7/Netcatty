@@ -117,7 +117,7 @@ const NOT_SENT_PATTERNS = [
   /^Serial file transfer is already in progress/,
   /^AI execution is not supported/,
   /^Remote desktop \((?:VNC|RDP)\) sessions /,
-  /^Another Netcatty command is already running/,
+  /^Another PiTTY command is already running/,
 ];
 const TIMEOUT_PATTERN = /timed out/i;
 const CANCELLED_PATTERN = /cancel/i;
@@ -437,7 +437,7 @@ function createExecBulkHandler(deps) {
       return {
         ok: false,
         code: "COMMAND_ALREADY_RUNNING",
-        error: `Another Netcatty command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
+        error: `Another PiTTY command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
         activeCommand: active.command,
         activeSessionId: active.sessionId,
       };
@@ -534,7 +534,7 @@ function createExecBulkHandler(deps) {
         return {
           ok: false,
           code: "COMMAND_ALREADY_RUNNING",
-          error: `Another Netcatty command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
+          error: `Another PiTTY command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
           activeCommand: chatLock.active.command,
           activeSessionId: chatLock.active.sessionId,
         };

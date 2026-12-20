@@ -11,9 +11,9 @@ export const OPENCODE_SESSION_HEADER = "x-opencode-session";
 /**
  * OpenCode asks clients to identify themselves instead of sending a generic
  * SDK/HTTP-library user agent. Keep it aligned with the UA used by other
- * Netcatty AI tool calls.
+ * PiTTY AI tool calls.
  */
-export const OPENCODE_CLIENT_USER_AGENT = "Netcatty-AI/1.0";
+export const OPENCODE_CLIENT_USER_AGENT = "PiTTY-AI/1.0";
 
 /** Match the opencode.ai API hosts (Console `.../inference/go/...`, legacy `.../zen/go/...`). */
 export function isOpencodeEndpoint(baseURL: string | undefined): boolean {
@@ -34,7 +34,7 @@ export function isOpencodeEndpoint(baseURL: string | undefined): boolean {
  * - OpenCode endpoints get an automatic `x-opencode-session` header carrying
  *   the chat session id, so OpenCode Go can route the conversation and reuse
  *   its prompt cache. A user-supplied session header takes precedence.
- * - OpenCode also gets a Netcatty user agent so traffic is not attributed to a
+ * - OpenCode also gets a PiTTY user agent so traffic is not attributed to a
  *   generic SDK. A user-supplied User-Agent takes precedence.
  */
 export function buildSdkRequestHeaders(

@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { LEGACY_CLOUD_PROVIDERS, isPluginCloudProviderId } from '../../../domain/cloudProviderIds';
 import {
+  BUILTIN_CLOUD_PROVIDERS,
   SYNC_STORAGE_KEYS,
   type CloudProvider,
   type ConvergentProviderBaselineV2,
@@ -22,13 +24,6 @@ import {
   idbPutSyncBlob,
   isSyncBlobIdbAvailable,
 } from './syncBlobIdbStorage';
-
-/** Built-ins plus any dynamic plugin providers currently in manager state. */
-function listedProviders(manager: any): CloudProvider[] {
-  const fromState = Object.keys(manager?.state?.providers ?? {}) as CloudProvider[];
-  if (fromState.length > 0) return fromState.sort();
-  return ['github', 'google', 'onedrive', 'webdav', 's3'];
-}
 
 export function convergentProviderBaselineKeyImpl(this: any, provider: CloudProvider): string {
   return `${SYNC_STORAGE_KEYS.CONVERGENT_PROVIDER_BASELINE}_${provider}`;
@@ -118,9 +113,19 @@ export async function loadConvergentProviderBaselineImpl(
 export function clearConvergentSyncStorageImpl(this: any, confirmed: boolean): void {
   if (!confirmed) throw new Error('Explicit confirmation is required to remove convergent sync state');
   this.removeFromStorage(SYNC_STORAGE_KEYS.CONVERGENT_REPLICA);
-  for (const provider of listedProviders(this)) {
+  for (const provider of BUILTIN_CLOUD_PROVIDERS) {
     this.removeFromStorage(this.convergentProviderBaselineKey(provider));
   }
+}
+
+// Rotate offline backups too, without activating their providers or loading credentials.
+function rotationProviders(manager: any): Set<CloudProvider> {
+  const ids = manager.loadFromStorage?.(SYNC_STORAGE_KEYS.PLUGIN_CLOUD_PROVIDERS);
+  return new Set([
+    ...BUILTIN_CLOUD_PROVIDERS,
+    ...LEGACY_CLOUD_PROVIDERS,
+    ...(Array.isArray(ids) ? ids.filter(isPluginCloudProviderId) : []),
+  ]);
 }
 
 function syncBlobStorageKeys(manager: any): string[] {
@@ -128,13 +133,7 @@ function syncBlobStorageKeys(manager: any): string[] {
   if (typeof manager.syncSnapshotsKey === 'function') {
     keys.add(manager.syncSnapshotsKey());
   }
-  const providers = new Set<CloudProvider>(listedProviders(manager));
-  if (typeof manager?.listRegisteredPluginProviderIds === 'function') {
-    for (const id of manager.listRegisteredPluginProviderIds()) {
-      providers.add(id as CloudProvider);
-    }
-  }
-  for (const provider of providers) {
+  for (const provider of rotationProviders(manager)) {
     keys.add(manager.syncBaseKey(provider));
     if (typeof manager.syncSnapshotsKey === 'function') {
       keys.add(manager.syncSnapshotsKey(provider));
@@ -145,7 +144,7 @@ function syncBlobStorageKeys(manager: any): string[] {
 
 function localOnlyEncryptedSyncKeys(manager: any): string[] {
   const keys = new Set<string>([SYNC_STORAGE_KEYS.CONVERGENT_REPLICA]);
-  for (const provider of listedProviders(manager)) {
+  for (const provider of rotationProviders(manager)) {
     keys.add(manager.convergentProviderBaselineKey(provider));
   }
   return [...keys];

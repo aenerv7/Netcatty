@@ -89,7 +89,7 @@ function connectedProviders(manager: any): CloudProvider[] {
     CloudProvider,
     Parameters<typeof isProviderReadyForSync>[0],
   ]>)
-    .filter(([, connection]) => isProviderReadyForSync(connection))
+    .filter(([provider, connection]) => isProviderReadyForSync(connection, provider))
     .map(([provider]) => provider)
     .sort();
 }

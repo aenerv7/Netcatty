@@ -198,10 +198,14 @@ export const useSftpState = (
   const connectInFlightRef = useRef<Map<string, Promise<void>>>(new Map());
   const connectRequestByTabIdRef = useRef<Map<string, symbol>>(new Map());
 
-  // Full endpoint key captured at connect time (hostId:hostname:port:…).
+  // Side-panel auto-connect compares the original profile, not the temporary protocol.
   const getConnectionCacheKey = useCallback((connectionId: string) => {
-    return connectionCacheKeyMapRef.current.get(connectionId) ?? null;
-  }, []);
+    const key = connectionCacheKeyMapRef.current.get(connectionId);
+    if (!key) {
+      return null;
+    }
+    return getPaneByConnectionId(connectionId)?.profileKey ?? key;
+  }, [getPaneByConnectionId]);
 
   // Store last connected host info for reconnection
   const lastConnectedHostRef = useRef<{
@@ -227,13 +231,20 @@ export const useSftpState = (
       tabId
       ?? (side === "left" ? leftTabsRef : rightTabsRef).current.activeTabId;
     if (!resolvedTabId) return;
+    if (host && host !== "local" && getPaneByTabId(resolvedTabId)?.profileKey) {
+      const pinned = connectedHostByTabIdRef.current.get(resolvedTabId);
+      if (pinned && pinned !== "local" && pinned.id === host.id) {
+        lastConnectedHostRef.current[side] = pinned;
+        return;
+      }
+    }
     if (host) {
       connectedHostByTabIdRef.current.set(resolvedTabId, host);
     } else {
       connectedHostByTabIdRef.current.delete(resolvedTabId);
       connectedHostChainByTabIdRef.current.delete(resolvedTabId);
     }
-  }, [leftTabsRef, rightTabsRef]);
+  }, [getPaneByTabId, leftTabsRef, rightTabsRef]);
 
   const closeTabAndClearHost = useCallback(async (side: "left" | "right", tabId: string) => {
     const pane = getPaneByTabId(tabId);
@@ -422,6 +433,7 @@ export const useSftpState = (
 
   const {
     connect,
+    switchFileProtocol,
     disconnect,
     listLocalFiles,
     listRemoteFiles,
@@ -461,6 +473,18 @@ export const useSftpState = (
     clearCacheForConnection,
     createEmptyPane: createPane,
     autoConnectLocalOnMount: options?.autoConnectLocalOnMount,
+    assertSwitchIdle: (connectionId) => {
+      const usesChannel = (task: (typeof transfers)[number]) => (
+        (task.sourceConnectionId === connectionId || task.targetConnectionId === connectionId)
+        && task.status !== "completed" && task.status !== "cancelled" && task.status !== "failed"
+      );
+      if (transfers.some(usesChannel) || sftpTransferCenterStore.getSnapshot().tasks.some(usesChannel)) {
+        throw new Error("Finish transfers before switching file protocol.");
+      }
+      if (activeFileWatchCountRef.current || activeExternalEditCount) {
+        throw new Error("Finish external edits before switching file protocol.");
+      }
+    },
     onRemoteSessionClosed: (sftpId) => forgetExternalEditTempsForSftpRef.current(sftpId),
   });
 
@@ -781,6 +805,7 @@ export const useSftpState = (
     getActiveTabId,
     getActivePane,
     connect,
+    switchFileProtocol,
     disconnect,
     navigateTo,
     navigateBack,
@@ -855,6 +880,7 @@ export const useSftpState = (
     getActiveTabId: (...args: Parameters<typeof getActiveTabId>) => methodsRef.current.getActiveTabId(...args),
     getActivePane: (...args: Parameters<typeof getActivePane>) => methodsRef.current.getActivePane(...args),
     connect: (...args: Parameters<typeof connect>) => methodsRef.current.connect(...args),
+    switchFileProtocol: (...args: Parameters<typeof switchFileProtocol>) => methodsRef.current.switchFileProtocol(...args),
     disconnect: (...args: Parameters<typeof disconnect>) => methodsRef.current.disconnect(...args),
     navigateTo: (...args: Parameters<typeof navigateTo>) => methodsRef.current.navigateTo(...args),
     navigateBack: (...args: Parameters<typeof navigateBack>) => methodsRef.current.navigateBack(...args),

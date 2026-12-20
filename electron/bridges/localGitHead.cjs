@@ -11,7 +11,7 @@ const outsideWorktree = Object.freeze({ kind: 'outside-worktree' });
 const branchPrefix = 'refs/heads/';
 
 async function createGitRunner(pathOverride) {
-  // Git should resolve the worktree from cwd, even if Netcatty was launched
+  // Git should resolve the worktree from cwd, even if PiTTY was launched
   // from a shell that exported repository-specific overrides.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   env.LC_ALL = 'C';

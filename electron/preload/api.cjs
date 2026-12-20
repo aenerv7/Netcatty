@@ -8,6 +8,13 @@ const {
 } = require("./stageUploadFile.cjs");
 const randomUUID = () => globalThis.crypto.randomUUID();
 
+function formatSftpOpen({ sftpId, fileProtocol, sourceSessionId }, format) {
+  if (format !== "metadata") {
+    return sftpId;
+  }
+  return { sftpId, fileProtocol, ...(sourceSessionId && { sourceSessionId }) };
+}
+
 function createPreloadApi(ctx) {
   const sessionLogFinalizers = new Set();
   let pendingSessionLogFinalization = null;
@@ -246,60 +253,6 @@ function createPreloadApi(ctx) {
     ...request,
   }),
   cancelPluginExtensionRequest: (requestId) => ipcRenderer.invoke("netcatty:plugins:extension-cancel", { requestId }),
-  pluginSyncConnect: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-connect", { ...request, requestId });
-  },
-  pluginSyncDisconnect: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-disconnect", { ...request, requestId });
-  },
-  pluginSyncGetAccount: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-get-account", { ...request, requestId });
-  },
-  pluginSyncGetCapabilities: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-get-capabilities", { ...request, requestId });
-  },
-  pluginSyncReadObject: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-read-object", { ...request, requestId });
-  },
-  pluginSyncReadChunk: (request) => ipcRenderer.invoke("netcatty:plugins:sync-read-chunk", request),
-  pluginSyncWriteObject: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-write-object", { ...request, requestId });
-  },
-  pluginSyncWriteBegin: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-write-begin", { ...request, requestId });
-  },
-  pluginSyncWriteChunk: (request) => ipcRenderer.invoke("netcatty:plugins:sync-write-chunk", request),
-  pluginSyncWriteCommit: (request) => ipcRenderer.invoke("netcatty:plugins:sync-write-commit", request),
-  pluginSyncDeleteObject: (request) => {
-    const requestId = typeof request?.requestId === "string" && request.requestId
-      ? request.requestId
-      : randomUUID();
-    return ipcRenderer.invoke("netcatty:plugins:sync-delete-object", { ...request, requestId });
-  },
-  pluginSyncPutSecret: (request) => ipcRenderer.invoke("netcatty:plugins:sync-put-secret", request ?? {}),
-  pluginSyncDeleteSecrets: (request) => ipcRenderer.invoke("netcatty:plugins:sync-delete-secrets", request ?? {}),
-  pluginSyncRestoreSecrets: (request) => ipcRenderer.invoke("netcatty:plugins:sync-restore-secrets", request ?? {}),
   collectPluginSyncSidecars: () => ipcRenderer.invoke("netcatty:plugins:sync-sidecars-collect", {}),
   applyPluginSyncSidecars: (bundle) => ipcRenderer.invoke("netcatty:plugins:sync-sidecars-apply", bundle ?? { version: 1, entries: [] }),
   /** True only when the main-process plugin host wired a sidecar service. */
@@ -1016,11 +969,11 @@ function createPreloadApi(ctx) {
     fidoPromptCancelledListeners.add(cb);
     return () => fidoPromptCancelledListeners.delete(cb);
   },
-  openSftp: async (options) => {
-      const result = await ipcRenderer.invoke("netcatty:sftp:open", options);
-      return result.sftpId;
-    },
-  openSftpForSession: async (sessionId, options) => {
+  openSftp: async (options, format) => {
+    const result = await ipcRenderer.invoke("netcatty:sftp:open", options);
+    return formatSftpOpen(result, format);
+  },
+  openSftpForSession: async (sessionId, options, format) => {
     const result = await ipcRenderer.invoke("netcatty:sftp:openForSession", {
       ...(options || {}),
       sessionId,
@@ -1039,7 +992,7 @@ function createPreloadApi(ctx) {
       }
       throw new Error("The requested terminal connection is no longer available");
     }
-    return result.sftpId;
+    return formatSftpOpen(result, format);
   },
   listSftp: async (sftpId, path, encoding) => {
     return ipcRenderer.invoke("netcatty:sftp:list", { sftpId, path, encoding });
@@ -1730,56 +1683,6 @@ function createPreloadApi(ctx) {
     };
   },
 
-  // OAuth callback server — two-step so the renderer can learn the bound
-  // port (which may differ from the preferred 45678 if it was in use) and
-  // embed it into the provider's redirect_uri before opening the browser.
-  prepareOAuthCallback: () => ipcRenderer.invoke("oauth:prepareCallback"),
-  awaitOAuthCallback: (expectedState, sessionId) =>
-    ipcRenderer.invoke("oauth:awaitCallback", expectedState, sessionId),
-  cancelOAuthCallback: (sessionId) => ipcRenderer.invoke("oauth:cancelCallback", sessionId),
-
-  // GitHub Device Flow (proxied via main process to avoid CORS)
-  githubStartDeviceFlow: (options) => ipcRenderer.invoke("netcatty:github:deviceFlow:start", options),
-  githubPollDeviceFlowToken: (options) => ipcRenderer.invoke("netcatty:github:deviceFlow:poll", options),
-  githubCancelDeviceFlowPoll: (pollId) => ipcRenderer.invoke("netcatty:github:deviceFlow:cancelPoll", pollId),
-  githubDownloadGistRawContent: (options) => ipcRenderer.invoke("netcatty:github:gistRawContent", options),
-
-  // Google OAuth (proxied via main process to avoid CORS)
-  googleExchangeCodeForTokens: (options) =>
-    ipcRenderer.invoke("netcatty:google:oauth:exchange", options),
-  googleRefreshAccessToken: (options) =>
-    ipcRenderer.invoke("netcatty:google:oauth:refresh", options),
-  googleGetUserInfo: (options) =>
-    ipcRenderer.invoke("netcatty:google:oauth:userinfo", options),
-
-  // Google Drive API (proxied via main process to avoid CORS/COEP issues in renderer)
-  googleDriveFindSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:google:drive:findSyncFile", options),
-  googleDriveCreateSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:google:drive:createSyncFile", options),
-  googleDriveUpdateSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:google:drive:updateSyncFile", options),
-  googleDriveDownloadSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:google:drive:downloadSyncFile", options),
-  googleDriveDeleteSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:google:drive:deleteSyncFile", options),
-
-  // OneDrive OAuth + Graph (proxied via main process to avoid CORS)
-  onedriveExchangeCodeForTokens: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:oauth:exchange", options),
-  onedriveRefreshAccessToken: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:oauth:refresh", options),
-  onedriveGetUserInfo: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:oauth:userinfo", options),
-  onedriveFindSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:drive:findSyncFile", options),
-  onedriveUploadSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:drive:uploadSyncFile", options),
-  onedriveDownloadSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:drive:downloadSyncFile", options),
-  onedriveDeleteSyncFile: (options) =>
-    ipcRenderer.invoke("netcatty:onedrive:drive:deleteSyncFile", options),
-
   // File opener helpers (for "Open With" feature)
   selectApplication: () =>
     ipcRenderer.invoke("netcatty:selectApplication"),
@@ -2097,6 +2000,38 @@ function createPreloadApi(ctx) {
   credentialsDecrypt: (value) => ipcRenderer.invoke("netcatty:credentials:decrypt", value),
   previewTotp: (payload) => ipcRenderer.invoke("netcatty:totp:preview", payload),
   scanTotpQrFromScreen: () => ipcRenderer.invoke("netcatty:totp:scan-screen"),
+
+  // Auto-update
+  checkForUpdate: () => ipcRenderer.invoke("netcatty:update:check"),
+  downloadUpdate: () => ipcRenderer.invoke("netcatty:update:download"),
+  installUpdate: () => ipcRenderer.invoke("netcatty:update:install"),
+  getUpdateStatus: () => ipcRenderer.invoke("netcatty:update:getStatus"),
+  setAutoUpdate: (enabled) => ipcRenderer.invoke("netcatty:update:setAutoUpdate", { enabled }),
+  getAutoUpdate: () => ipcRenderer.invoke("netcatty:update:getAutoUpdate"),
+  onUpdateAvailable: (cb) => {
+    updateAvailableListeners.add(cb);
+    return () => updateAvailableListeners.delete(cb);
+  },
+  onUpdateNotAvailable: (cb) => {
+    updateNotAvailableListeners.add(cb);
+    return () => updateNotAvailableListeners.delete(cb);
+  },
+  onUpdateDownloadProgress: (cb) => {
+    updateDownloadProgressListeners.add(cb);
+    return () => updateDownloadProgressListeners.delete(cb);
+  },
+  onUpdateDownloaded: (cb) => {
+    updateDownloadedListeners.add(cb);
+    return () => updateDownloadedListeners.delete(cb);
+  },
+  onUpdateError: (cb) => {
+    updateErrorListeners.add(cb);
+    return () => updateErrorListeners.delete(cb);
+  },
+  onUpdateNeedsSave: (cb) => {
+    updateNeedsSaveListeners.add(cb);
+    return () => updateNeedsSaveListeners.delete(cb);
+  },
 
   // ── AI Bridge ──
   aiSyncProviders: async (providers) => {

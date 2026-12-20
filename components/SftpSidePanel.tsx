@@ -1243,7 +1243,7 @@ const SftpSidePanelInner: React.FC<SftpSidePanelProps> = ({
     const cancelPendingUpload = () => {
       handledPendingUploadIdRef.current = pendingUpload.requestId;
       clearPendingUploadRebindBarrier(pendingUpload.requestId);
-      toast.error(t("terminal.dragDrop.uploadCancelled"), "SFTP");
+      toast.error(t("terminal.dragDrop.uploadCancelled"), t("terminal.layer.sftp"));
       onPendingUploadHandled?.(pendingUpload.requestId);
     };
     if (shouldCancelPendingSftpUpload(cancellationReason, true)) {
@@ -1344,7 +1344,7 @@ const SftpSidePanelInner: React.FC<SftpSidePanelProps> = ({
         handledPendingUploadIdRef.current = null;
         toast.error(
           error instanceof Error ? error.message : t("sftp.error.uploadFailed"),
-          "SFTP",
+          t("terminal.layer.sftp"),
         );
         return;
       } finally {
@@ -1381,7 +1381,7 @@ const SftpSidePanelInner: React.FC<SftpSidePanelProps> = ({
       if (handledPendingUploadIdRef.current !== pendingUpload.requestId) {
         handledPendingUploadIdRef.current = pendingUpload.requestId;
         clearPendingUploadRebindBarrier(pendingUpload.requestId);
-        toast.error(t("terminal.dragDrop.uploadCancelled"), "SFTP");
+        toast.error(t("terminal.dragDrop.uploadCancelled"), t("terminal.layer.sftp"));
         onPendingUploadHandled?.(pendingUpload.requestId);
       }
     }
@@ -1917,7 +1917,7 @@ const SftpSidePanelInteractiveBody: React.FC<SftpSidePanelInteractiveBodyProps> 
     // trailing escape, or continuation prompt where standalone quoting is unsafe.
     const draftContext = getTerminalPromptDraftContext(context.sessionId);
     if (!draftContext || isTerminalContinuationPrompt(draftContext.promptText)) {
-      toast.warning(t("sftp.terminal.insertBlockedUnsafeQuote"), "SFTP");
+      toast.warning(t("sftp.terminal.insertBlockedUnsafeQuote"), t("terminal.layer.sftp"));
       return;
     }
     const action = resolveInsertSftpPathInTerminalAction({
@@ -1932,7 +1932,7 @@ const SftpSidePanelInteractiveBody: React.FC<SftpSidePanelInteractiveBodyProps> 
         shellKind: action.shellKind,
       })
     ) {
-      toast.warning(t("sftp.terminal.insertBlockedUnsafeQuote"), "SFTP");
+      toast.warning(t("sftp.terminal.insertBlockedUnsafeQuote"), t("terminal.layer.sftp"));
       return;
     }
     terminalBackend.writeToSession(action.sessionId, action.data, { automated: true });
@@ -1989,7 +1989,7 @@ const SftpSidePanelInteractiveBody: React.FC<SftpSidePanelInteractiveBodyProps> 
         } catch {
           // Show the localized error below.
         }
-        toast.error(t("sftp.transfers.openTargetFolderError"), "SFTP");
+        toast.error(t("sftp.transfers.openTargetFolderError"), t("terminal.layer.sftp"));
         return;
       }
 
@@ -2037,9 +2037,9 @@ const SftpSidePanelInteractiveBody: React.FC<SftpSidePanelInteractiveBodyProps> 
       if (!isConcreteTransferTargetPath(task)) return;
       try {
         await navigator.clipboard.writeText(task.targetPath);
-        toast.success(t("sftp.transfers.copyTargetPathSuccess"), "SFTP");
+        toast.success(t("sftp.transfers.copyTargetPathSuccess"), t("terminal.layer.sftp"));
       } catch {
-        toast.error(t("sftp.transfers.copyTargetPathError"), "SFTP");
+        toast.error(t("sftp.transfers.copyTargetPathError"), t("terminal.layer.sftp"));
       }
     },
     [t],
@@ -2109,6 +2109,9 @@ const SftpSidePanelInteractiveBody: React.FC<SftpSidePanelInteractiveBodyProps> 
               <div key={pane.id} className="absolute inset-0 z-10">
                 <SftpPaneView
                   side="left"
+                  switchFileProtocol={sftp.switchFileProtocol}
+                  transfersActive={sftp.activeTransfersCount > 0}
+                  sessionSudo={displayHost?.sftpSudo}
                   pane={pane}
                   dialogActionScopeId={dialogActionScopeIdRef.current}
                   isPaneFocused={hasPaneFocus}

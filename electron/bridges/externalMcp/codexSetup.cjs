@@ -326,7 +326,7 @@ function createExternalMcpCodexSetup(options = {}) {
         mcpConfigured,
         skillInstalled: false,
         error: installingSkill
-          ? `Failed to install the Netcatty Codex skill: ${error?.message || String(error)}`
+          ? `Failed to install the PiTTY Codex skill: ${error?.message || String(error)}`
           : (error?.message || String(error)),
       };
     }

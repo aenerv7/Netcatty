@@ -148,8 +148,8 @@ describe("rdpCleanPathProxy ASN.1 DER codec", () => {
 
     const selfSigned = {
       raw,
-      subject: { CN: "rdp.example", O: "Netcatty" },
-      issuer: { CN: "rdp.example", O: "Netcatty" },
+      subject: { CN: "rdp.example", O: "PiTTY" },
+      issuer: { CN: "rdp.example", O: "PiTTY" },
       valid_from: "Jan  1 00:00:00 2026 GMT",
       valid_to: "Jan  1 00:00:00 2027 GMT",
       serialNumber: "01",
@@ -159,7 +159,7 @@ describe("rdpCleanPathProxy ASN.1 DER codec", () => {
     const info = extractPeerCertInfo({ getPeerCertificate: () => selfSigned });
     assert.equal(info.certChainDer.length, 1);
     assert.equal(info.fingerprintSha256, fp);
-    assert.equal(info.subject, "CN=rdp.example, O=Netcatty");
+    assert.equal(info.subject, "CN=rdp.example, O=PiTTY");
   });
 
   it("classifies X.224 Connection Confirm negotiation protocols", () => {

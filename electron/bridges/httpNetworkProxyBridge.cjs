@@ -1,7 +1,7 @@
 /**
  * HTTP network proxy bridge — applies app-level proxy for Chromium sessions
  * (electron.net.fetch used by Google/OneDrive/GitHub OAuth) and Node HTTP stacks
- * (AI providerHandlers, WebDAV, S3).
+ * (AI providerHandlers, WebDAV, S3, electron-updater).
  *
  * Not related to SSH ProxyJump / ProxyCommand vault profiles.
  */

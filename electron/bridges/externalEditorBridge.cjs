@@ -26,8 +26,8 @@ const {
 } = require("../cli/sshBridgeDiscoveryPath.cjs");
 const { ensureHostKeyAndKnownHosts, isValidBridgeHostname } = require("./sshChannelBridge.cjs");
 
-const SSH_CONFIG_MARKER_START = "# >>> Netcatty SSH Bridge >>>";
-const SSH_CONFIG_MARKER_END = "# <<< Netcatty SSH Bridge <<<";
+const SSH_CONFIG_MARKER_START = "# >>> PiTTY SSH Bridge >>>";
+const SSH_CONFIG_MARKER_END = "# <<< PiTTY SSH Bridge <<<";
 
 const VALID_EDITOR_IDS = new Set(["zed", "vscode", "cursor", "windsurf", "custom"]);
 const VALID_KINDS = new Set(["file", "dir", "auto"]);
@@ -907,7 +907,7 @@ function createExternalEditorBridge(options = {}) {
         ? payload.bridgeHost.trim().toLowerCase()
         : "";
       if (!isValidBridgeHostname(bridgeHost)) {
-        throw new Error(`Invalid Netcatty SSH bridge host: ${bridgeHost}`);
+        throw new Error(`Invalid PiTTY SSH bridge host: ${bridgeHost}`);
       }
 
       // Ensure the static `Host *.netcatty` block is present in `~/.ssh/config`.
