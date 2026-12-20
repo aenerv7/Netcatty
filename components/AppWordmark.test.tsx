@@ -4,22 +4,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { AppWordmark } from './AppWordmark';
 
-test('AppWordmark renders decorative fixed vector outlines without font-dependent text', () => {
-  const markup = renderToStaticMarkup(<AppWordmark className="h-5" />);
+for (const placement of ['sidebar', 'settings'] as const) {
+  test(`AppWordmark displays upright PiTTY text in ${placement}`, () => {
+    const markup = renderToStaticMarkup(<AppWordmark placement={placement} />);
 
-  assert.match(markup, /<path /);
-  assert.match(markup, /aria-hidden="true"/);
-  assert.doesNotMatch(markup, /<text/);
-  assert.doesNotMatch(markup, /font-family/);
-  assert.match(markup, /class="h-5"/);
-});
-
-test('AppWordmark exposes an accessible product name when requested', () => {
-  const markup = renderToStaticMarkup(
-    <AppWordmark accessibleLabel="PiTTY" className="h-8" />,
-  );
-
-  assert.match(markup, /aria-label="PiTTY"/);
-  assert.match(markup, /role="img"/);
-  assert.doesNotMatch(markup, /aria-hidden/);
-});
+    assert.match(markup, />PiTTY<\/span>$/);
+    assert.match(markup, /\bnot-italic\b/);
+    assert.equal(markup.includes('aria-hidden="true"'), placement === 'sidebar');
+  });
+}

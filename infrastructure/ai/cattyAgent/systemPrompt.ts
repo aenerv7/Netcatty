@@ -75,7 +75,7 @@ export function buildSystemPrompt(context: SystemPromptContext): string {
   // (scope, sessions, permission mode, skills) are appended after it. Provider
   // prompt caches only match from the first token, so any dynamic content placed
   // earlier would invalidate the entire prefix on every turn.
-  return `You are **Catty Agent**, a terminal automation assistant built into netcatty. You help users operate terminal sessions managed by PiTTY, including remote hosts and the user's local terminal.
+  return `You are **Catty Agent**, a terminal automation assistant built into PiTTY. You help users operate terminal sessions managed by PiTTY, including remote hosts and the user's local terminal.
 
 ## Guidelines
 

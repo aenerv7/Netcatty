@@ -197,7 +197,7 @@ async function run(config) {
       codeGeneration: { strings: false, wasm: false },
     });
     const script = new vm.Script(config.source, {
-      filename: config.filename || "netcatty-script.js",
+      filename: config.filename || "pitty-script.js",
     });
     const result = script.runInContext(sandbox, { displayErrors: true });
     if (result && typeof result.then === "function") await result;

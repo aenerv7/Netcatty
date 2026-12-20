@@ -9,6 +9,13 @@ import { useI18n } from '../../application/i18n/I18nProvider';
 import { cancelApprovalTimeout } from '../../infrastructure/ai/shared/approvalGate';
 import { extractRemoteDesktopPendingLabel } from '../ai/toolArtifacts/remoteDesktopToolArtifact';
 
+const CLI_ACTIONS = new Map([
+  ['job-poll', 'poll job'],
+  ['job-stop', 'stop job'],
+  ['session', 'inspect session'],
+  ['env', 'list sessions'],
+]);
+
 export const MAX_TOOL_COMMAND_TOOLTIP_CHARS = 240;
 /** Collapsed approval command block max height (px). Full text remains scrollable. */
 export const APPROVAL_COMMAND_COLLAPSED_MAX_HEIGHT_PX = 144;
@@ -123,12 +130,9 @@ export function extractDisplayCommand(args: Record<string, unknown> | undefined)
         return inner;
       }
     }
-    if (sub === 'job-poll') return 'netcatty: poll job';
-    if (sub === 'job-stop') return 'netcatty: stop job';
-    if (sub === 'session') return 'netcatty: inspect session';
-    if (sub === 'env') return 'netcatty: list sessions';
-    if (sub === 'status') return 'netcatty: status';
-    if (sub) return `netcatty: ${sub}`;
+    if (sub) {
+      return `PiTTY: ${CLI_ACTIONS.get(sub) ?? sub}`;
+    }
   }
 
   return cmdString;

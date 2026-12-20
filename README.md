@@ -34,4 +34,4 @@ The default branch follows the latest stable upstream version (`1.2.3`); `v1.2.3
 
 ## Credits and license
 
-Based on Netcatty by binaricat and contributors, under [GPL-3.0](LICENSE). Original artwork and screenshots are unchanged and may show Netcatty branding. Third-party assets retain their respective licenses.
+Based on Netcatty by binaricat and contributors, under [GPL-3.0](LICENSE). PiTTY retains the original cat icon. Product screenshots have been updated with the PiTTY wordmark. Third-party assets retain their respective licenses.

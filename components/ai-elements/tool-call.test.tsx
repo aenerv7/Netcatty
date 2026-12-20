@@ -45,7 +45,7 @@ test('codex Skills+CLI session subcommand -> friendly title', () => {
     extractDisplayCommand({
       command: `/bin/zsh -lc '"/abs/netcatty-tool-cli" session --session X'`,
     }),
-    'netcatty: inspect session',
+    'PiTTY: inspect session',
   );
 });
 
@@ -81,7 +81,7 @@ test('netcatty-tool-cli.cmd wrapper still unwraps to remote command', () => {
 });
 
 test('netcatty-tool-cli env -> list sessions', () => {
-  assert.equal(extractDisplayCommand({ command: 'netcatty-tool-cli env' }), 'netcatty: list sessions');
+  assert.equal(extractDisplayCommand({ command: 'netcatty-tool-cli env' }), 'PiTTY: list sessions');
 });
 
 test('array shell-wrap shape still unwraps (regression)', () => {

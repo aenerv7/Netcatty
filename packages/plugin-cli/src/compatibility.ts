@@ -51,7 +51,7 @@ export function checkPluginCompatibility(
     apiVersion = '0.1.0-internal';
   }
   const errors: string[] = [];
-  checkEngineVersion("Netcatty", target.netcattyVersion, manifest.engines.netcatty, errors);
+  checkEngineVersion("PiTTY", target.netcattyVersion, manifest.engines.netcatty, errors);
   checkEngineVersion("plugin API", apiVersion, manifest.engines.api, errors);
 
   const supportedFeatures = new Set(target.features ?? []);

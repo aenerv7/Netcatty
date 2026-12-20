@@ -66,6 +66,8 @@ test("main/settings/tray call sites wire Windows chrome helpers", () => {
   const html = readFileSync(path.join(here, "../../../index.html"), "utf8");
   const helper = readFileSync(path.join(here, "windowsWindowChrome.cjs"), "utf8");
 
+  assert.match(settings, /title: "PiTTY Settings"/);
+
   for (const [label, source] of [
     ["mainWindow", main],
     ["settingsWindow", settings],

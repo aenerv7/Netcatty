@@ -350,7 +350,7 @@ export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
                                 <Input
                                     value={s3Bucket}
                                     onChange={(e) => setS3Bucket(e.target.value)}
-                                    placeholder="netcatty-backups"
+                                    placeholder="pitty-backups"
                                 />
                             </div>
                         </div>
