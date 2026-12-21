@@ -4,8 +4,8 @@ const { EventEmitter } = require("node:events");
 const { createMainWindowApi } = require("./mainWindow.cjs");
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-for (const peer of [true, false]) {
-  test(`${peer ? "peer session" : "main"} window keeps its renderer until detached ownership is released`, async () => {
+for (const [peer, isMac] of [[true, true], [false, true], [false, false]]) {
+  test(`${isMac ? "macOS" : "Windows"} ${peer ? "peer session" : "main"} window keeps its renderer until detached ownership is released`, async () => {
     let finish;
     let ownsTabs = true;
     let ownerChecks = 0;
@@ -56,11 +56,12 @@ for (const peer of [true, false]) {
       queryDirtyEditors: async () => { dirtyChecks++; return false; },
     });
     const win = await api.createWindow({ BrowserWindow: Window, nativeTheme: {}, app: {}, screen: {}, shell: {}, ipcMain }, {
-      preload: "/tmp/preload.cjs", devServerUrl: "http://localhost:5173", isDev: true, isMac: true,
+      preload: "/tmp/preload.cjs", devServerUrl: "http://localhost:5173", isDev: true, isMac,
       electronDir: __dirname, route: peer ? "session-window" : undefined, registerAsMainWindow: !peer,
     });
-    if (!peer) {
-      closeToTray = true;
+    // macOS close must reach editor guards even with background mode on.
+    closeToTray = true;
+    if (!peer && !isMac) {
       win.close(); await tick();
       assert.equal(win.destroyed, false);
       assert.equal(logCaptures, 0, "hiding to tray must keep the session log live");

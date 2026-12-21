@@ -29,6 +29,7 @@ const RemoteDesktopProbeSummaryCard: React.FC<{
   certHost: string;
   onTrusted: () => void;
 }> = ({ probe, certHost, onTrusted }) => {
+  const { t } = useI18n();
   const isRdp = probe.protocol === "rdp";
   const cert = probe.cert;
 
@@ -78,7 +79,7 @@ const RemoteDesktopProbeSummaryCard: React.FC<{
       <div className="grid grid-cols-1 gap-1.5 text-[11px]">
         {isRdp && probe.rdpSecurity && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Security</span>
+            <span className="text-muted-foreground">{t("hostDetails.connectionTest.security")}</span>
             <span className="font-medium text-foreground">
               {RDP_SECURITY_LABELS[probe.rdpSecurity] ?? probe.rdpSecurity}
             </span>
@@ -86,13 +87,13 @@ const RemoteDesktopProbeSummaryCard: React.FC<{
         )}
         {!isRdp && probe.rfbVersion && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">RFB Banner</span>
+            <span className="text-muted-foreground">{t("hostDetails.connectionTest.rfbBanner")}</span>
             <span className="font-mono font-medium text-foreground">{probe.rfbVersion}</span>
           </div>
         )}
         {!isRdp && probe.vncSecurityTypes && probe.vncSecurityTypes.length > 0 && (
           <div className="flex items-start justify-between gap-2">
-            <span className="text-muted-foreground shrink-0">Security Types</span>
+            <span className="text-muted-foreground shrink-0">{t("hostDetails.connectionTest.securityTypes")}</span>
             <div className="flex flex-wrap justify-end gap-1">
               {probe.vncSecurityTypes.map((sec) => (
                 <span
@@ -118,18 +119,18 @@ const RemoteDesktopProbeSummaryCard: React.FC<{
       {cert && (
         <div className="rounded-md border border-border/50 bg-muted/30 p-2 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium text-muted-foreground">SHA-256 Certificate</span>
+            <span className="text-[10px] font-medium text-muted-foreground">{t("hostDetails.connectionTest.sha256Cert")}</span>
             {cert.trustStatus === "trusted" ? (
               <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                <ShieldCheck size={12} /> Trusted
+                <ShieldCheck size={12} /> {t("hostDetails.connectionTest.trusted")}
               </span>
             ) : cert.trustStatus === "changed" ? (
               <span className="inline-flex items-center gap-1 text-[10px] font-medium text-destructive">
-                <ShieldAlert size={12} /> Changed
+                <ShieldAlert size={12} /> {t("hostDetails.connectionTest.changed")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                <ShieldQuestion size={12} /> First Seen
+                <ShieldQuestion size={12} /> {t("hostDetails.connectionTest.firstSeen")}
               </span>
             )}
           </div>
@@ -152,7 +153,7 @@ const RemoteDesktopProbeSummaryCard: React.FC<{
                 onClick={handleTrust}
               >
                 <CheckCircle2 size={11} />
-                Trust Fingerprint
+                {t("hostDetails.connectionTest.trustFingerprint")}
               </Button>
             </div>
           )}

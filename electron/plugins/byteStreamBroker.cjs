@@ -235,7 +235,7 @@ class PluginByteStreamBroker {
           if (![4, 6].includes(peer.family) || net.isIP(peer.address) !== peer.family) {
             throw failure("unavailable", "Byte stream resolver returned an invalid address");
           }
-          // Always block link-local/metadata/multicast and Netcatty's own internal ports.
+          // Always block link-local/metadata/multicast and PiTTY's own internal ports.
           if (isUnconditionallyBlockedAddress(peer.address) || this.isInternalControlPort(peer.address, target.port)) {
             throw failure("permissionDenied", "Byte streams cannot reach local or application control endpoints");
           }

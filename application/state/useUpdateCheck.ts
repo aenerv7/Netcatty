@@ -152,7 +152,8 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
       // 'available' means an update was found but auto-download is disabled.
       // Surface the version info (hasUpdate + latestRelease) but keep
       // autoDownloadStatus at 'idle' so the manual download path shows.
-      const isAvailableOnly = snapshot.status === 'available';
+      const status = snapshot.status;
+      const isAvailableOnly = status === 'available';
 
       setUpdateState((prev) => {
         // Don't overwrite if the renderer already has a newer state
@@ -160,7 +161,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
         return {
           ...prev,
           hasUpdate: isAvailableOnly ? true : prev.hasUpdate,
-          autoDownloadStatus: isAvailableOnly ? 'idle' : snapshot.status,
+          autoDownloadStatus: isAvailableOnly ? 'idle' : status,
           downloadPercent: isAvailableOnly ? 0 : snapshot.percent,
           downloadError: isAvailableOnly ? null : snapshot.error,
           // Use snapshot version if no release data or if versions differ
@@ -284,10 +285,10 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
 
   const performCheck = useCallback(async (currentVersion: string): Promise<UpdateCheckResult | null> => {
     debugLog('performCheck called', { currentVersion, IS_UPDATE_DEMO_MODE });
-    
+
     // In demo mode, use a fake version to allow checking
     const effectiveVersion = IS_UPDATE_DEMO_MODE ? '0.0.1' : currentVersion;
-    
+
     if (!effectiveVersion || effectiveVersion === '0.0.0') {
       debugLog('Skipping check - invalid version:', effectiveVersion);
       // Skip check for dev builds
@@ -304,7 +305,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
 
     try {
       let result: UpdateCheckResult;
-      
+
       if (IS_UPDATE_DEMO_MODE) {
         debugLog('Demo mode: creating fake update result');
         // Simulate a short delay like a real API call
@@ -316,9 +317,9 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
           latestRelease: {
             version: '1.0.0',
             tagName: 'v1.0.0',
-            name: 'Netcatty v1.0.0',
+            name: 'PiTTY v1.0.0',
             body: 'Demo release for testing update notification',
-            htmlUrl: 'https://github.com/binaricat/Netcatty/releases',
+            htmlUrl: getReleaseUrl(),
             publishedAt: new Date().toISOString(),
             assets: [],
           },
@@ -343,9 +344,9 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
 
       // Check if this version was dismissed
       const dismissedVersion = localStorageAdapter.readString(STORAGE_KEY_UPDATE_DISMISSED_VERSION);
-      const showUpdate = result.hasUpdate && 
+      const showUpdate = result.hasUpdate &&
         result.latestRelease?.version !== dismissedVersion;
-      
+
       debugLog('Show update:', showUpdate, 'dismissed version:', dismissedVersion);
       debugLog('Setting state with hasUpdate:', showUpdate);
 
@@ -584,23 +585,23 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
   useEffect(() => {
     if (!enabled) return;
     debugLog('Startup check effect mounted, IS_UPDATE_DEMO_MODE:', IS_UPDATE_DEMO_MODE);
-    
+
     // In demo mode, trigger check immediately after a short delay
     if (IS_UPDATE_DEMO_MODE) {
       debugLog('Demo mode: scheduling update check in', STARTUP_CHECK_DELAY_MS, 'ms');
-      
+
       startupCheckTimeoutRef.current = setTimeout(() => {
         debugLog('=== Demo mode: Triggering update check ===');
         void performCheck('0.0.1');
       }, STARTUP_CHECK_DELAY_MS);
-      
+
       return () => {
         if (startupCheckTimeoutRef.current) {
           clearTimeout(startupCheckTimeoutRef.current);
         }
       };
     }
-    
+
     // Normal mode: wait for version to be loaded, then check
     // This is handled by the version-dependent effect below
   }, [enabled, performCheck]);

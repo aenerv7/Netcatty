@@ -233,7 +233,7 @@ function setMainWindowGetter(fn) {
  */
 // External SDK agents (for example Codex) may give up on MCP tool calls after
 // about 120 seconds; see openai/codex#6127 ("timed out awaiting tools/call
-// after 120s"). Keep the Netcatty-side approval window below that with a small
+// after 120s"). Keep the PiTTY-side approval window below that with a small
 // buffer so a stale approval cannot still be accepted after the agent has
 // already timed out and abandoned the call.
 const { MCP_APPROVAL_TIMEOUT_MS } = require("../shared/approvalConstants.cjs");
@@ -1533,7 +1533,7 @@ async function handleMessage(socket, line) {
           id,
           error: {
             code: -32001,
-            message: "External MCP is disabled. Re-enable it in Netcatty Settings → AI.",
+            message: "External MCP is disabled. Re-enable it in PiTTY Settings → AI.",
           },
         }) + "\n";
         if (!socket.destroyed) {
@@ -1590,7 +1590,7 @@ async function handleMessage(socket, line) {
       && !externalMcpActivityHook?.isEnabled?.()
     ) {
       throw new Error(
-        "External MCP is disabled. Re-enable it in Netcatty Settings → AI.",
+        "External MCP is disabled. Re-enable it in PiTTY Settings → AI.",
       );
     }
     notifyExternalMcpActivity(method, callParams);
@@ -2328,7 +2328,7 @@ async function handleWorkerTerminalExec(params = {}, beforeExecute, options = {}
     return {
       ok: false,
       code: "COMMAND_ALREADY_RUNNING",
-      error: `Another Netcatty command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
+      error: `Another PiTTY command is already running for chat session "${chatSessionId}". Wait for it to finish before starting a new exec.`,
       activeCommand: executionLock.active.command,
       activeSessionId: executionLock.active.sessionId,
     };
@@ -3070,9 +3070,9 @@ async function handleGetContext(params, approvalContext) {
   return {
     environment: "netcatty-terminal",
     description: appendVaultAgentGuidance(
-      "You are operating inside Netcatty, a multi-session terminal manager. " +
+      "You are operating inside PiTTY, a multi-session terminal manager. " +
       "The available sessions may be remote hosts, local terminals, Mosh-backed shells, or serial port connections (network devices, embedded systems). " +
-      "Use the provided tools to execute commands through the sessions exposed by Netcatty. " +
+      "Use the provided tools to execute commands through the sessions exposed by PiTTY. " +
       buildTerminalToolGuidance(toolHints) +
       "Serial sessions (protocol: serial, shellType: raw) do not run a standard shell — commands are sent as-is. " +
       "A session listed with connected false is still in the scope. SSH auto-reconnect keeps the same sessionId: wait and retry that session while it reconnects. Inactive disconnected or restored tabs may require user action; host_open reuses connected or connecting sessions by default and opens a connection when none is usable. " +

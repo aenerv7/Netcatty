@@ -56,7 +56,7 @@ function getSshBridgeSocketPath(options = {}) {
   if (Buffer.byteLength(candidate, "utf8") <= MAX_UNIX_SOCKET_PATH_BYTES) {
     return candidate;
   }
-  // 2. Fall back to Netcatty's managed private temp directory when it fits.
+  // 2. Fall back to PiTTY's managed private temp directory when it fits.
   const tempBridge = options.tempDirBridge || require("../bridges/tempDirBridge.cjs");
   const managedTempPath = tempBridge.getTempFilePath("nc.sock");
   if (typeof managedTempPath === "string" && Buffer.byteLength(managedTempPath, "utf8") <= MAX_UNIX_SOCKET_PATH_BYTES) {

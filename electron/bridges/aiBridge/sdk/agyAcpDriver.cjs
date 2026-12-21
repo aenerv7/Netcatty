@@ -8,7 +8,7 @@
  *   -> session/resume | session/load | session/new (with injected mcpServers)
  *   -> session/set_model (when an explicit model is requested)
  *   -> session/prompt (with text + image blocks)
- *   session/update notifications -> canonical Netcatty emitter events
+ *   session/update notifications -> canonical PiTTY emitter events
  *
  * Keeps acceptUpdates=false until session/prompt so any session/load history
  * replay never pollutes the current assistant bubble.
@@ -67,7 +67,7 @@ function toAcpNameValuePairs(input) {
 }
 
 /**
- * Convert Netcatty's injected MCP server configs into ACP `mcpServers` entries.
+ * Convert PiTTY's injected MCP server configs into ACP `mcpServers` entries.
  * Supports both the canonical array shape returned by `buildInjectedMcpServers()`
  * (`[{ name, type: 'stdio', command, args, env: [{ name, value }] }]`) and
  * keyed `{ [name]: cfg }` maps.

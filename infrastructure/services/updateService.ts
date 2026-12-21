@@ -4,8 +4,9 @@
  * GitHub API-based version comparison used by useUpdateCheck for the notification banner.
  */
 
-const GITHUB_API_URL = 'https://api.github.com/repos/binaricat/Netcatty/releases/latest';
-const RELEASES_PAGE_URL = 'https://github.com/binaricat/Netcatty/releases';
+import { GITHUB_REPOSITORY, RELEASES_URL } from '../../domain/project';
+
+const GITHUB_API_URL = `https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest`;
 
 export interface ReleaseInfo {
   version: string;       // e.g. "1.0.0" (without 'v' prefix)
@@ -110,7 +111,7 @@ export async function checkForUpdates(currentVersion: string): Promise<UpdateChe
  */
 export function getReleaseUrl(version?: string): string {
   if (version) {
-    return `${RELEASES_PAGE_URL}/tag/v${version.replace(/^v/i, '')}`;
+    return `${RELEASES_URL}/tag/v${version.replace(/^v/i, '')}`;
   }
-  return RELEASES_PAGE_URL;
+  return RELEASES_URL;
 }

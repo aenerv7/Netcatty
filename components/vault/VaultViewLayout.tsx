@@ -835,9 +835,7 @@ export function VaultViewLayout({ ctx }: { ctx: VaultViewLayoutContext }) {
                   className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
                 >
                   <AppLogo className="h-8 w-8 flex-shrink-0" />
-                  {!sidebarCollapsed && (
-                    <AppWordmark className="h-5 w-auto text-foreground" />
-                  )}
+                  {!sidebarCollapsed && <AppWordmark placement="sidebar" />}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right">

@@ -3,10 +3,10 @@
 /**
  * OpenSSH ProxyCommand helper for `Host *.netcatty`.
  *
- * Connects to the running Netcatty SSH channel bridge over an authenticated
+ * Connects to the running PiTTY SSH channel bridge over an authenticated
  * local IPC socket/named pipe, sends a one-line JSON handshake, and switches
  * to raw bidirectional stdio forwarding so OpenSSH (`ssh`, `sftp`, `scp`,
- * Zed, VS Code, Cursor, etc.) can multiplex channels onto Netcatty's already-
+ * Zed, VS Code, Cursor, etc.) can multiplex channels onto PiTTY's already-
  * authenticated SSH transport without exposing vault credentials or keys.
  */
 
@@ -33,7 +33,7 @@ function fail(message, code = 1) {
 function runProxy(argv = process.argv.slice(2)) {
   const targetHost = typeof argv[0] === "string" ? argv[0].trim().toLowerCase() : "";
   if (!BRIDGE_HOST_RE.test(targetHost)) {
-    fail(`Invalid Netcatty bridge host "${targetHost}". Expected "<alias>.netcatty".`);
+    fail(`Invalid PiTTY bridge host "${targetHost}". Expected "<alias>.netcatty".`);
   }
 
   const explicitDiscoveryArg = argv.length > 1
@@ -46,7 +46,7 @@ function runProxy(argv = process.argv.slice(2)) {
     discovery = JSON.parse(raw);
   } catch (err) {
     fail(
-      `Netcatty SSH bridge is not running (could not read ${discoveryPath}: ${err?.code || err?.message}). Open Netcatty and connect to the host first.`,
+      `PiTTY SSH bridge is not running (could not read ${discoveryPath}: ${err?.code || err?.message}). Open PiTTY and connect to the host first.`,
     );
   }
 
@@ -54,7 +54,7 @@ function runProxy(argv = process.argv.slice(2)) {
   const token = typeof discovery?.token === "string" ? discovery.token : "";
   const connectTarget = parseSshBridgeEndpoint(endpoint);
   if (!connectTarget || !token) {
-    fail("Netcatty SSH bridge discovery file is incomplete.");
+    fail("PiTTY SSH bridge discovery file is incomplete.");
   }
 
   const socket = net.createConnection(connectTarget);
@@ -64,14 +64,14 @@ function runProxy(argv = process.argv.slice(2)) {
   const timeout = setTimeout(() => {
     if (!handshakeDone) {
       socket.destroy();
-      fail("Timed out waiting for Netcatty SSH bridge handshake.");
+      fail("Timed out waiting for PiTTY SSH bridge handshake.");
     }
   }, HANDSHAKE_TIMEOUT_MS);
 
   socket.on("error", (err) => {
     clearTimeout(timeout);
     if (!handshakeDone) {
-      fail(`Failed to connect to Netcatty SSH bridge (${err?.code || err?.message}). Ensure Netcatty is running.`);
+      fail(`Failed to connect to PiTTY SSH bridge (${err?.code || err?.message}). Ensure PiTTY is running.`);
     } else {
       process.exit(0);
     }
@@ -105,12 +105,12 @@ function runProxy(argv = process.argv.slice(2)) {
       reply = JSON.parse(headerLine);
     } catch {
       socket.destroy();
-      fail("Invalid handshake response from Netcatty SSH bridge.");
+      fail("Invalid handshake response from PiTTY SSH bridge.");
     }
 
     if (!reply || reply.ok !== true) {
       socket.destroy();
-      fail(reply?.error || "Netcatty SSH bridge rejected connection.");
+      fail(reply?.error || "PiTTY SSH bridge rejected connection.");
     }
 
     handshakeDone = true;

@@ -1,17 +1,17 @@
 ---
 name: netcatty-tool-cli
-description: Use this skill when an external agent needs to operate on Netcatty sessions through Skills + CLI instead of the netcatty-remote-hosts MCP server.
+description: Use this skill when an external agent needs to operate on PiTTY sessions through Skills + CLI instead of the netcatty-remote-hosts MCP server.
 ---
 
-# Netcatty Tool CLI
+# PiTTY Tool CLI
 
-Use this skill for external ACP agents when Netcatty is configured for `Skills + CLI` mode.
+Use this skill for external ACP agents when PiTTY is configured for `Skills + CLI` mode.
 
 For routine tasks, the host prompt is usually enough. Read only the reference that matches the task type.
 
 ## Router
 
-1. Use the exact Netcatty CLI prefix provided by the host prompt.
+1. Use the exact PiTTY CLI prefix provided by the host prompt.
 2. The current chat session is already bound in `NETCATTY_CLI_CHAT_SESSION_ID`. There is no chat-session CLI flag.
 3. Treat `--session <session-id>` as required for `session`, `exec`, and every `sftp` operation.
 4. Classify the task before choosing a command path:
@@ -28,9 +28,9 @@ For routine tasks, the host prompt is usually enough. Read only the reference th
 
 - Treat the host-provided CLI prefix as the only supported entrypoint for this session.
 - If a command launcher is needed, prefer the operating system's built-in launcher for the current environment; do not require optional shells that may not be installed.
-- Run Netcatty CLI commands strictly serially.
-- Treat Netcatty CLI errors as authoritative.
-- Never ask the user for SSH credentials, key paths, proxy settings, or jump-host details when Netcatty session access already exists.
+- Run PiTTY CLI commands strictly serially.
+- Treat PiTTY CLI errors as authoritative.
+- Never ask the user for SSH credentials, key paths, proxy settings, or jump-host details when PiTTY session access already exists.
 - Do not pause to explain the plan, re-read this skill, or design scripts before trying that shortest path.
 - When presenting structured results, prefer a concise table if it fits clearly.
 
@@ -38,7 +38,7 @@ Examples:
 
 - On Windows, if a literal shell command line is required, use the host-provided prefix with the system launcher available in the environment, such as `cmd.exe` or Windows PowerShell; do not assume PowerShell 7 `pwsh.exe` exists.
 - On macOS or Linux, use the host-provided prefix directly, or the system shell already available in that environment when a shell command line is unavoidable.
-- When the execution surface accepts argv-style calls, use the Netcatty launcher path as the executable and pass subcommands and flags as separate arguments instead of wrapping it in another shell.
+- When the execution surface accepts argv-style calls, use the PiTTY launcher path as the executable and pass subcommands and flags as separate arguments instead of wrapping it in another shell.
 
 ## References
 

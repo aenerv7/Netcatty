@@ -3,7 +3,7 @@
 This opt-in trace helps investigate issue #3443. It does not establish or repair
 that issue's underlying cause, and does not change retries, recovery or job routing.
 
-Set `NETCATTY_JOB_DIAG=1` before launching Netcatty (the existing
+Set `NETCATTY_JOB_DIAG=1` before launching PiTTY (the existing
 `NETCATTY_TERMINAL_DEBUG=1` also enables it). `[Netcatty JobDiag]` records from the
 terminal worker are forwarded over its existing IPC channel to the main process
 console, alongside the main-process routing records. The worker does not also

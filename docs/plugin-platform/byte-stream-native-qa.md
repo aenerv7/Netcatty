@@ -65,7 +65,7 @@ through the fixture's client. The plugin intentionally offers only its fixed rea
 
 ## Build and identify the packages
 
-Use Node 22 or later and the lockfile. Run these commands in sequence:
+Use Node.js 22.24.0 and the lockfile. Run these commands in sequence:
 
 ```sh
 npm ci

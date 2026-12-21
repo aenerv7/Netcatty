@@ -1,18 +1,17 @@
-import React, { type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import { AlertTriangle, Cloud, Database, Download, History, Key, Loader2, ShieldCheck, Trash2 } from 'lucide-react';
-import type { CloudProvider, ConflictResolution, SyncPayload, SyncResult, WebDAVAuthType } from '../../domain/sync';
+import React, { type Dispatch, type SetStateAction } from 'react';
+import { AlertTriangle, Cloud, Database, Key, Loader2, ShieldCheck, Trash2 } from 'lucide-react';
+import type { ConflictResolution, SyncPayload, SyncResult, WebDAVAuthType } from '../../domain/sync';
 import type { ShrinkFinding } from '../../domain/syncGuards';
 import { stripSyncPayloadEncryptedCredentials } from '../../domain/credentials';
 import type { useCloudSync } from '../../application/state/useCloudSync';
 import type { AiSessionSyncBaseline } from '../../application/syncPayload';
-import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from '../ui/toast';
-import { ConflictModal, GitHubDeviceFlowModal } from './CloudSyncControls';
+import { ConflictModal } from './CloudSyncControls';
 
 type SyncController = ReturnType<typeof useCloudSync>;
 type TextValues = Record<string, string | number>;
@@ -20,45 +19,12 @@ type Translate = (key: string, values?: TextValues) => string;
 type StringSetter = Dispatch<SetStateAction<string>>;
 type BooleanSetter = Dispatch<SetStateAction<boolean>>;
 
-type HistoryPreview = {
-  sha: string;
-  payload: SyncPayload;
-  preview: {
-    hostCount: number;
-    keyCount: number;
-    snippetCount: number;
-    noteCount: number;
-    identityCount: number;
-    portForwardingRuleCount: number;
-  };
-  deviceName?: string;
-  version?: number;
-} | null;
-
 interface CloudSyncDialogsProps {
   t: Translate;
   sync: SyncController;
-  showGitHubModal: boolean;
-  gitHubUserCode: string;
-  gitHubVerificationUri: string;
-  isPollingGitHub: boolean;
-  activeGitHubAttemptIdRef: MutableRefObject<number | null>;
-  setShowGitHubModal: BooleanSetter;
-  setIsPollingGitHub: BooleanSetter;
-  endPendingConnect: (provider: CloudProvider) => void;
   showConflictModal: boolean;
   setShowConflictModal: BooleanSetter;
   handleResolveConflict: (resolution: ConflictResolution) => Promise<void>;
-  showHistoryModal: boolean;
-  setShowHistoryModal: BooleanSetter;
-  historyError: string | null;
-  historyLoading: boolean;
-  historyPreview: HistoryPreview;
-  setHistoryPreview: Dispatch<SetStateAction<HistoryPreview>>;
-  historyPreviewLoading: boolean;
-  historyRevisions: Array<{ version: string; date: Date }>;
-  handlePreviewRevision: (sha: string) => Promise<void>;
-  handleRestoreRevision: () => Promise<void>;
   showWebdavDialog: boolean;
   setShowWebdavDialog: BooleanSetter;
   webdavEndpoint: string;
@@ -149,27 +115,9 @@ interface CloudSyncDialogsProps {
 export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
   t,
   sync,
-  showGitHubModal,
-  gitHubUserCode,
-  gitHubVerificationUri,
-  isPollingGitHub,
-  activeGitHubAttemptIdRef,
-  setShowGitHubModal,
-  setIsPollingGitHub,
-  endPendingConnect,
   showConflictModal,
   setShowConflictModal,
   handleResolveConflict,
-  showHistoryModal,
-  setShowHistoryModal,
-  historyError,
-  historyLoading,
-  historyPreview,
-  setHistoryPreview,
-  historyPreviewLoading,
-  historyRevisions,
-  handlePreviewRevision,
-  handleRestoreRevision,
   showWebdavDialog,
   setShowWebdavDialog,
   webdavEndpoint,
@@ -254,137 +202,12 @@ export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
 }) => (
   <>
             {/* Modals */}
-            <GitHubDeviceFlowModal
-                isOpen={showGitHubModal}
-                userCode={gitHubUserCode}
-                verificationUri={gitHubVerificationUri}
-                isPolling={isPollingGitHub}
-                onClose={() => {
-                    activeGitHubAttemptIdRef.current = null;
-                    setShowGitHubModal(false);
-                    setIsPollingGitHub(false);
-                    endPendingConnect('github');
-                    sync.cancelOAuthConnect();
-                }}
-            />
-
             <ConflictModal
                 open={showConflictModal}
                 conflict={sync.currentConflict}
                 onResolve={handleResolveConflict}
                 onClose={() => setShowConflictModal(false)}
             />
-
-            {/* Gist Revision History Modal (#679) */}
-            <Dialog open={showHistoryModal} onOpenChange={setShowHistoryModal}>
-                <DialogContent className="sm:max-w-[520px] max-h-[80vh] overflow-hidden flex flex-col z-[70]">
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <History size={18} />
-                            {t('cloudSync.revisionHistory.title')}
-                        </DialogTitle>
-                        <DialogDescription>{t('cloudSync.revisionHistory.description')}</DialogDescription>
-                    </DialogHeader>
-
-                    {historyError && (
-                        <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-500">
-                            {historyError}
-                        </div>
-                    )}
-
-                    {historyLoading ? (
-                        <div className="flex items-center justify-center py-8">
-                            <Loader2 size={24} className="animate-spin text-muted-foreground" />
-                        </div>
-                    ) : historyPreview ? (
-                        // Preview of a selected revision
-                        <div className="space-y-4 overflow-y-auto flex-1 min-h-0">
-                            <div className="rounded-lg border p-4 space-y-2">
-                                <div className="text-sm font-medium">{t('cloudSync.revisionHistory.revisionPreview')}</div>
-                                {historyPreview.deviceName && (
-                                    <div className="text-xs text-muted-foreground">
-                                        {t('cloudSync.revisionHistory.device')}: {historyPreview.deviceName}
-                                        {historyPreview.version != null && ` · v${historyPreview.version}`}
-                                    </div>
-                                )}
-                                <div className="grid grid-cols-2 gap-2 text-sm">
-                                    <div className="flex justify-between px-2 py-1 bg-muted/30 rounded">
-                                        <span className="text-muted-foreground">{t('cloudSync.revisionHistory.hosts')}</span>
-                                        <span className="font-medium">{historyPreview.preview.hostCount}</span>
-                                    </div>
-                                    <div className="flex justify-between px-2 py-1 bg-muted/30 rounded">
-                                        <span className="text-muted-foreground">{t('cloudSync.revisionHistory.keys')}</span>
-                                        <span className="font-medium">{historyPreview.preview.keyCount}</span>
-                                    </div>
-                                    <div className="flex justify-between px-2 py-1 bg-muted/30 rounded">
-                                        <span className="text-muted-foreground">{t('cloudSync.revisionHistory.snippets')}</span>
-                                        <span className="font-medium">{historyPreview.preview.snippetCount}</span>
-                                    </div>
-                                    <div className="flex justify-between px-2 py-1 bg-muted/30 rounded">
-                                        <span className="text-muted-foreground">{t('cloudSync.revisionHistory.notes')}</span>
-                                        <span className="font-medium">{historyPreview.preview.noteCount}</span>
-                                    </div>
-                                    <div className="flex justify-between px-2 py-1 bg-muted/30 rounded">
-                                        <span className="text-muted-foreground">{t('cloudSync.revisionHistory.identities')}</span>
-                                        <span className="font-medium">{historyPreview.preview.identityCount}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <DialogFooter className="gap-2">
-                                <Button variant="outline" onClick={() => setHistoryPreview(null)}>
-                                    {t('common.back')}
-                                </Button>
-                                <Button onClick={handleRestoreRevision} className="gap-1">
-                                    <Download size={14} />
-                                    {t('cloudSync.revisionHistory.restoreButton')}
-                                </Button>
-                            </DialogFooter>
-                        </div>
-                    ) : (
-                        // Revision list
-                        <div className="overflow-y-auto flex-1 min-h-0 -mx-1">
-                            {historyRevisions.length === 0 ? (
-                                <div className="text-sm text-muted-foreground text-center py-8">
-                                    {t('cloudSync.revisionHistory.empty')}
-                                </div>
-                            ) : (
-                                <div className="space-y-1 px-1">
-                                    {historyRevisions.map((rev, index) => (
-                                        <button
-                                            key={rev.version}
-                                            onClick={() => handlePreviewRevision(rev.version)}
-                                            disabled={historyPreviewLoading}
-                                            className={cn(
-                                                "w-full flex items-center justify-between p-2.5 rounded-lg text-left text-sm transition-colors",
-                                                "hover:bg-muted/50 border border-transparent hover:border-border",
-                                                index === 0 && "bg-primary/5 border-primary/20",
-                                            )}
-                                        >
-                                            <div>
-                                                <div className="font-medium">
-                                                    {index === 0 ? t('cloudSync.revisionHistory.current') : `${t('cloudSync.revisionHistory.revision')} #${historyRevisions.length - index}`}
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    {rev.date.toLocaleString()}
-                                                </div>
-                                            </div>
-                                            <div className="text-xs text-muted-foreground font-mono">
-                                                {rev.version.slice(0, 7)}
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {historyPreviewLoading && (
-                        <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded-lg">
-                            <Loader2 size={24} className="animate-spin" />
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
 
             <Dialog open={showWebdavDialog} onOpenChange={setShowWebdavDialog}>
                 <DialogContent className="sm:max-w-[460px] max-h-[80vh] overflow-y-auto z-[70]">
@@ -529,7 +352,7 @@ export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
                                 <Input
                                     value={s3Bucket}
                                     onChange={(e) => setS3Bucket(e.target.value)}
-                                    placeholder="netcatty-backups"
+                                    placeholder="pitty-backups"
                                 />
                             </div>
                         </div>
@@ -568,7 +391,7 @@ export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
                             <Input
                                 value={s3Prefix}
                                 onChange={(e) => setS3Prefix(e.target.value)}
-                                placeholder="backups/netcatty"
+                                placeholder="backups/pitty"
                             />
                         </div>
 

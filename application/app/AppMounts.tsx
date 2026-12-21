@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { activeTabStore, useIsSftpActive, useIsTabActive, useIsVaultActive } from '../state/activeTabStore';
 import {
@@ -155,6 +156,7 @@ export function shouldRenderTerminalLayerMount(
 }
 
 export const SftpViewMount: React.FC<SftpViewProps> = (props) => {
+  const { t } = useI18n();
   const isActive = useIsSftpActive();
   const [shouldMount, setShouldMount] = useState(isActive);
 
@@ -165,7 +167,7 @@ export const SftpViewMount: React.FC<SftpViewProps> = (props) => {
   if (!shouldMount) return null;
 
   return (
-    <LazyLoadBoundary name="SFTP" resetKey={isActive ? "active" : "idle"}>
+    <LazyLoadBoundary name={t('terminal.layer.sftp')} resetKey={isActive ? "active" : "idle"}>
       <Suspense fallback={<SftpViewFallback visible={isActive} />}>
         <LazySftpView {...props} />
       </Suspense>

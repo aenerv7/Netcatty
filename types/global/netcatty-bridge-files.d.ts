@@ -164,7 +164,7 @@ declare global {
       sessionId?: string;
       /** Skip a second notification for the same approval across windows. */
       dedupeKey?: string;
-      /** Show only when no Netcatty window is focused. */
+      /** Show only when no PiTTY window is focused. */
       whenUnfocused?: boolean;
     }): Promise<{ shown: boolean; reason?: string }>;
     setExternalMcpApprovalAlertMode?(payload: {

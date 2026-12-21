@@ -2,7 +2,7 @@
  * Live + mock matrix for SSH MFA models related to #2150 / #2217.
  *
  * Always runs:
- *   - Mock models A / B / C / password-only against Netcatty-style auth ordering
+ *   - Mock models A / B / C / password-only against PiTTY-style auth ordering
  *     (credentials below are synthetic fixture strings, not real lab secrets)
  *
  * Optionally runs against a lab host when env is fully configured:
@@ -117,7 +117,7 @@ function isSecondaryLikePrompt(prompt) {
 }
 
 /**
- * Connect with Netcatty-like preference: password before keyboard-interactive.
+ * Connect with PiTTY-like preference: password before keyboard-interactive.
  * Records offered methods and KI rounds for assertions.
  */
 function connectWithNetcattyOrder(opts) {
@@ -188,7 +188,7 @@ function connectWithNetcattyOrder(opts) {
           ? methodsLeft
           : null;
 
-        // After partial success prefer KI (matches current Netcatty strategy)
+        // After partial success prefer KI (matches current PiTTY strategy)
         if (
           hadPartial
           && (!available || available.includes("keyboard-interactive"))

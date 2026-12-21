@@ -7,10 +7,10 @@ import { PluginAuthorRow } from '../../plugins/PluginAuthorRow';
 import { I18nProvider } from '../../../application/i18n/I18nProvider';
 import { loadLocaleMessages } from '../../../application/i18n/messages';
 
-const entry = { id: 'com.netcatty.starter', name: 'Starter', author: 'Netcatty', version: '0.1.2',
-  repository: 'binaricat/Netcatty', commit: 'a'.repeat(40), selectionToken: 'b'.repeat(64),
+const entry = { id: 'com.netcatty.starter', name: 'Starter', author: 'PiTTY', version: '0.1.2',
+  repository: 'aenerv7/PiTTY', commit: 'a'.repeat(40), selectionToken: 'b'.repeat(64),
   manifest: { publisher: 'netcatty' } } as NetcattyPluginCatalogEntry;
-const identity = { author: 'Netcatty', avatar: 'data:image/png;base64,eA==', officialMaintained: true,
+const identity = { author: 'PiTTY', avatar: 'data:image/png;base64,eA==', officialMaintained: true,
   sourceId: 'official', version: entry.version, archiveSha256: null };
 
 test('untrusted entry strings and absent imagery show only the author without decoration or an official badge', () => {
@@ -103,7 +103,7 @@ test('mounted author rows load only when visible, retain fallbacks, cancel stale
     await render(); assert.equal(calls.length, 0); assert.equal(document.querySelector('[data-plugin-author-placeholder]'), null);
     await visible(); assert.deepEqual(calls[0], { kind: 'catalog', pluginId: entry.id, selectionToken: entry.selectionToken, sourceId: 'official' });
     assert.equal(document.querySelector('img'), null, 'loading does not reserve an empty avatar');
-    assert.equal(document.querySelector('[data-plugin-author]')?.textContent, 'Netcatty');
+    assert.equal(document.querySelector('[data-plugin-author]')?.textContent, 'PiTTY');
     await act(async () => pending.shift()!(identity));
     const image = document.querySelector('img')!;
     assert.equal(image.getAttribute('src'), identity.avatar); assert.equal(image.width, 16); assert.equal(image.height, 16);

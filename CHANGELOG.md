@@ -1,10 +1,26 @@
-# Changelog
+# PiTTY 更新记录
+
+## 1.2.4
+
+- 合并 [Netcatty v1.2.4](https://github.com/binaricat/Netcatty/releases/tag/v1.2.4)，保留 PiTTY 的应用身份、托盘行为、文件传输协议选择和更新渠道。
+- 支持导出 OpenSSH 配置、清除终端侧栏默认布局，新增阿拉伯语界面和 macOS 菜单。
+- 简化 WebDAV 和 S3 设置，分开显示备份历史与保留策略。改进多端同步合并、AI 会话恢复、SFTP 重连和 RDP 拖动。
+
+## 1.2.3
+
+- 基于 `binaricat/Netcatty` v1.2.3，沿用 [GPL-3.0](LICENSE)。应用 ID 为 `github.aenerv7.pitty`，数据目录和钥匙串条目独立。
+- 文件管理器左右两栏和终端文件面板均可选择 Auto、SFTP 或 SCP。同步仅保留 WebDAV 和 S3。
+- 应用更新改用 [PiTTY Releases](https://github.com/aenerv7/PiTTY/releases)。安装包仅提供 macOS arm64 DMG 和 Windows x64 NSIS EXE，另附更新所需的 macOS ZIP 和元数据。
+
+## 上游历史记录
+
+以下内容记录 Netcatty 当时的行为，不代表 PiTTY 的发布范围或更新策略。
 
 ## [Unreleased] - 2026-03-11
 
 ### 功能
 - Linux deb/rpm/pacman 安装包启用应用内自动更新；未标记的开发包和 Snap 继续提供手动下载入口
-- 终端新增"粘贴时自动上传剪贴板图片"选项：剪贴板含图片时，在远程会话中粘贴（快捷键/右键/中键）自动通过 SFTP 上传图片到远端 `.netcatty-paste-images/` 目录并输入远端路径，否则保持原有文本粘贴行为（设置 > 终端 > 行为，默认关闭）
+- 终端新增"粘贴时自动上传剪贴板图片"选项：剪贴板含图片时，在远程会话中粘贴（快捷键/右键/中键）自动通过 SFTP 上传图片到远端 `.pitty-paste-images/` 目录并输入远端路径，否则保持原有文本粘贴行为（设置 > 终端 > 行为，默认关闭）
 - 修复自动更新 IPC 事件仅发送到单个窗口的问题，改为广播所有窗口（主窗口 + 设置窗口均可收到）
 - 统一手动检查更新与自动更新的状态机，消除三套并行状态
 - 手动"检查更新"通过 GitHub API 检测版本，发现更新后异步触发 electron-updater 下载

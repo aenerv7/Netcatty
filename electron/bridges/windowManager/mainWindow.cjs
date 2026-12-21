@@ -900,9 +900,9 @@ function createMainWindowApi(ctx) {
           return;
         }
 
-        // Check if close-to-tray is enabled
+        // macOS closes windows independently of Quit (Cmd+Q).
         const trackedMainWindowCount = typeof getMainWindowCount === "function" ? getMainWindowCount() : 1;
-        if (registerAsMainWindow && trackedMainWindowCount <= 1 && !isQuitting && getGlobalShortcutBridge().handleWindowClose(event, win)) {
+        if (!isMac && registerAsMainWindow && trackedMainWindowCount <= 1 && !isQuitting && getGlobalShortcutBridge().handleWindowClose(event, win)) {
           // Window was hidden to tray - save state before returning
           if (saveStateTimer) clearTimeout(saveStateTimer);
           const state = persistWindowState ? getWindowBoundsState(win, lastNormalBounds) : null;
@@ -972,7 +972,7 @@ function createMainWindowApi(ctx) {
           // The hidden-launch tray pin exists so a --hidden cold start is
           // never a windowless, trayless zombie; once this window is
           // actually visible that concern no longer applies, so hand tray
-          // lifetime back to the user's normal close-to-tray preference.
+          // lifetime back to the user's tray visibility preference.
           try {
             getGlobalShortcutBridge().releaseHiddenLaunchTrayPin?.();
           } catch (err) {
@@ -1037,7 +1037,7 @@ function createMainWindowApi(ctx) {
       if (startHidden) {
         // Belt-and-suspenders: guarantee a tray icon exists as soon as
         // bridges (and electronModule) are ready, and keep it pinned
-        // (independent of the user's separate close-to-tray preference)
+        // (even when the user normally hides the tray icon)
         // until this window is actually shown — see releaseHiddenLaunchTrayPin
         // in the "show" handler below.
         try {

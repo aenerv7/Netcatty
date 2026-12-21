@@ -346,7 +346,7 @@ class PluginSecretStore {
 
   /**
    * Decrypts a secret stored by this plugin itself in its own safeStorage-encrypted
-   * namespace. Never accesses Netcatty Vault credentials or another plugin's secrets.
+   * namespace. Never accesses PiTTY Vault credentials or another plugin's secrets.
    */
   getPlaintext(pluginId, key) {
     this.#assertAvailable();

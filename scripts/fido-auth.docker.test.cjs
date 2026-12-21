@@ -1,7 +1,7 @@
 "use strict";
 
 // An independent Docker sshd verifies signatures made through the production
-// Netcatty -> ssh-agent -> ssh-sk-helper -> software authenticator path.
+// PiTTY -> ssh-agent -> ssh-sk-helper -> software authenticator path.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -99,7 +99,7 @@ test("Docker OpenSSH accepts only completed FIDO PIN/presence authentication", {
     started = true;
     const port = Number(JSON.parse(docker("inspect", name))[0].NetworkSettings.Ports["2222/tcp"][0].HostPort);
     await until(() => docker("logs", name).includes("Server listening"), "Docker sshd listening");
-    const password = "Netcatty-disposable-test-password";
+    const password = "PiTTY-disposable-test-password";
     execFileSync("docker", ["exec", "-i", name, "chpasswd"], { input: `netcatty:${password}\n` });
     execFileSync("cc", ["-shared", "-fPIC", "-DHAVE_STDINT_H",
       path.join(__dirname, "fixtures/fido/provider.c"), "-lcrypto", "-o", provider]);

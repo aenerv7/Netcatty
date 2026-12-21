@@ -249,7 +249,7 @@ test('isNetcattyManagedStartupHistoryCommand: detects Docker and tmux terminal l
   assert.equal(isNetcattyManagedStartupHistoryCommand('tmux attach -t my-session'), false);
 });
 
-test('mergeRemoteHistory: drops Netcatty AI PTY history lines', () => {
+test('mergeRemoteHistory: drops PiTTY AI PTY history lines', () => {
   const lists = [
     parseBashHistory(
       ['ls -la', '__NCMCP_abc=0; pwd', 'git status'].join('\n'),
@@ -262,7 +262,7 @@ test('mergeRemoteHistory: drops Netcatty AI PTY history lines', () => {
   );
 });
 
-test('mergeRemoteHistory: drops Netcatty managed Docker and tmux startup lines', () => {
+test('mergeRemoteHistory: drops PiTTY managed Docker and tmux startup lines', () => {
   const lists = [
     parseBashHistory(
       [
@@ -280,7 +280,7 @@ test('mergeRemoteHistory: drops Netcatty managed Docker and tmux startup lines',
   );
 });
 
-test('mergeRemoteHistory: drops Netcatty managed startup lines from zsh and fish history', () => {
+test('mergeRemoteHistory: drops PiTTY managed startup lines from zsh and fish history', () => {
   const zsh = parseZshHistory(
     [
       ': 1700000000:0;git status',

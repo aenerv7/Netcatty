@@ -57,6 +57,31 @@ async function mountSessionState(t: test.TestContext) {
   return () => latestState;
 }
 
+test('a local tab opened before discovery keeps its focus and user rename when the shell arrives', async (t) => {
+  const getState = await mountSessionState(t);
+  let resolveShell!: (command: string) => void;
+  const pending = new Promise<string>((resolve) => { resolveShell = resolve; });
+  Object.assign(window, { netcatty: { getDefaultShell: () => pending } });
+
+  let renamedId = '';
+  let id = '';
+  await act(async () => {
+    renamedId = getState().createLocalTerminal();
+    id = getState().createLocalTerminal();
+  });
+  await act(async () => { getState().submitSessionRename(renamedId, 'build'); });
+  await act(async () => { resolveShell('/bin/zsh'); });
+
+  const session = getState().sessions.find((item) => item.id === id);
+  assert.equal(session?.hostLabel, 'Zsh');
+  assert.equal(session.localShellIcon, 'zsh');
+  assert.equal(session.localShell, undefined);
+  const renamed = getState().sessions.find((item) => item.id === renamedId);
+  assert.equal(renamed?.hostLabel, 'build');
+  assert.equal(renamed.customName, 'build');
+  assert.equal(activeTabStore.getActiveTabId(), id);
+});
+
 test('converting a standalone tab keeps the live session, tab position and focus', async (t) => {
   const getState = await mountSessionState(t);
   let first = '';

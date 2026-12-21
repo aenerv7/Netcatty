@@ -1,8 +1,8 @@
 /**
- * Temp Directory Bridge - Manages Netcatty's dedicated temp directory
+ * Temp Directory Bridge - Manages PiTTY's dedicated temp directory
  * 
  * All temporary files (SFTP downloads, etc.) are stored in a dedicated
- * Netcatty folder within the system temp directory for easier cleanup.
+ * PiTTY folder within the system temp directory for easier cleanup.
  */
 
 const fs = require("node:fs");
@@ -12,9 +12,9 @@ const crypto = require("node:crypto");
 
 // Keep the legacy name when the OS already provides a private per-user temp
 // root. Shared temp roots fall back to a stable directory under the user's home
-// so another OS user cannot claim Netcatty's path before startup.
-const NETCATTY_TEMP_DIR_NAME = "Netcatty";
-const MANAGED_TEMP_MARKER = ".netcatty-managed-temp";
+// so another OS user cannot claim PiTTY's path before startup.
+const NETCATTY_TEMP_DIR_NAME = "PiTTY";
+const MANAGED_TEMP_MARKER = ".pitty-managed-temp";
 const ACTIVE_WORKSPACE_NAME = /^\d+_\d+_active-workspace-(\d+)-[a-f0-9]{32}-[A-Za-z0-9_-]+$/;
 const MAX_TOOL_OUTPUT_TEMP_CHARS = 4_000_000;
 const MAX_TOOL_OUTPUT_TEMP_BYTES = 8_000_000;
@@ -295,7 +295,7 @@ function resolvePrivateTempDir(systemTempDir = os.tmpdir(), homeDir = os.homedir
   } catch {
     // Fall through to the stable per-user directory.
   }
-  return path.join(homeDir, ".netcatty", "tmp", NETCATTY_TEMP_DIR_NAME);
+  return path.join(homeDir, ".pitty", "tmp", NETCATTY_TEMP_DIR_NAME);
 }
 
 function validateTempRoot(input) {
@@ -321,7 +321,7 @@ function validateTempRoot(input) {
   const hasMarker = entries.includes(MANAGED_TEMP_MARKER)
     && fs.lstatSync(path.join(dir, MANAGED_TEMP_MARKER)).isFile();
   if (entries.length && !hasMarker) {
-    throw new Error("Existing Netcatty directory is not empty and is not managed by Netcatty.");
+    throw new Error("Existing PiTTY directory is not empty and is not managed by PiTTY.");
   }
   const stat = assertSafeTempDir(dir);
   if (!hasMarker) {
@@ -408,7 +408,7 @@ function getCustomTempDir() { return customTempDir; }
 function getDefaultTempDir() { return resolvePrivateTempDir(); }
 
 /**
- * Get the Netcatty temp directory path
+ * Get the PiTTY temp directory path
  * Creates the directory if it doesn't exist
  */
 function getTempDir() {
@@ -420,7 +420,7 @@ function getTempDir() {
       // ENOENT: OS/temp cleaner removed the directory. Identity mismatch: the
       // path still exists but was deleted and recreated (new inode). Both are
       // recoverable if the replacement still passes full safety checks below.
-      const identityChanged = error?.message === "Netcatty temp directory identity changed during this process.";
+      const identityChanged = error?.message === "PiTTY temp directory identity changed during this process.";
       if (error?.code !== "ENOENT" && !identityChanged) throw error;
       cachedTempDir = null;
       cachedTempDirIdentity = null;
@@ -436,7 +436,7 @@ function getTempDir() {
   try {
     if (!fs.existsSync(netcattyTempDir)) {
       fs.mkdirSync(netcattyTempDir, { recursive: true, mode: 0o700 });
-      console.log(`[TempDir] Created Netcatty temp directory: ${netcattyTempDir}`);
+      console.log(`[TempDir] Created PiTTY temp directory: ${netcattyTempDir}`);
     }
     if (customTempDir) {
       const validated = validateTempRoot(customTempDir);
@@ -460,17 +460,17 @@ function getTempDirRebindGeneration() {
 
 function assertSafeTempDir(tempDir, expectedIdentity) {
   const stat = fs.lstatSync(tempDir);
-  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("Netcatty temp path is not a safe directory.");
+  if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("PiTTY temp path is not a safe directory.");
   if (typeof process.getuid === "function" && stat.uid !== process.getuid()) {
-    throw new Error("Netcatty temp directory is not owned by the current user.");
+    throw new Error("PiTTY temp directory is not owned by the current user.");
   }
   if (expectedIdentity && (stat.dev !== expectedIdentity.dev || stat.ino !== expectedIdentity.ino)) {
-    throw new Error("Netcatty temp directory identity changed during this process.");
+    throw new Error("PiTTY temp directory identity changed during this process.");
   }
   fs.chmodSync(tempDir, 0o700);
   const expectedRealPath = path.join(fs.realpathSync(path.dirname(tempDir)), path.basename(tempDir));
   if (fs.realpathSync(tempDir) !== expectedRealPath) {
-    throw new Error("Netcatty temp directory must not traverse symbolic links.");
+    throw new Error("PiTTY temp directory must not traverse symbolic links.");
   }
   return stat;
 }
@@ -480,7 +480,7 @@ function assertSafeTempDir(tempDir, expectedIdentity) {
  */
 function ensureTempDir() {
   const tempDir = getTempDir();
-  console.log(`[TempDir] Netcatty temp directory: ${tempDir}`);
+  console.log(`[TempDir] PiTTY temp directory: ${tempDir}`);
   return tempDir;
 }
 

@@ -73,7 +73,7 @@ tool is larger than for `terminal_execute` so the backstop always fires first.
 
 ## Output
 
-JSON text, in the same style as the other Netcatty tools. Hosts with identical results
+JSON text, in the same style as the other PiTTY tools. Hosts with identical results
 are grouped, which keeps the response small on large fleets.
 
 ```json

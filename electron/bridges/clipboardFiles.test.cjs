@@ -155,7 +155,7 @@ test("reads CF_HDROP before falling back to FileNameW", () => {
 test("creates stable clipboard image file names", () => {
   assert.equal(
     createClipboardImageFileName(new Date(2026, 5, 11, 3, 4, 5, 6)),
-    "netcatty-paste-20260611-030405-006.png",
+    "pitty-paste-20260611-030405-006.png",
   );
 });
 
@@ -212,7 +212,7 @@ test("PNG bytes helper converts async clipboard images through nativeImage", asy
   assert.deepEqual(result, pngBytes);
 });
 
-test("writes clipboard image to Netcatty temp directory", async () => {
+test("writes clipboard image to PiTTY temp directory", async () => {
   const writes = [];
   const content = Buffer.from([1, 2, 3]);
   const result = await readClipboardImage({
@@ -234,13 +234,13 @@ test("writes clipboard image to Netcatty temp directory", async () => {
   });
 
   assert.deepEqual(result, {
-    path: "/netcatty-temp/netcatty-paste-20260611-030405-006.png",
-    name: "netcatty-paste-20260611-030405-006.png",
+    path: "/netcatty-temp/pitty-paste-20260611-030405-006.png",
+    name: "pitty-paste-20260611-030405-006.png",
     mediaType: "image/png",
     size: 3,
   });
   assert.deepEqual(writes, [
-    { filePath: "/netcatty-temp/netcatty-paste-20260611-030405-006.png", data: content },
+    { filePath: "/netcatty-temp/pitty-paste-20260611-030405-006.png", data: content },
   ]);
 });
 

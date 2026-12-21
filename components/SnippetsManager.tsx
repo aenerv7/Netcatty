@@ -131,7 +131,7 @@ const stringifySample = (value: unknown) => JSON.stringify(value, null, 2);
 
 export const SNIPPET_IMPORT_SAMPLE_FILES: SnippetImportSampleFile[] = [
   {
-    name: "01-standard-netcatty-object.json",
+    name: "01-standard-pitty-object.json",
     content: stringifySample({
       kind: "netcatty.snippets",
       version: 1,
@@ -888,7 +888,7 @@ const SnippetsManager: React.FC<SnippetsManagerProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `netcatty-snippets-${sanitizeTransferFileNamePart(fileNamePart)}.json`;
+    a.download = `pitty-snippets-${sanitizeTransferFileNamePart(fileNamePart)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }, []);
@@ -898,7 +898,7 @@ const SnippetsManager: React.FC<SnippetsManagerProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'netcatty-snippet-import-samples.zip';
+    a.download = 'pitty-snippet-import-samples.zip';
     a.click();
     URL.revokeObjectURL(url);
   }, []);

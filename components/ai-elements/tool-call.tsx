@@ -9,6 +9,13 @@ import { useI18n } from '../../application/i18n/I18nProvider';
 import { cancelApprovalTimeout } from '../../infrastructure/ai/shared/approvalGate';
 import { extractRemoteDesktopPendingLabel } from '../ai/toolArtifacts/remoteDesktopToolArtifact';
 
+const CLI_ACTIONS = new Map([
+  ['job-poll', 'poll job'],
+  ['job-stop', 'stop job'],
+  ['session', 'inspect session'],
+  ['env', 'list sessions'],
+]);
+
 export const MAX_TOOL_COMMAND_TOOLTIP_CHARS = 240;
 /** Collapsed approval command block max height (px). Full text remains scrollable. */
 export const APPROVAL_COMMAND_COLLAPSED_MAX_HEIGHT_PX = 144;
@@ -47,7 +54,7 @@ export function truncateToolCommandTooltip(
  * Pull the user-meaningful shell command out of the tool-call args.
  *
  * Different tool surfaces hand us different shapes:
- *   - Netcatty's own `terminal_execute` MCP tool → `{command: "<string>"}`
+ *   - PiTTY's own `terminal_execute` MCP tool → `{command: "<string>"}`
  *   - Codex `local_shell`                      → `{command: ["zsh","-lc","<full>"]}`
  *   - Codex command_execution (SDK)             → `{command: "/bin/zsh -lc '<full>'"}`
  *   - Claude `Bash`                             → `{command: "<string>"}`
@@ -95,7 +102,7 @@ export function extractDisplayCommand(args: Record<string, unknown> | undefined)
   );
   if (strWrap) cmdString = strWrap[2];
 
-  // Netcatty CLI wrapper extraction.
+  // PiTTY CLI wrapper extraction.
   // Packaged / Windows paths may be `netcatty-tool-cli.cjs` or `.cmd`; strip the
   // optional extension so the subcommand after the binary is still found.
   const cliIdx = cmdString.search(/netcatty-tool-cli(?:\.(?:cjs|cmd|exe|js))?/i);
@@ -123,12 +130,9 @@ export function extractDisplayCommand(args: Record<string, unknown> | undefined)
         return inner;
       }
     }
-    if (sub === 'job-poll') return 'netcatty: poll job';
-    if (sub === 'job-stop') return 'netcatty: stop job';
-    if (sub === 'session') return 'netcatty: inspect session';
-    if (sub === 'env') return 'netcatty: list sessions';
-    if (sub === 'status') return 'netcatty: status';
-    if (sub) return `netcatty: ${sub}`;
+    if (sub) {
+      return `PiTTY: ${CLI_ACTIONS.get(sub) ?? sub}`;
+    }
   }
 
   return cmdString;
@@ -224,7 +228,7 @@ export function extractApprovalExecutionContext(
     }
   }
 
-  // Skills+CLI wrappers keep the Netcatty target only on CLI flags after unwrap.
+  // Skills+CLI wrappers keep the PiTTY target only on CLI flags after unwrap.
   if (!sessionId) {
     const cmd = rawCommandString(args);
     if (cmd && cmd.includes('netcatty-tool-cli')) {

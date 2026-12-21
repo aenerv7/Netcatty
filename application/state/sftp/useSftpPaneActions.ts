@@ -858,7 +858,7 @@ export const useSftpPaneActions = ({
       }
       const bridge = netcattyBridge.get();
       if (!bridge) {
-        throw new Error("Netcatty bridge not available");
+        throw new Error("PiTTY bridge not available");
       }
 
       try {

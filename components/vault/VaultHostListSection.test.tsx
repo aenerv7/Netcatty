@@ -20,6 +20,7 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { I18nProvider } from "../../application/i18n/I18nProvider";
 import { getEffectiveHostDistro, sanitizeHost } from "../../domain/host.ts";
 import type { GroupNode, Host } from "../../types.ts";
 import { DistroAvatar } from "../DistroAvatar.tsx";
@@ -119,6 +120,7 @@ const renderHostList = ({
   viewMode,
   visibleDisplayedHosts = [mainHost],
 }: RenderHostListOptions) => renderToStaticMarkup(
+  <I18nProvider locale="en">
   <VaultHostListSection
     ctx={{
       Badge,
@@ -210,7 +212,8 @@ const renderHostList = ({
       viewMode,
       visibleDisplayedHosts,
     }}
-  />,
+  />
+  </I18nProvider>,
 );
 
 const editButtonIndexForHost = (markup: string, hostId: string) =>

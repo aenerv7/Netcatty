@@ -152,6 +152,23 @@ test("main process leaves macOS Dock icon to the packaged app bundle", () => {
   );
 });
 
+test("default app icon uses the macOS Terminal graphite background", () => {
+  const projectRoot = path.join(__dirname, "..");
+  const generator = fs.readFileSync(
+    path.join(projectRoot, "scripts/generate-app-icon-variants.py"),
+    "utf8",
+  );
+  const defaultIcon = fs.readFileSync(path.join(projectRoot, "public/icon.svg"), "utf8");
+  assert.match(generator, /'original': \(TERMINAL_BACKGROUND,/);
+  assert.match(generator, /'bright': \('#0EA5E9', 0\.55, None\)/);
+  assert.match(generator, /'dark': \('#0F172A', 0\.35, None\)/);
+  assert.match(generator, /'colorful': \('#EA580C', 0\.5, None\)/);
+  assert.match(generator, /'white-navy': NAVY/);
+  assert.match(defaultIcon, /linearGradient id="terminal-background"/);
+  assert.match(defaultIcon, /stop-color="#313131"/);
+  assert.match(defaultIcon, /stop-color="#141414"/);
+});
+
 test("macOS packages a native ICNS and sizes runtime Dock icons separately", () => {
   const projectRoot = path.join(__dirname, "..");
   const config = require("../electron-builder.config.cjs");
@@ -170,7 +187,7 @@ test("macOS packages a native ICNS and sizes runtime Dock icons separately", () 
   assert.deepEqual(
     readRgbaPngAlphaBounds(path.join(projectRoot, "public/icon.png")),
     { minX: 61, minY: 61, maxX: 962, maxY: 962 },
-    "The packaged icon already looks correct when Netcatty is not running",
+    "The packaged icon already looks correct when PiTTY is not running",
   );
 
   for (const variant of APP_ICON_VARIANTS) {

@@ -1,5 +1,6 @@
 import React, { createContext, lazy, memo, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useI18n } from '../../application/i18n/I18nProvider';
 import { activeTabStore } from '../../application/state/activeTabStore';
 import {
   applySessionPresentation,
@@ -1834,6 +1835,7 @@ const TerminalPane: React.FC<TerminalPaneProps> = memo(({
     () => (isRemoteDesktop ? getHasRemoteDesktopAskAiHandler() : false),
     () => false,
   );
+  const { t } = useI18n();
   const canOpenCompanionSftp = isRemoteDesktop && canOpenCompanionRemoteDesktopSftp(session, host);
   const handleOpenCompanionSftp = useCallback(() => {
     onOpenSftp(host, undefined, undefined, session.id);
@@ -1910,7 +1912,7 @@ const TerminalPane: React.FC<TerminalPaneProps> = memo(({
                 <button
                   type="button"
                   className="inline-flex h-6 items-center gap-1 rounded-md border border-blue-500/30 bg-background/90 px-1.5 text-[10px] font-semibold text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-blue-500/15 hover:border-blue-500/50"
-                  title="Open RDP in split pane"
+                  title={t('terminal.layer.openRdpSplit')}
                   onClick={(e) => {
                     e.stopPropagation();
                     onConnectRemoteDesktop?.(host, 'rdp', { splitFromSessionId: session.id });
@@ -1924,7 +1926,7 @@ const TerminalPane: React.FC<TerminalPaneProps> = memo(({
                 <button
                   type="button"
                   className="inline-flex h-6 items-center gap-1 rounded-md border border-teal-500/30 bg-background/90 px-1.5 text-[10px] font-semibold text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-teal-500/15 hover:border-teal-500/50"
-                  title="Open VNC in split pane"
+                  title={t('terminal.layer.openVncSplit')}
                   onClick={(e) => {
                     e.stopPropagation();
                     onConnectRemoteDesktop?.(host, 'vnc', { splitFromSessionId: session.id });

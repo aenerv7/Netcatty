@@ -9,6 +9,7 @@ import type { UpdateState, UseUpdateCheckResult } from "../application/state/use
 import { useI18n } from "../application/i18n/I18nProvider";
 import { SettingsAnchor, SettingsTabContent } from "./settings/settings-ui";
 import { toast } from "./ui/toast";
+import { RELEASES_URL, REPO_URL } from "../domain/project";
 
 type AppInfo = {
   name: string;
@@ -16,7 +17,6 @@ type AppInfo = {
   platform?: string;
 };
 
-const REPO_URL = "https://github.com/binaricat/Netcatty";
 const BUG_REPORT_TEMPLATE = "bug_report.yml";
 
 const mapIssuePlatform = (platform?: string) => {
@@ -51,13 +51,13 @@ export const buildIssueUrl = (appInfo: AppInfo) => {
   const installSource =
     appInfo.version === "0.0.0"
       ? "Built from source (npm run dev / pack)"
-      : "GitHub Release (.dmg / .exe / .AppImage / .deb / .rpm / .pacman)";
+      : "GitHub Release (.dmg / .exe)";
   params.set("install_source", installSource);
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "unknown";
   params.set(
     "logs",
-    `Reported from Netcatty Settings (${appInfo.name} ${appInfo.version || "unknown"}).\n\nUser-Agent: ${ua}`,
+    `Reported from PiTTY Settings (${appInfo.name} ${appInfo.version || "unknown"}).\n\nUser-Agent: ${ua}`,
   );
 
   return `${REPO_URL}/issues/new?${params.toString()}`;
@@ -97,7 +97,7 @@ interface SettingsApplicationTabProps {
 export default function SettingsApplicationTab({ updateState, checkNow, openReleasePage, installUpdate, startDownload, isUpdateDemoMode }: SettingsApplicationTabProps) {
   const { t } = useI18n();
   const { openExternal, getApplicationInfo } = useApplicationBackend();
-  const [appInfo, setAppInfo] = useState<AppInfo>({ name: "Netcatty", version: "" });
+  const [appInfo, setAppInfo] = useState<AppInfo>({ name: "PiTTY", version: "" });
   const [lastCheckResult, setLastCheckResult] = useState<'none' | 'available' | 'upToDate'>('none');
 
   useEffect(() => {
@@ -142,6 +142,11 @@ export default function SettingsApplicationTab({ updateState, checkNow, openRele
 
     const result = await checkNow();
 
+    if (result?.error) {
+      toast.error(result.error, t('update.error'));
+      return;
+    }
+
     if (result?.hasUpdate && result.latestRelease) {
       setLastCheckResult('available');
       toast.info(
@@ -164,7 +169,6 @@ export default function SettingsApplicationTab({ updateState, checkNow, openRele
   };
 
   const issueUrl = useMemo(() => buildIssueUrl(appInfo), [appInfo]);
-  const releasesUrl = `${REPO_URL}/releases`;
   const discussionsUrl = `${REPO_URL}/discussions`;
 
   return (
@@ -174,7 +178,7 @@ export default function SettingsApplicationTab({ updateState, checkNow, openRele
           <div className="flex items-center gap-4">
             <AppLogo className="w-16 h-16" />
             <div>
-              <AppWordmark accessibleLabel="Netcatty" className="h-8 w-auto text-foreground" />
+              <AppWordmark placement="settings" />
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-sm text-muted-foreground">
                   {appInfo.version ? appInfo.version : " "}
@@ -257,7 +261,7 @@ export default function SettingsApplicationTab({ updateState, checkNow, openRele
                 icon={<Newspaper size={18} />}
                 title={t("settings.application.whatsNew")}
                 subtitle={t("settings.application.whatsNew.subtitle")}
-                onClick={() => void handleOpenExternal(releasesUrl)}
+                onClick={() => void handleOpenExternal(RELEASES_URL)}
               />
             </SettingsAnchor>
           </div>

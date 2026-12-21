@@ -84,6 +84,7 @@ function createElectronStub() {
   }
 
   const electronModule = {
+    BrowserWindow: { getAllWindows: () => [] },
     Tray: FakeTray,
     Menu: {
       buildFromTemplate(template) {
@@ -271,11 +272,212 @@ async function enableCloseToTray(bridge, electronModule = createElectronStub(), 
   });
   const ipcMain = createIpcMainStub();
   bridge.registerHandlers(ipcMain);
-  await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+  await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
   return { ipcMain, electronModule };
 }
 
-test("handleWindowClose allows normal close when close-to-tray is disabled", () => {
+for (const platform of ["darwin", "win32", "linux"]) {
+  test(`${platform} tray Quit requests app shutdown without hiding windows or Dock`, async () => {
+    await withPlatform(platform, async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow();
+      electron.BrowserWindow.getAllWindows = () => [main];
+      const calls = [];
+      electron.app.quit = () => calls.push("quit");
+      electron.app.dock.hide = () => calls.push("hide");
+      const { ipcMain } = await enableCloseToTray(bridge, electron);
+      try {
+        if (platform === "linux") {
+          bridge.getTray().contextMenu.template.find((item) => item.label === "Quit").click();
+        } else {
+          await ipcMain.handlers.get("netcatty:trayPanel:quitApp")();
+        }
+        assert.deepEqual(calls, ["quit"]);
+        assert.equal(main.visible, true);
+      } finally {
+        bridge.cleanup();
+      }
+    });
+  });
+}
+
+function macQuitItem(electron) {
+  const manager = require("./windowManager.cjs");
+  const menu = manager.buildAppMenu(electron.Menu, electron.app, true, "en");
+  const quit = menu.template[0].submenu.at(-1);
+  assert.equal(quit.accelerator, "Command+Q");
+  return quit;
+}
+
+test("macOS menu Quit hides to a live tray, but tray Quit always requests shutdown", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const main = new FakeWindow();
+    const peer = new FakeWindow();
+    const hidden = new FakeWindow();
+    hidden.visible = false;
+    electron.BrowserWindow.getAllWindows = () => [main, peer, hidden];
+    const calls = [];
+    electron.app.quit = () => calls.push("quit");
+    electron.app.dock.hide = () => calls.push("hide");
+    electron.app.dock.show = async () => calls.push("show");
+    const lock = createAppLockControllerStub();
+    const { ipcMain } = await enableCloseToTray(bridge, electron, { getAppLockController: () => lock });
+    try {
+      const quit = macQuitItem(electron);
+      const tray = bridge.getTray();
+      quit.click();
+      assert.deepEqual(calls, ["hide"]);
+      assert.equal(bridge.getTray(), tray);
+      assert.equal(main.visible, false);
+      assert.equal(peer.visible, false);
+      assert.equal(lock.state.locked, true);
+      await ipcMain.handlers.get("netcatty:trayPanel:openMainWindow")();
+      assert.deepEqual(calls, ["hide", "show"]);
+      assert.equal(main.visible, true);
+      assert.equal(peer.visible, true);
+      assert.equal(hidden.visible, false);
+
+      quit.click();
+      await ipcMain.handlers.get("netcatty:trayPanel:quitApp")();
+      assert.deepEqual(calls, ["hide", "show", "hide", "quit"]);
+    } finally {
+      bridge.cleanup();
+    }
+  });
+});
+
+test("macOS menu Quit uses guarded shutdown without a usable tray, including hidden launch", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const main = new FakeWindow();
+    electron.BrowserWindow.getAllWindows = () => [main];
+    let quits = 0;
+    electron.app.quit = () => { quits++; };
+    const { ipcMain } = await enableCloseToTray(bridge, electron);
+    try {
+      const quit = macQuitItem(electron);
+      bridge.getTray().isDestroyed = () => true;
+      quit.click();
+      await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
+      quit.click();
+      bridge.pinTrayForHiddenLaunch();
+      quit.click();
+      assert.equal(quits, 3);
+      assert.equal(main.visible, true);
+    } finally {
+      bridge.cleanup();
+    }
+  });
+});
+
+test("macOS hotkey restores all windows during fullscreen exit after menu Quit", async () => {
+  await withPatchedTimers(async () => {
+    await withPlatform("darwin", async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow({ fullscreen: true });
+      const peer = new FakeWindow({ fullscreen: true });
+      electron.BrowserWindow.getAllWindows = () => [main, peer];
+      let toggle;
+      electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+      const { ipcMain } = await enableCloseToTray(bridge, electron);
+      try {
+        await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+        macQuitItem(electron).click();
+        assert.equal(peer.listenerCount("leave-full-screen"), 1);
+        await toggle();
+        for (const win of [main, peer]) {
+          assert.equal(win.listenerCount("leave-full-screen"), 0);
+          assert.equal(win.visible, true);
+        }
+      } finally {
+        bridge.cleanup();
+      }
+    });
+  });
+});
+
+test("macOS hotkey without a tray opens a new main window beside Settings", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const calls = [];
+    let toggle;
+    electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+    electron.app.dock.hide = () => calls.push("hide");
+    electron.app.dock.show = async () => calls.push("show");
+    const settings = new FakeWindow();
+    const main = new FakeWindow();
+    electron.BrowserWindow.getAllWindows = () => [settings];
+    const { ipcMain } = await enableCloseToTray(bridge, electron, {
+      getMainWindow: () => null,
+      ensureMainWindow: async () => main,
+    });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
+    await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+    assert.equal(bridge.getTray(), null);
+    await toggle();
+    assert.deepEqual(calls, ["show"]);
+    assert.equal(settings.visible, true);
+    assert.equal(main.visible, true);
+    assert.ok(main.focusCalls > 0);
+    bridge.cleanup();
+  });
+});
+
+test("global hotkey restores instead of hiding again during a fullscreen exit", async () => {
+  await withPatchedTimers(async ({ getPendingTimerCount }) => {
+    await withPlatform("darwin", async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow({ fullscreen: true });
+      electron.BrowserWindow.getAllWindows = () => [main];
+      let toggle;
+      electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+      const { ipcMain } = await enableCloseToTray(bridge, electron);
+      await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+
+      await toggle();
+      assert.equal(getPendingTimerCount(), 1);
+      await toggle();
+      assert.equal(getPendingTimerCount(), 0);
+      assert.equal(main.visible, true);
+      assert.ok(main.focusCalls > 0);
+      bridge.cleanup();
+    });
+  });
+});
+
+test("Windows close follows tray visibility immediately and works after re-enabling it", async () => {
+  await withPlatform("win32", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const win = new FakeWindow();
+    bridge.init({ electronModule: electron, getMainWindow: () => win });
+    const ipcMain = createIpcMainStub();
+    bridge.registerHandlers(ipcMain);
+    const setTray = ipcMain.handlers.get("netcatty:tray:setShowTrayIcon");
+    try {
+      for (const enabled of [true, false, true]) {
+        await setTray(null, { enabled });
+        let prevented = false;
+        const handled = bridge.handleWindowClose({ preventDefault() { prevented = true; } }, win);
+        assert.equal(handled, enabled);
+        assert.equal(prevented, enabled);
+        assert.equal(win.visible, !enabled);
+        win.show();
+      }
+    } finally {
+      bridge.cleanup();
+    }
+  });
+});
+
+test("handleWindowClose allows normal close without a usable tray", () => {
   const bridge = loadBridge();
   const win = new FakeWindow();
   let prevented = false;
@@ -439,7 +641,7 @@ test("focusing a visible window cancels a pending fullscreen hide", async () => 
       assert.equal(result, true);
       assert.equal(getPendingTimerCount(), 1);
 
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(win.focusCalls, 1);
       assert.equal(getPendingTimerCount(), 0);
@@ -512,7 +714,7 @@ test("tray session menu reveal cancels a pending fullscreen hide before focusing
     bridge.registerHandlers(ipcMain);
 
     await withPlatform("darwin", async () => {
-      await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+      await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
       const result = bridge.handleWindowClose({ preventDefault() {} }, win);
       assert.equal(result, true);
       assert.equal(getPendingTimerCount(), 1);
@@ -554,7 +756,7 @@ test("tray menu click on a popped-out tab does not focus or show the hidden main
   bridge.registerHandlers(ipcMain);
 
   await withPlatform("linux", async () => {
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
     await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
       sessions: [{
         id: "s-pop",
@@ -598,7 +800,7 @@ test("tray port-forward menu reveal cancels a pending fullscreen hide before tog
     bridge.registerHandlers(ipcMain);
 
     await withPlatform("darwin", async () => {
-      await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+      await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
       const result = bridge.handleWindowClose({ preventDefault() {} }, win);
       assert.equal(result, true);
       assert.equal(getPendingTimerCount(), 1);
@@ -663,7 +865,7 @@ test("closing the window clears a pending fullscreen hide", async () => {
   });
 });
 
-test("disabling close-to-tray clears a pending fullscreen hide", async () => {
+test("hiding the tray cancels the pending fullscreen hide", async () => {
   await withPatchedTimers(async ({ flushNextTimer, getPendingTimerCount }) => {
     await withPlatform("darwin", async () => {
       const bridge = loadBridge();
@@ -678,13 +880,15 @@ test("disabling close-to-tray clears a pending fullscreen hide", async () => {
       assert.equal(result, true);
       assert.equal(getPendingTimerCount(), 1);
 
-      await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
+      await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
 
-      assert.equal(getPendingTimerCount(), 0);
+      // The tray panel may still have its own idle destruction timer.
       assert.equal(win.listenerCount("leave-full-screen"), 0);
       assert.equal(win.listenerCount("closed"), 0);
-      assert.equal(flushNextTimer(), false);
+      flushNextTimer();
+      assert.equal(getPendingTimerCount(), 0);
       assert.equal(win.hideCalls, 0);
+      bridge.cleanup();
     });
   });
 });
@@ -716,7 +920,7 @@ test("handleWindowClose locks app runtime before hiding to tray", async () => {
     });
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
 
     const win = new FakeWindow({ fullscreen: false });
     bridge.handleWindowClose({ preventDefault() {} }, win);
@@ -736,7 +940,7 @@ test("handleWindowClose stays in close-to-tray mode even if hide fails", async (
     });
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
 
     const win = new FakeWindow({ fullscreen: false });
     win.hide = function failingHide() {
@@ -838,7 +1042,7 @@ test("tray icon event registration is platform-dependent", async () => {
     });
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
     await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
       portForwardRules: [{
         id: "pf1",
@@ -921,6 +1125,62 @@ test("native tray sends an explicit stop for a runtime-present error rule", asyn
       ["netcatty:tray:togglePortForward", "cleanup-failed-rule", false],
     ]);
     bridge.cleanup();
+  });
+});
+
+test("mac dock uses the current UI language on startup and follows language changes", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electronModule = createElectronStub();
+    const ipcMain = createIpcMainStub();
+    const manager = require("./windowManager.cjs");
+    manager.registerWindowHandlers({ ...ipcMain, on() {} }, {});
+    const setLanguage = ipcMain.handlers.get("netcatty:setLanguage");
+    const originalLanguage = manager.getCurrentLanguage();
+    const lock = createAppLockControllerStub();
+    const labels = () => {
+      const [open, , connect] = electronModule.app.dock.menu.template;
+      return [open.label, connect.label, ...connect.submenu.map((item) => item.label)];
+    };
+
+    try {
+      setLanguage(null, "zh-CN");
+      bridge.init({ electronModule, getAppLockController: () => lock });
+      bridge.registerHandlers(ipcMain);
+      assert.deepEqual(labels(), ["打开主窗口", "新建连接", "暂无已保存的主机"]);
+
+      // Language-only changes must refresh the menu without a new host snapshot.
+      for (const [locale, ...expected] of [
+        ["zh-TW", "開啟主視窗", "新增連線", "尚無已儲存的主機"],
+        ["es", "Abrir ventana principal", "Nueva conexión", "No hay hosts guardados"],
+        ["ru", "Открыть главное окно", "Новое подключение", "Нет сохранённых хостов"],
+        ["ar", "فتح النافذة الرئيسية", "اتصال جديد", "لا توجد مضيفات محفوظة"],
+        ["unknown", "Open Main Window", "New Connection", "No Saved Hosts"],
+        ["es-MX", "Abrir ventana principal", "Nueva conexión", "No hay hosts guardados"],
+        ["en", "Open Main Window", "New Connection", "No Saved Hosts"],
+      ]) {
+        setLanguage(null, locale);
+        assert.deepEqual(labels(), expected, locale);
+      }
+
+      await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+        hosts: [{ id: "a", label: "Office", pinned: true }, { id: "b" }],
+      });
+      setLanguage(null, "zh-CN");
+      assert.deepEqual(labels(), ["打开主窗口", "新建连接", "Office", "未命名主机"]);
+      const menu = electronModule.app.dock.menu;
+      setLanguage(null, "zh-CN");
+      assert.equal(electronModule.app.dock.menu, menu, "unchanged language should not rebuild host items");
+
+      lock.setLocked("manual");
+      setLanguage(null, "zh-TW");
+      assert.deepEqual(labels(), ["開啟主視窗", "新增連線", "尚無已儲存的主機"]);
+      lock.unlock();
+      assert.deepEqual(labels(), ["開啟主視窗", "新增連線", "Office", "未命名主機"]);
+    } finally {
+      setLanguage(null, originalLanguage);
+      bridge.cleanup();
+    }
   });
 });
 
@@ -1420,7 +1680,7 @@ test("toggleWindowVisibility show path delegates to showAndFocusMainWindow on wi
       await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
 
       assert.ok(toggleWindow, "expected global hotkey handler to register");
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(showCalls.length, 1);
       assert.equal(showCalls[0], win);
@@ -1500,7 +1760,7 @@ test("toggleWindowVisibility focuses visible-but-unfocused windows via showAndFo
       const { ipcMain } = await enableCloseToTray(bridge, electronModule);
       await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
 
-      toggleWindow();
+      await toggleWindow();
 
       assert.equal(showCalls.length, 1);
       assert.equal(win.hideCalls, 0);
@@ -1783,7 +2043,7 @@ test("macOS tray click still opens the panel below a top menu-bar icon", async (
   });
 });
 
-test("pinTrayForHiddenLaunch creates a tray even when close-to-tray is off", () => {
+test("pinTrayForHiddenLaunch creates a tray before settings load", () => {
   const bridge = loadBridge();
   const electronModule = createElectronStub();
   bridge.init({ electronModule, getMainWindow: () => null });
@@ -1797,7 +2057,7 @@ test("pinTrayForHiddenLaunch creates a tray even when close-to-tray is off", () 
   }
 });
 
-test("a hidden-launch tray pin survives close-to-tray being turned off", async () => {
+test("a hidden-launch recovery icon does not override the close preference", async () => {
   const bridge = loadBridge();
   const electronModule = createElectronStub();
   bridge.init({ electronModule, getMainWindow: () => null });
@@ -1808,26 +2068,21 @@ test("a hidden-launch tray pin survives close-to-tray being turned off", async (
     bridge.pinTrayForHiddenLaunch();
     assert.notEqual(bridge.getTray(), null, "hidden-launch cold start must have a tray");
 
-    // The renderer's close-to-tray effect runs on mount and can disable the
-    // preference before the pin is released — the tray must not disappear,
-    // or a hidden auto-launch becomes an unreachable zombie process.
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
-    assert.notEqual(bridge.getTray(), null, "the pin must outlive close-to-tray being disabled");
+    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
+    assert.notEqual(bridge.getTray(), null);
+    assert.equal(bridge.handleWindowClose({ preventDefault() { assert.fail(); } }, new FakeWindow()), false);
   } finally {
     bridge.cleanup();
   }
 });
 
-test("releasing the hidden-launch tray pin keeps the visible tray when close-to-tray is off", async () => {
+test("releasing the hidden-launch tray pin keeps the default tray before settings load", () => {
   const bridge = loadBridge();
   const electronModule = createElectronStub();
   bridge.init({ electronModule, getMainWindow: () => null });
-  const ipcMain = createIpcMainStub();
-  bridge.registerHandlers(ipcMain);
 
   try {
     bridge.pinTrayForHiddenLaunch();
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
     assert.notEqual(bridge.getTray(), null);
 
     bridge.releaseHiddenLaunchTrayPin();
@@ -1858,11 +2113,9 @@ test("releasing the hidden-launch tray pin hides the icon when requested", async
   }
 });
 
-test("releasing the hidden-launch tray pin keeps the tray if close-to-tray is on", async () => {
+test("releasing the hidden-launch pin preserves an explicitly enabled tray", async () => {
   const bridge = loadBridge();
-  const electronModule = createElectronStub();
-  bridge.init({ electronModule, getMainWindow: () => null });
-  const { ipcMain } = await enableCloseToTray(bridge, electronModule);
+  await enableCloseToTray(bridge);
 
   try {
     bridge.pinTrayForHiddenLaunch();
@@ -1870,8 +2123,7 @@ test("releasing the hidden-launch tray pin keeps the tray if close-to-tray is on
 
     bridge.releaseHiddenLaunchTrayPin();
 
-    assert.notEqual(bridge.getTray(), null, "close-to-tray=on should keep the tray regardless of the pin");
-    void ipcMain;
+    assert.notEqual(bridge.getTray(), null);
   } finally {
     bridge.cleanup();
   }
@@ -1890,22 +2142,7 @@ test("releaseHiddenLaunchTrayPin is a no-op when the pin was never set", () => {
   }
 });
 
-test("setCloseToTray(false) keeps a visible tray without hiding the window on close", async () => {
-  const bridge = loadBridge();
-  const electronModule = createElectronStub();
-  const { ipcMain } = await enableCloseToTray(bridge, electronModule);
-
-  try {
-    assert.notEqual(bridge.getTray(), null);
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
-    assert.notEqual(bridge.getTray(), null);
-    assert.equal(bridge.handleWindowClose({ preventDefault() { assert.fail("close was prevented"); } }, new FakeWindow()), false);
-  } finally {
-    bridge.cleanup();
-  }
-});
-
-test("setShowTrayIcon(false) destroys the tray even when close-to-tray stays on", async () => {
+test("setShowTrayIcon(false) destroys the tray", async () => {
   const bridge = loadBridge();
   const electronModule = createElectronStub();
   const { ipcMain } = await enableCloseToTray(bridge, electronModule);
@@ -1920,8 +2157,8 @@ test("setShowTrayIcon(false) destroys the tray even when close-to-tray stays on"
   }
 });
 
-test("handleWindowClose still hides to tray after the icon was hidden by preference", async () => {
-  await withPlatform("darwin", async () => {
+test("handleWindowClose allows normal close after the icon is hidden", async () => {
+  await withPlatform("win32", async () => {
     const bridge = loadBridge();
     const electronModule = createElectronStub();
     const { ipcMain } = await enableCloseToTray(bridge, electronModule);
@@ -1934,16 +2171,16 @@ test("handleWindowClose still hides to tray after the icon was hidden by prefere
       let prevented = false;
       const result = bridge.handleWindowClose({ preventDefault() { prevented = true; } }, win);
 
-      assert.equal(result, true);
-      assert.equal(prevented, true);
-      assert.equal(win.hideCalls, 1);
+      assert.equal(result, false);
+      assert.equal(prevented, false);
+      assert.equal(win.hideCalls, 0);
     } finally {
       bridge.cleanup();
     }
   });
 });
 
-test("setShowTrayIcon(true) restores the tray when close-to-tray is on", async () => {
+test("setShowTrayIcon(true) restores the tray", async () => {
   const bridge = loadBridge();
   const electronModule = createElectronStub();
   const { ipcMain } = await enableCloseToTray(bridge, electronModule);
@@ -1958,33 +2195,12 @@ test("setShowTrayIcon(true) restores the tray when close-to-tray is on", async (
   }
 });
 
-test("setShowTrayIcon(true) creates a tray when close-to-tray is off", async () => {
+test("a destroyed tray cannot strand the last window in the background", async () => {
   const bridge = loadBridge();
-  const electronModule = createElectronStub();
-  bridge.init({ electronModule, getMainWindow: () => null });
-  const ipcMain = createIpcMainStub();
-  bridge.registerHandlers(ipcMain);
-
+  await enableCloseToTray(bridge);
   try {
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: false });
-    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: true });
-    assert.notEqual(bridge.getTray(), null);
-  } finally {
-    bridge.cleanup();
-  }
-});
-
-test("setCloseToTray(true) does not recreate the tray while the icon is hidden by preference", async () => {
-  const bridge = loadBridge();
-  const electronModule = createElectronStub();
-  bridge.init({ electronModule, getMainWindow: () => null });
-  const ipcMain = createIpcMainStub();
-  bridge.registerHandlers(ipcMain);
-
-  try {
-    await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
-    await ipcMain.handlers.get("netcatty:tray:setCloseToTray")(null, { enabled: true });
-    assert.equal(bridge.getTray(), null);
+    bridge.getTray().isDestroyed = () => true;
+    assert.equal(bridge.handleWindowClose({ preventDefault() { assert.fail(); } }, new FakeWindow()), false);
   } finally {
     bridge.cleanup();
   }

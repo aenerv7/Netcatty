@@ -113,7 +113,7 @@ test('macOS history recall cannot extend the prompt beyond its pre-edit cursor',
 
 test('long native Windows paths remain empty shell prompts for directory navigation', () => {
   const prompts = [
-    String.raw`PS C:\Users\tester\git\Netcatty-directory-picker> `,
+    String.raw`PS C:\Users\tester\git\PiTTY-directory-picker> `,
     String.raw`PS C:\Projects\${'long-directory-'.repeat(20)}> `,
     String.raw`C:\Projects\a directory with spaces\nested\working-copy>`,
     String.raw`PS \\server\share\a directory with spaces\working-copy> `,

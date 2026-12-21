@@ -189,6 +189,7 @@ export const getNextSftpToolbarDisplayPath = ({
 };
 
 interface SftpPaneToolbarProps {
+  protocolControl?: React.ReactNode;
   t: (key: string, params?: Record<string, unknown>) => string;
   pane: SftpPane;
   onNavigateTo: (path: string) => void;
@@ -495,6 +496,7 @@ const menuItemClass =
 export const SftpPaneToolbar: React.FC<SftpPaneToolbarProps> = React.memo(({
   t,
   pane,
+  protocolControl,
   onNavigateTo,
   onNavigateBack,
   onNavigateForward,
@@ -663,8 +665,8 @@ export const SftpPaneToolbar: React.FC<SftpPaneToolbarProps> = React.memo(({
     await copySftpCurrentPathToClipboard({
       currentPath: displayPath,
       writeText: (text) => navigator.clipboard.writeText(text),
-      onSuccess: (message) => toast.success(message, "SFTP"),
-      onError: (message) => toast.error(message, "SFTP"),
+      onSuccess: (message) => toast.success(message, t("terminal.layer.sftp")),
+      onError: (message) => toast.error(message, t("terminal.layer.sftp")),
       t,
     });
   }, [displayPath, t]);
@@ -1390,6 +1392,7 @@ export const SftpPaneToolbar: React.FC<SftpPaneToolbarProps> = React.memo(({
           <div className="flex-1 min-w-0">
             {pathEditor}
           </div>
+          {protocolControl}
         </div>
 
         <div

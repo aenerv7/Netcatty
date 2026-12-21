@@ -176,7 +176,7 @@ const SSH_DEBUG_REDACTED_KEYS = new Set([
   "certificate",
 ]);
 let sshDebugLoggingEnabled = process.env.NETCATTY_SSH_DEBUG === "1";
-let sshDebugLogFilePath = tempDirBridge.getTempFilePath("netcatty-ssh.log");
+let sshDebugLogFilePath = tempDirBridge.getTempFilePath("pitty-ssh.log");
 
 function sanitizeSshDebugValue(value, key = "") {
   if (SSH_DEBUG_REDACTED_KEYS.has(key)) return "[redacted]";
@@ -980,7 +980,7 @@ async function generateKeyPair(event, options) {
       const { generateFidoSshKeyPair } = require("./fidoSshKeygen.cjs");
       return await generateFidoSshKeyPair({
         type,
-        comment: comment || "netcatty-fido-key",
+        comment: comment || "pitty-fido-key",
         resident: options?.resident === true,
         verifyRequired: options?.verifyRequired === true,
         resolveWebContents: () => {
@@ -1014,7 +1014,7 @@ async function generateKeyPair(event, options) {
 
     const result = getSsh2().utils.generateKeyPairSync(keyType, {
       bits: keyBits,
-      comment: comment || 'netcatty-generated-key',
+      comment: comment || 'pitty-generated-key',
     });
 
     const privateKey = result.private;
@@ -1324,7 +1324,7 @@ async function startSSHSessionWrapper(event, options) {
   }
   try {
     // Main-process UDP Local Network probe (TN3179 discard-port connect) so
-    // TCC attributes to Netcatty before the (possibly worker-hosted) SSH dial.
+    // TCC attributes to PiTTY before the (possibly worker-hosted) SSH dial.
     // See #2663 / #2673. Carry the resolved first-hop address so direct-start
     // annotation (no terminal worker) still sees split-DNS LAN evidence.
     const probeResult = await ensureMacLocalNetworkAccess(options);
@@ -1390,7 +1390,7 @@ async function testConnection(event, options) {
 const { createSystemKnownHostsApi } = require("./sshBridge/systemKnownHosts.cjs");
 // Lets the Mosh stats companion trust a host whose key is already recorded in
 // the user's system OpenSSH known_hosts (the trust source the Mosh handshake's
-// system `ssh` actually uses), in addition to Netcatty's in-app vault.
+// system `ssh` actually uses), in addition to PiTTY's in-app vault.
 const { isHostKeyTrustedBySystem } = createSystemKnownHostsApi({
   fs, path, os, crypto, log,
 });
@@ -1465,7 +1465,7 @@ function registerWorkerHandle(ipcMain, terminalWorkerManager, channel) {
   ipcMain.handle(channel, async (event, payload) => {
     // SSH sessions run in utilityProcess; UDP-probe LAN access from the main
     // process first so macOS can show the Local Network privacy alert for
-    // the Netcatty app bundle instead of silently denying the helper
+    // the PiTTY app bundle instead of silently denying the helper
     // (#2663 / #2673 / TN3179). Mark the payload so the worker skips a
     // second hold / probe in its own process.
     let workerPayload = payload;

@@ -921,7 +921,7 @@ test("probeProviderConnection routes fixed-protocol OpenCode Go Step 2 probes wi
   assert.equal(calls.length, 2);
   assert.equal(calls[1]?.url, "https://opencode.ai/inference/go/anthropic/v1/messages");
   assert.equal(calls[1]?.headers?.["x-opencode-session"], "netcatty-connection-probe");
-  assert.equal(calls[1]?.headers?.["User-Agent"], "Netcatty-AI/1.0");
+  assert.equal(calls[1]?.headers?.["User-Agent"], "PiTTY-AI/1.0");
   assert.equal(run.ok, true);
   if (!run.ok) throw new Error("expected probe result");
   assert.equal(run.classification.health, "ok");

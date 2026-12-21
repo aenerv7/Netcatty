@@ -2,9 +2,9 @@
  * Seed autocomplete command history from the local machine's shell histfiles.
  *
  * Local Terminal sessions previously used a per-session hostId (`local-${sessionId}`),
- * so Netcatty's autocomplete history never accumulated across opens. Even with a
+ * so PiTTY's autocomplete history never accumulated across opens. Even with a
  * stable hostId, a fresh install / new machine has an empty store until the user
- * types commands inside Netcatty — while Ghostty (and similar terminals) surface
+ * types commands inside PiTTY — while Ghostty (and similar terminals) surface
  * suggestions from ~/.zsh_history / ~/.bash_history immediately.
  *
  * This module imports those histfiles once per hostId into commandHistoryStore

@@ -3,14 +3,10 @@
 
 import { EncryptionService } from '../EncryptionService';
 import { createAdapter, type CloudAdapter } from '../adapters';
-import type GitHubAdapter from '../adapters/GitHubAdapter';
-import type GoogleDriveAdapter from '../adapters/GoogleDriveAdapter';
-import type OneDriveAdapter from '../adapters/OneDriveAdapter';
 import { createSyncedFileSignature as createSyncedFileSignatureCore } from '../syncSignature.js';
 import { decideRemoteChanged } from '../syncAnchorDecision.js';
 import type {
   CloudProvider,
-  OAuthTokens,
   ProviderAccount,
   ProviderConnection,
   S3Config,
@@ -18,16 +14,8 @@ import type {
   SyncPayload,
   WebDAVConfig,
 } from '../../../domain/sync';
-import { normalizeDurablePluginSyncCredentialRef, providerConnectionStorageKey } from '../../../domain/sync';
-import { isPluginCloudProviderId } from '../../../domain/cloudProviderIds';
-import type {
-  ProviderSyncAnchor,
-  StartProviderAuthResult,
-} from '../CloudSyncManager';
-import {
-  registerPluginProviderIdImpl,
-  unregisterPluginProviderIdImpl,
-} from './stateAndSecurityMethods';
+import { BUILTIN_CLOUD_PROVIDERS, providerConnectionStorageKey } from '../../../domain/sync';
+import type { ProviderSyncAnchor } from '../CloudSyncManager';
 import { deleteSyncBlobsFromIdb } from './syncBlobIdbStorage';
 import { convergentProviderBaselineIdentityKey } from './convergentSyncStorageMethods';
 
@@ -42,249 +30,6 @@ export function clearProviderMergeStateImpl(this: any, provider: CloudProvider):
   this.clearSyncAnchor(provider);
   return deleteSyncBlobsFromIdb([baseKey, baselineKey, baselineIdentityKey]);
 }
-
-export async function startProviderAuthImpl(this: any,
-  provider: CloudProvider,
-  redirectUri?: string
-): Promise<StartProviderAuthResult> {
-    if (provider === 'webdav' || provider === 's3') {
-      throw new Error('Provider requires manual configuration');
-    }
-    const authAttemptId = ++this.providerAuthAttemptSeq[provider];
-    this.providerAuthRestoreState[provider] = {
-      attemptId: authAttemptId,
-      connection: { ...this.state.providers[provider] },
-      adapter: this.adapters.get(provider) ?? null,
-    };
-    const adapter = await createAdapter(provider);
-    if (!this.isActiveAuthAttempt(provider, authAttemptId)) {
-      throw new Error(`${provider} auth superseded`);
-    }
-    this.adapters.set(provider, adapter);
-
-    this.updateProviderStatus(provider, 'connecting');
-    try {
-      if (provider === 'github') {
-        // GitHub uses Device Flow
-        const ghAdapter = adapter as GitHubAdapter;
-        const deviceFlow = await ghAdapter.startAuth();
-
-        return {
-          type: 'device_code',
-          data: { ...deviceFlow, authAttemptId },
-        };
-      } else {
-        // Google and OneDrive use PKCE with redirect
-        if (!redirectUri) {
-          throw new Error(
-            `startProviderAuth('${provider}') requires a redirectUri — ` +
-              'call prepareOAuthCallback on the bridge first and pass its redirectUri through.'
-          );
-        }
-
-        if (provider === 'google') {
-          const gdAdapter = adapter as GoogleDriveAdapter;
-          const url = await gdAdapter.startAuth(redirectUri);
-          return { type: 'url', data: { url, redirectUri, authAttemptId } };
-        } else {
-          const odAdapter = adapter as OneDriveAdapter;
-          const url = await odAdapter.startAuth(redirectUri);
-          return { type: 'url', data: { url, redirectUri, authAttemptId } };
-        }
-      }
-    } catch (error) {
-      if (!this.isActiveAuthAttempt(provider, authAttemptId)) {
-        throw error;
-      }
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`[CloudSync] ${provider} connect failed`, {
-        error: errorMessage,
-      });
-      this.updateProviderStatus(provider, 'error', errorMessage);
-      throw error;
-    }
-  }
-
-export async function completeGitHubAuthImpl(this: any,
-  deviceCode: string,
-  interval: number,
-  expiresAt: number,
-  onPending?: () => void,
-  signal?: AbortSignal,
-  authAttemptId?: number
-): Promise<void> {
-    if (authAttemptId != null && !this.isActiveAuthAttempt('github', authAttemptId)) {
-      throw new Error('github auth superseded');
-    }
-    const adapter = this.adapters.get('github');
-    if (!adapter) {
-      throw new Error('GitHub adapter not initialized');
-    }
-
-    const ghAdapter = adapter as GitHubAdapter;
-
-    try {
-      // Snapshot the prior account BEFORE we overwrite providers[provider].
-      // Used as a fallback for the same-account comparison when the persisted
-      // accountId key is absent (e.g., first re-auth after upgrading to this
-      // version, where the key didn't exist yet).
-      const previousAccount = this.state.providers.github?.account;
-
-      const tokens = await ghAdapter.completeAuth(deviceCode, interval, expiresAt, onPending, signal);
-      if (authAttemptId != null && !this.isActiveAuthAttempt('github', authAttemptId)) {
-        throw new Error('github auth superseded');
-      }
-      const resourceId = await ghAdapter.initializeSync(signal);
-
-      if (authAttemptId != null && !this.isActiveAuthAttempt('github', authAttemptId)) {
-        throw new Error('github auth superseded');
-      }
-
-      ++this.providerDecryptSeq.github;
-      this.state.providers.github = {
-        ...this.state.providers.github,
-        status: 'connected',
-        tokens,
-        account: ghAdapter.accountInfo || undefined,
-      };
-
-      if (resourceId) {
-        this.state.providers.github.resourceId = resourceId;
-      }
-
-      await this.saveProviderConnection('github', this.state.providers.github, authAttemptId);
-      if (authAttemptId != null && !this.isActiveAuthAttempt('github', authAttemptId)) {
-        throw new Error('github auth superseded');
-      }
-
-      // Only clear the merge base if the authenticated account identity differs
-      // from the previously-stored one. See notes in completePKCEAuth.
-      const newId = ghAdapter.accountInfo?.id ?? null;
-      const previousId = this.loadProviderAccountId('github') ?? previousAccount?.id ?? null;
-      const sameAccount = newId !== null && previousId !== null && newId === previousId;
-      if (!sameAccount) {
-        await clearProviderMergeStateImpl.call(this, 'github');
-      }
-      if (newId) {
-        this.saveProviderAccountId('github', newId);
-      }
-
-      this.emit({
-        type: 'AUTH_COMPLETED',
-        provider: 'github',
-        account: ghAdapter.accountInfo!,
-      });
-      this.providerAuthRestoreState.github = null;
-    } catch (error) {
-      if (authAttemptId != null && !this.isActiveAuthAttempt('github', authAttemptId)) {
-        throw error;
-      }
-      if (error instanceof Error && error.message.includes('auth superseded')) {
-        throw error;
-      }
-      if (error instanceof Error && error.name === 'AbortError') {
-        this.resetProviderStatus('github', authAttemptId);
-        throw error;
-      }
-      this.resetProviderStatus('github', authAttemptId);
-      this.setProviderError('github', String(error));
-      throw error;
-    }
-  }
-
-export async function completePKCEAuthImpl(this: any,
-  provider: 'google' | 'onedrive',
-  code: string,
-  redirectUri: string,
-  authAttemptId?: number
-): Promise<void> {
-    if (authAttemptId != null && !this.isActiveAuthAttempt(provider, authAttemptId)) {
-      throw new Error(`${provider} auth superseded`);
-    }
-    const adapter = this.adapters.get(provider);
-    if (!adapter) {
-      throw new Error(`${provider} adapter not initialized`);
-    }
-
-    try {
-      // Snapshot the prior account BEFORE we overwrite providers[provider].
-      // Used as a fallback for the same-account comparison when the persisted
-      // accountId key is absent (e.g., first re-auth after upgrading to this
-      // version, where the key didn't exist yet).
-      const previousAccount = this.state.providers[provider]?.account;
-
-      let tokens: OAuthTokens;
-      let account;
-
-      if (provider === 'google') {
-        const gdAdapter = adapter as GoogleDriveAdapter;
-        tokens = await gdAdapter.completeAuth(code, redirectUri);
-        account = gdAdapter.accountInfo;
-      } else {
-        const odAdapter = adapter as OneDriveAdapter;
-        tokens = await odAdapter.completeAuth(code, redirectUri);
-        account = odAdapter.accountInfo;
-      }
-
-      if (authAttemptId != null && !this.isActiveAuthAttempt(provider, authAttemptId)) {
-        throw new Error(`${provider} auth superseded`);
-      }
-
-      const resourceId = await adapter.initializeSync();
-
-      if (authAttemptId != null && !this.isActiveAuthAttempt(provider, authAttemptId)) {
-        throw new Error(`${provider} auth superseded`);
-      }
-
-      ++this.providerDecryptSeq[provider];
-      this.state.providers[provider] = {
-        ...this.state.providers[provider],
-        status: 'connected',
-        tokens,
-        account: account || undefined,
-      };
-
-      if (resourceId) {
-        this.state.providers[provider].resourceId = resourceId;
-      }
-
-      await this.saveProviderConnection(provider, this.state.providers[provider], authAttemptId);
-      if (authAttemptId != null && !this.isActiveAuthAttempt(provider, authAttemptId)) {
-        throw new Error(`${provider} auth superseded`);
-      }
-
-      // Only clear the merge base if the authenticated account identity differs
-      // from the previously-stored one. Same-account re-auth preserves the base
-      // so the next sync computes correct local-deletions instead of treating
-      // it as "first sync" and resurrecting zombie entries via null-base union.
-      const newId = account?.id ?? null;
-      const previousId = this.loadProviderAccountId(provider) ?? previousAccount?.id ?? null;
-      const sameAccount = newId !== null && previousId !== null && newId === previousId;
-      if (!sameAccount) {
-        await clearProviderMergeStateImpl.call(this, provider);
-      }
-      if (newId) {
-        this.saveProviderAccountId(provider, newId);
-      }
-
-      this.emit({
-        type: 'AUTH_COMPLETED',
-        provider,
-        account: account!,
-      });
-      this.providerAuthRestoreState[provider] = null;
-    } catch (error) {
-      if (authAttemptId != null && !this.isActiveAuthAttempt(provider, authAttemptId)) {
-        throw error;
-      }
-      if (error instanceof Error && error.message.includes('auth superseded')) {
-        throw error;
-      }
-      this.resetProviderStatus(provider, authAttemptId);
-      this.setProviderError(provider, String(error));
-      throw error;
-    }
-  }
 
 export async function connectConfigProviderImpl(this: any,
   provider: 'webdav' | 's3',
@@ -320,141 +65,6 @@ export async function connectConfigProviderImpl(this: any,
       throw error;
     }
   }
-
-/**
- * Connect a namespaced plugin sync Provider. Configuration is opaque plugin-
- * owned JSON; Netcatty still owns encryption and only forwards encrypted objects.
- */
-export async function connectPluginProviderImpl(
-  this: any,
-  providerId: string,
-  configuration: unknown = {},
-  credential?: unknown,
-): Promise<void> {
-  if (!isPluginCloudProviderId(providerId)) {
-    throw new Error(`Invalid plugin sync provider ID: ${providerId}`);
-  }
-  // Initialize sequence counters before the first status write so cross-window
-  // handlers never see NaN and discard every later update.
-  if (this.providerWriteSeq[providerId] == null || Number.isNaN(this.providerWriteSeq[providerId])) {
-    this.providerWriteSeq[providerId] = 0;
-  }
-  if (this.providerDecryptSeq[providerId] == null || Number.isNaN(this.providerDecryptSeq[providerId])) {
-    this.providerDecryptSeq[providerId] = 0;
-  }
-  if (this.providerDecrypted[providerId] == null) this.providerDecrypted[providerId] = true;
-  if (this.providerAuthAttemptSeq[providerId] == null || Number.isNaN(this.providerAuthAttemptSeq[providerId])) {
-    this.providerAuthAttemptSeq[providerId] = 0;
-  }
-  this.updateProviderStatus(providerId, 'connecting');
-  try {
-    const createPluginStorage = async (id: string) => {
-      if (typeof this.createPluginStorage === 'function') {
-        return this.createPluginStorage(id, {
-          provider: id,
-          status: 'connecting',
-          config: configuration as ProviderConnection['config'],
-        });
-      }
-      const { createPluginSyncIpcHost, isPluginSyncIpcAvailable } = await import(
-        '../adapters/pluginSyncIpcHost'
-      );
-      const { createPluginSyncObjectStorage } = await import('../adapters/pluginSyncObjectStorage');
-      if (!isPluginSyncIpcAvailable()) {
-        throw new Error(`Plugin sync provider ${id} is unavailable (plugin host not enabled)`);
-      }
-      return createPluginSyncObjectStorage({
-        providerId: id,
-        host: createPluginSyncIpcHost(),
-        configuration,
-        credential: credential as import('../adapters/pluginSyncObjectStorage').PluginSyncCredentialRef | undefined,
-      });
-    };
-    const adapter = await createAdapter(
-      providerId,
-      undefined,
-      undefined,
-      undefined,
-      { createPluginStorage },
-    );
-    // Only cache after initializeSync succeeds so a rejected reconnect cannot
-    // leave a half-authenticated adapter pinned for later auto-sync.
-    let resourceId: string | null;
-    try {
-      resourceId = await adapter.initializeSync();
-    } catch (error) {
-      try { adapter.signOut(); } catch { /* ignore */ }
-      this.adapters.delete(providerId);
-      throw error;
-    }
-    this.adapters.set(providerId, adapter);
-    const account = adapter.accountInfo ?? { id: providerId };
-    if (this.providerDecryptSeq[providerId] == null) this.providerDecryptSeq[providerId] = 0;
-    if (this.providerWriteSeq[providerId] == null) this.providerWriteSeq[providerId] = 0;
-    if (this.providerDecrypted[providerId] == null) this.providerDecrypted[providerId] = true;
-    ++this.providerDecryptSeq[providerId];
-    // Capture pre-connect identity before overwriting state.
-    const previous = this.state.providers[providerId];
-    const previousAccountId = previous?.account?.id ?? null;
-    const previousResource = previous?.resourceId ?? null;
-    const configFingerprint = (value: unknown): string => {
-      const normalize = (input: unknown): unknown => {
-        if (Array.isArray(input)) return input.map(normalize);
-        if (input && typeof input === 'object') {
-          return Object.fromEntries(
-            Object.keys(input as Record<string, unknown>)
-              .sort()
-              .map((key) => [key, normalize((input as Record<string, unknown>)[key])]),
-          );
-        }
-        return input;
-      };
-      try {
-        return JSON.stringify(normalize(value ?? null));
-      } catch {
-        return String(value);
-      }
-    };
-    const previousConfigFp = configFingerprint(previous?.config ?? null);
-    const nextAccountId = account?.id ?? null;
-    const nextResource = resourceId || null;
-    const nextConfigFp = configFingerprint(configuration ?? null);
-    this.state.providers[providerId] = {
-      provider: providerId,
-      status: 'connected',
-      config: configuration as ProviderConnection['config'],
-      ...((() => {
-        const ref = normalizeDurablePluginSyncCredentialRef(credential);
-        return ref ? { credential: ref } : {};
-      })()),
-      account,
-      resourceId: resourceId || undefined,
-    };
-    registerPluginProviderIdImpl.call(this, providerId);
-    await this.saveProviderConnection(providerId, this.state.providers[providerId]);
-    // Preserve merge base / anchors when reconnecting the same account+resource
-    // and configuration; clear when backend identity or config changes.
-    const previousCredentialFp = `${previous?.credential?.kind ?? ''}\0${previous?.credential?.id ?? ''}\0${previous?.credential?.key ?? ''}`;
-    const nextCredentialFp = `${this.state.providers[providerId].credential?.kind ?? ''}\0${this.state.providers[providerId].credential?.id ?? ''}\0${this.state.providers[providerId].credential?.key ?? ''}`;
-    if (
-      previousAccountId !== nextAccountId
-      || previousResource !== nextResource
-      || previousConfigFp !== nextConfigFp
-      || previousCredentialFp !== nextCredentialFp
-    ) {
-      await clearProviderMergeStateImpl.call(this, providerId);
-    }
-    this.emit({
-      type: 'AUTH_COMPLETED',
-      provider: providerId,
-      account,
-    });
-    this.notifyStateChange();
-  } catch (error) {
-    this.updateProviderStatus(providerId, 'error', String(error));
-    throw error;
-  }
-}
 
 export function resetProviderStatusImpl(this: any,provider: CloudProvider, authAttemptId?: number): void {
     const restoreState = this.providerAuthRestoreState[provider];
@@ -538,9 +148,6 @@ export async function disconnectProviderImpl(this: any,provider: CloudProvider):
       || ['tokens', 'config', 'credential', 'account'].some((key) => Object.prototype.hasOwnProperty.call(stored, key))) {
       throw new Error('Could not remove saved provider connection');
     }
-    // Explicit disconnect removes the dynamic provider from the restart registry.
-    // Missing plugins with preserved config remain registered and are not coerced away.
-    unregisterPluginProviderIdImpl.call(this, provider);
     // Clear all trusted merge state so a later account/resource cannot reuse
     // an unrelated snapshot or convergent baseline.
     await clearProviderMergeStateImpl.call(this, provider);
@@ -551,15 +158,6 @@ export async function disconnectProviderImpl(this: any,provider: CloudProvider):
       this.adapters.delete(provider);
     }
     this.state.providers[provider] = disconnected;
-    // Drop OS-backed sync secrets so disconnect does not leave reusable passwords.
-    if (isPluginCloudProviderId(provider)) {
-      try {
-        const { deletePluginSyncSecrets } = await import('../adapters/pluginSyncIpcHost');
-        await deletePluginSyncSecrets({ providerId: provider });
-      } catch {
-        /* best-effort; disconnect still succeeds */
-      }
-    }
     // Reset BLOCKED state if it was present — disconnect implicitly resolves
     // any pending shrink-block warning since there's no provider to push to.
     this.exitBlockedState();
@@ -637,18 +235,7 @@ export function clearSyncAnchorImpl(this: any,provider?: CloudProvider): void {
       this.removeFromStorage(this.syncAnchorKey(provider));
       return;
     }
-    const providers = new Set<CloudProvider>([
-      'github', 'google', 'onedrive', 'webdav', 's3',
-    ]);
-    for (const id of Object.keys(this.state?.providers ?? {})) {
-      providers.add(id as CloudProvider);
-    }
-    if (typeof this.listRegisteredPluginProviderIds === 'function') {
-      for (const id of this.listRegisteredPluginProviderIds()) {
-        providers.add(id as CloudProvider);
-      }
-    }
-    for (const p of providers) {
+    for (const p of BUILTIN_CLOUD_PROVIDERS) {
       this.removeFromStorage(this.syncAnchorKey(p));
     }
   }

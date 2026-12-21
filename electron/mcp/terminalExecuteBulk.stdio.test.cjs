@@ -9,7 +9,7 @@ const path = require("node:path");
 const { Client } = require("@modelcontextprotocol/sdk/client/index.js");
 const { StdioClientTransport } = require("@modelcontextprotocol/sdk/client/stdio.js");
 
-/** Fake Netcatty bridge speaking newline-delimited JSON-RPC, like the real TCP host. */
+/** Fake PiTTY bridge speaking newline-delimited JSON-RPC, like the real TCP host. */
 async function startFakeBridge(handler) {
   const calls = [];
   const sockets = new Set();
@@ -130,7 +130,7 @@ test("a whole-call failure reaches the client as an Error text with isError", as
   }
 });
 
-test("a native JSON array for sessionIds is rejected by the schema before it reaches Netcatty", async () => {
+test("a native JSON array for sessionIds is rejected by the schema before it reaches PiTTY", async () => {
   const bridge = await startFakeBridge(() => ({ ok: true }));
   const { client, cleanup } = await connect(bridge);
   try {

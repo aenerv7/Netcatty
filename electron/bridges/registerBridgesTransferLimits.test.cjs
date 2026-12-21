@@ -68,7 +68,7 @@ function createBridgeRegistrarForTest({
     app: {
       getPath: () => tempDir,
       getVersion: () => "0.0.0",
-      getName: () => "Netcatty",
+      getName: () => "PiTTY",
     },
     BrowserWindow: { getAllWindows: () => windows },
     shell: { openExternal() {}, openPath() {} },
@@ -94,11 +94,7 @@ function createBridgeRegistrarForTest({
     terminalBridge: terminalBridge || { ...noopBridge, execOnEtSession() {} },
     crashLogBridge: noopBridge,
     ptyProcessTree: { getChildProcesses: () => [] },
-    getOauthBridge: () => ({ setupOAuthBridge() {} }),
-    getGithubAuthBridge: () => noopBridge,
-    getGoogleAuthBridge: () => noopBridge,
-    getOnedriveAuthBridge: () => noopBridge,
-    getCloudSyncBridge: () => noopBridge,
+    getCloudSyncBridge: () => require("./cloudSyncBridge.cjs"),
     getFileWatcherBridge: () => noopBridge,
     getTempDirBridge: () => tempDirBridge,
     getSessionLogsBridge: () => noopBridge,
@@ -113,6 +109,18 @@ function createBridgeRegistrarForTest({
     isPathInside: () => true,
   });
 }
+
+test("registrar exposes only WebDAV and S3 provider IPC without OAuth", () => {
+  const ipcMain = createIpcMainStub();
+  const registerBridges = createBridgeRegistrarForTest({ ipcMain, tempDir: __dirname });
+  registerBridges({});
+
+  const channels = [...ipcMain.handlers.keys()].filter((key) =>
+    !key.startsWith("netcatty:cloudSync:session:") && /^(oauth:|netcatty:(cloudSync|github|google|onedrive):)/.test(key));
+  const operations = ["initialize", "upload", "download", "delete"];
+  assert.deepEqual(channels.sort(), ["webdav", "s3"].flatMap((provider) =>
+    operations.map((operation) => `netcatty:cloudSync:${provider}:${operation}`)).sort());
+});
 
 test("registrar broadcasts system theme updates when plugin host initialization fails", async (t) => {
   const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-theme-registrar-test-"));

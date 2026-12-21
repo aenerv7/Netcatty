@@ -164,14 +164,14 @@ test("sshChannelBridge rejects unauthorized handshake token and unknown host", a
     const discovery = JSON.parse(fs.readFileSync(status.discoveryPath, "utf8"));
     const unknownHost = await sendHandshake({ token: discovery.token, host: "missing-12345678.netcatty" });
     assert.equal(unknownHost.ok, false);
-    assert.match(unknownHost.error, /No active Netcatty session/i);
+    assert.match(unknownHost.error, /No active PiTTY session/i);
   } finally {
     await bridge.stop();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
-test("sshChannelBridge multiplexes real OpenSSH ssh exec, stdin/stdout, exit code, and subsystem over live Netcatty transport", async (t) => {
+test("sshChannelBridge multiplexes real OpenSSH ssh exec, stdin/stdout, exit code, and subsystem over live PiTTY transport", async (t) => {
   // Check whether system OpenSSH `ssh` binary is available in this test environment.
   try {
     execFileSync("ssh", ["-V"], { stdio: "ignore" });
@@ -181,7 +181,7 @@ test("sshChannelBridge multiplexes real OpenSSH ssh exec, stdin/stdout, exit cod
   }
 
   const tmpDir = makeTempDir("nc-ssh-bridge-e2e-");
-  const stateDirWithSpace = path.join(tmpDir, "Netcatty Dev", "dev", "ssh-bridge");
+  const stateDirWithSpace = path.join(tmpDir, "PiTTY Dev", "dev", "ssh-bridge");
   const remote = await startMockRemoteSshServer();
   const remoteConn = await connectRemoteClient(remote.port);
   const sessions = new Map([
@@ -229,7 +229,7 @@ test("sshChannelBridge multiplexes real OpenSSH ssh exec, stdin/stdout, exit cod
     );
 
     // Explicitly do NOT set SSH_BRIDGE_DISCOVERY_ENV_VAR so we test the
-    // ProxyCommand argv discovery path (including spaces like "Netcatty Dev/dev").
+    // ProxyCommand argv discovery path (including spaces like "PiTTY Dev/dev").
     const env = { ...process.env };
     delete env[SSH_BRIDGE_DISCOVERY_ENV_VAR];
 
@@ -769,7 +769,7 @@ test("getSshBridgeSocketPath allocates long Unix fallback sockets via managed te
   const fakeTempDirBridge = {
     getTempFilePath(fileName) {
       calls.push(fileName);
-      return `/tmp/Netcatty/12345_1_${fileName}`;
+      return `/tmp/PiTTY/12345_1_${fileName}`;
     },
   };
   const sockPath = getSshBridgeSocketPath({
@@ -779,7 +779,7 @@ test("getSshBridgeSocketPath allocates long Unix fallback sockets via managed te
     tempDirBridge: fakeTempDirBridge,
   });
   assert.deepEqual(calls, ["nc.sock"]);
-  assert.equal(sockPath, "/tmp/Netcatty/12345_1_nc.sock");
+  assert.equal(sockPath, "/tmp/PiTTY/12345_1_nc.sock");
   assert.ok(Buffer.byteLength(sockPath, "utf8") <= 96);
 });
 
@@ -998,7 +998,7 @@ test("sshChannelBridge falls back to authenticated 127.0.0.1 loopback TCP when b
       sock.on("error", reject);
     });
     assert.equal(reply.ok, false);
-    assert.match(reply.error, /No active Netcatty session/i);
+    assert.match(reply.error, /No active PiTTY session/i);
   } finally {
     await bridge.stop();
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -1079,7 +1079,7 @@ test("registerTarget derives distinct canonical bridge aliases from backend-reso
   }
 });
 
-test("netcatty-ssh-proxy launcher ignores ancestor Netcatty directory matching ../../../../Netcatty", async (t) => {
+test("netcatty-ssh-proxy launcher ignores ancestor PiTTY directory matching ../../../../PiTTY", async (t) => {
   if (process.platform === "win32") {
     t.skip("POSIX shell wrapper test");
     return;
@@ -1087,9 +1087,9 @@ test("netcatty-ssh-proxy launcher ignores ancestor Netcatty directory matching .
 
   const tmpDir = makeTempDir("nc-proxy-dir-check-");
   try {
-    // Reproduce GitHub Actions checkout layout: <root>/Netcatty/Netcatty/electron/cli/
-    // where ../../../../Netcatty resolves to the ancestor directory <root>/Netcatty.
-    const cliDir = path.join(tmpDir, "Netcatty", "Netcatty", "electron", "cli");
+    // Reproduce GitHub Actions checkout layout: <root>/PiTTY/PiTTY/electron/cli/
+    // where ../../../../PiTTY resolves to the ancestor directory <root>/PiTTY.
+    const cliDir = path.join(tmpDir, "PiTTY", "PiTTY", "electron", "cli");
     fs.mkdirSync(cliDir, { recursive: true });
     const srcLauncher = path.join(__dirname, "..", "cli", "netcatty-ssh-proxy");
     const dstLauncher = path.join(cliDir, "netcatty-ssh-proxy");

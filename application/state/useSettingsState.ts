@@ -11,7 +11,7 @@ import {
   publishTerminalSettingsSnapshot,
   registerTerminalSettingsActions,
 } from './terminalSettingsStore';
-import { SyncConfig, TerminalSettings, HotkeyScheme, CustomKeyBindings, DEFAULT_KEY_BINDINGS, UILanguage, SessionLogFormat, normalizeTerminalSettings } from '../../domain/models';
+import { SyncConfig, TerminalSettings, HotkeyScheme, CustomKeyBindings, DEFAULT_KEY_BINDINGS, UILanguage, SessionLogFormat, applyTerminalSetting, normalizeTerminalSettings } from '../../domain/models';
 import {
   normalizeAppLockTimeoutMinutes,
   type AppLockSettings,
@@ -862,18 +862,10 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
     return isMac ? '⌃ + `' : 'Ctrl + `';
   });
-  const [closeToTray, setCloseToTray] = useState<boolean>(() => {
-    const stored = readStoredString(STORAGE_KEY_CLOSE_TO_TRAY);
-    // Default to true (enabled)
-    if (stored === null) return true;
-    return stored === 'true';
-  });
-  // Preserve the old tray visibility for existing users until they set this
-  // independently. Fresh installs still default to showing the icon.
+  // Older installs only stored close-to-tray. An explicit icon choice wins.
   const [showTrayIcon, setShowTrayIcon] = useState<boolean>(() => {
-    const stored = readStoredString(STORAGE_KEY_SHOW_TRAY_ICON);
-    if (stored === null) return closeToTray;
-    return stored === 'true';
+    const stored = readStoredString(STORAGE_KEY_SHOW_TRAY_ICON) ?? readStoredString(STORAGE_KEY_CLOSE_TO_TRAY);
+    return stored === null || stored === 'true';
   });
   // Optimistic cache for first paint; useSystemSettingsEffects hydrates this
   // from app.getLoginItemSettings() (the real source of truth) on mount.
@@ -2450,7 +2442,6 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     enabled: enableSystemEffects,
     toggleWindowHotkey,
     globalHotkeyEnabled,
-    closeToTray,
     showTrayIcon,
     autoLaunchEnabled,
     windowOpacityRecord,
@@ -2545,7 +2536,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     key: K,
     value: TerminalSettings[K]
   ) => {
-    setTerminalSettings(prev => ({ ...prev, [key]: value }));
+    setTerminalSettings(prev => applyTerminalSetting(prev, key, value));
   }, [setTerminalSettings]);
 
   const applyAppTheme = useCallback(() => {
@@ -2846,8 +2837,6 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     // Global Toggle Window (Quake Mode)
     toggleWindowHotkey,
     setToggleWindowHotkey,
-    closeToTray,
-    setCloseToTray,
     showTrayIcon,
     setShowTrayIcon,
     autoLaunchEnabled,

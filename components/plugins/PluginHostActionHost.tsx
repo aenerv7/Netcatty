@@ -62,7 +62,7 @@ export function PluginHostActionHost() {
           </p>
         </div>
         <p className="text-xs text-muted-foreground">
-          This plugin is requesting a direct {request.transport.toUpperCase()} connection to this endpoint. Netcatty&apos;s internal control ports remain blocked.
+          This plugin is requesting a direct {request.transport.toUpperCase()} connection to this endpoint. PiTTY&apos;s internal control ports remain blocked.
         </p>
         <label className="flex items-center gap-2 text-sm select-none cursor-pointer">
           <input

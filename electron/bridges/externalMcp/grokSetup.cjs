@@ -409,7 +409,7 @@ function createExternalMcpGrokSetup(options = {}) {
         mcpConfigured,
         skillInstalled: false,
         error: installingSkill
-          ? `Failed to install the Netcatty Grok skill: ${error?.message || String(error)}`
+          ? `Failed to install the PiTTY Grok skill: ${error?.message || String(error)}`
           : (error?.message || String(error)),
       };
     }

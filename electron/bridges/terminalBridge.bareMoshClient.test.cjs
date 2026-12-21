@@ -311,7 +311,7 @@ test("Mosh releases prepared FIDO agent when forwarding-agent resolution fails",
     getAvailableAgentSocket: async () => "/tmp/login-agent.sock",
     getAvailableForwardingAgentSocket: async () => {
       const error = new Error(
-        "This SSH agent is available only to Netcatty's built-in SSH client.",
+        "This SSH agent is available only to PiTTY's built-in SSH client.",
       );
       error.code = "ERR_SSH_AGENT_NATIVE_UNSUPPORTED";
       throw error;

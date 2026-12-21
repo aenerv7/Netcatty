@@ -2,7 +2,7 @@
 
 Status: experimental core; not connected to persistence or cloud providers yet.
 
-Issue: [#2245](https://github.com/binaricat/Netcatty/issues/2245)
+Issue: upstream #2245
 
 ## Goal
 

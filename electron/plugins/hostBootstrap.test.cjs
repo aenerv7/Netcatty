@@ -34,7 +34,7 @@ test("explicitly disabling NETCATTY_PLUGIN_DEV=0 leaves the plugin host and stor
   assert.deepEqual(effects, []);
 });
 
-test("synchronous plugin host construction failure leaves Netcatty available", () => {
+test("synchronous plugin host construction failure leaves PiTTY available", () => {
   const errors = [];
   let registered = 0;
   const service = startPluginHost({

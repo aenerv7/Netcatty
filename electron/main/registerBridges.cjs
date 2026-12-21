@@ -269,10 +269,6 @@ function createBridgeRegistrar(context) {
     crashLogBridge,
     ptyProcessTree,
     ensureMainWindow,
-    getOauthBridge,
-    getGithubAuthBridge,
-    getGoogleAuthBridge,
-    getOnedriveAuthBridge,
     getCloudSyncBridge,
     getFileWatcherBridge,
     getTempDirBridge,
@@ -300,10 +296,6 @@ function createBridgeRegistrar(context) {
   
     const { ipcMain } = electronModule;
     const { safeStorage } = electronModule;
-    const oauthBridge = getOauthBridge();
-    const githubAuthBridge = getGithubAuthBridge();
-    const googleAuthBridge = getGoogleAuthBridge();
-    const onedriveAuthBridge = getOnedriveAuthBridge();
     const cloudSyncBridge = getCloudSyncBridge();
     const fileWatcherBridge = getFileWatcherBridge();
     const tempDirBridge = getTempDirBridge();
@@ -793,10 +785,6 @@ function createBridgeRegistrar(context) {
       process,
     });
     systemManagerBridge.registerHandlers(ipcMain, { terminalWorkerManager });
-    oauthBridge.setupOAuthBridge(ipcMain);
-    githubAuthBridge.registerHandlers(ipcMain, electronModule);
-    googleAuthBridge.registerHandlers(ipcMain, electronModule);
-    onedriveAuthBridge.registerHandlers(ipcMain, electronModule);
     cloudSyncBridge.registerHandlers(ipcMain, electronModule);
     fileWatcherBridge.registerHandlers(ipcMain, { terminalWorkerManager });
     tempDirBridge.registerHandlers(ipcMain, shell, electronModule, terminalWorkerManager);
@@ -916,7 +904,7 @@ function createBridgeRegistrar(context) {
         }
         const title = typeof payload.title === "string" && payload.title.trim()
           ? payload.title.trim()
-          : "Netcatty";
+          : "PiTTY";
         const win = await getWindowManager().createWindow(electronModule, {
           preload,
           devServerUrl: effectiveDevServerUrl,
@@ -1426,11 +1414,11 @@ function createBridgeRegistrar(context) {
     // Delete a temp file (for cleanup when editors close)
     ipcMain.handle("netcatty:deleteTempFile", async (_event, { filePath }) => {
       try {
-        // Only allow deleting files in Netcatty temp directory for security
+        // Only allow deleting files in PiTTY temp directory for security
         const netcattyTempDir = path.resolve(getTempDirBridge().getTempDir());
         const resolvedPath = path.resolve(String(filePath || ""));
         if (!isPathInside(netcattyTempDir, resolvedPath)) {
-          console.warn(`[Main] Refused to delete file outside Netcatty temp dir: ${filePath}`);
+          console.warn(`[Main] Refused to delete file outside PiTTY temp dir: ${filePath}`);
           return { success: false };
         }
         

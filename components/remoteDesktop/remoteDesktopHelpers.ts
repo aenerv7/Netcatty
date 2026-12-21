@@ -185,7 +185,7 @@ export function formatRecordingDuration(durationMs: number): string {
 }
 
 /**
- * Translate a key via Netcatty's `useI18n` `t(key, values)` function,
+ * Translate a key via PiTTY's `useI18n` `t(key, values)` function,
  * falling back to `fallback` when the locale dictionary lacks that key.
  */
 export function tr(

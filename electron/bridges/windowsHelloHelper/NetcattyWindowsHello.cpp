@@ -105,7 +105,7 @@ int wmain(int argc, wchar_t* argv[]) {
     if (command == L"verify") {
       const HWND hwnd = parseHwnd(argValue(argc, argv, L"--hwnd"));
       const std::wstring message = argValue(argc, argv, L"--message").empty()
-        ? L"Unlock Netcatty"
+        ? L"Unlock PiTTY"
         : argValue(argc, argv, L"--message");
       if (!hwnd) {
         printError(L"DeviceNotPresent");

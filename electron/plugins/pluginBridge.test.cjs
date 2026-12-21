@@ -136,7 +136,7 @@ test("plugin bridge refuses embedded frames even at an app URL", () => {
 test("author presentation is a trusted-app-only route and forwards no invented authority", async () => {
   const ipcMain = createIpcMain(); const calls = [];
   registerPluginBridge(ipcMain, { manager: { initialize: async () => {} }, isTrustedSender: createTrustedPluginBridgeSender({ devServerUrl: "http://localhost:5173" }),
-    catalogService: { author: async (request) => { calls.push(request); return { author: "Netcatty", avatar: null, officialMaintained: false }; } } });
+    catalogService: { author: async (request) => { calls.push(request); return { author: "PiTTY", avatar: null, officialMaintained: false }; } } });
   const payload = { kind: "catalog", pluginId: "com.netcatty.starter", selectionToken: "a".repeat(64), sourceId: "official" };
   for (const url of ["netcatty-plugin://plugin-runtime/index.html", "https://attacker.invalid/"]) {
     await assert.rejects(ipcMain.handlers.get(CHANNELS.author)({ senderFrame: { url } }, payload), /Untrusted/);
@@ -1520,140 +1520,20 @@ test("closing the terminal while a plugin connection opens cancels the provider 
   assert.deepEqual(closed, ["session-close-during-start"]);
 });
 
-test("sync read/write shuttle Uint8Array inline and stream large writes", async () => {
-  const written = [];
+test("sync provider IPC is unavailable, including generic extension calls", async () => {
   const ipcMain = createIpcMain();
   registerPluginBridge(ipcMain, {
     manager: { async initialize() {} },
-    extensionProviderService: {
-      listProviders() {
-        return [{
-          pluginId: "com.example",
-          pluginVersion: "1.0.0",
-          provider: { id: "com.example.sync", kind: "sync", label: "Example Sync" },
-        }];
-      },
-      async readSyncObject(params) {
-        return {
-          found: true,
-          key: params.key,
-          bytes: Buffer.from("cipher-inline"),
-          revision: "r1",
-        };
-      },
-      async writeSyncObject(params) {
-        written.push({
-          key: params.key,
-          byteLength: params.bytes.byteLength,
-          preferStream: params.preferStream === true,
-        });
-        return { created: true, revision: "r2" };
-      },
-    },
-    secretStore: {
-      set(pluginId, key, value) {
-        return Object.freeze({ kind: "secret", id: "sec-1", key, pluginId, value });
-      },
-    },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    extensionProviderService: { listProviders: assert.fail, invoke: assert.fail },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 99, once() {}, isDestroyed: () => false } };
-
-  const inlineRead = await ipcMain.handlers.get(CHANNELS.syncReadObject)(event, {
-    requestId: "sync-read-1",
-    providerId: "com.example.sync",
-    key: "vault",
-  });
-  assert.equal(inlineRead.found, true);
-  assert.equal(inlineRead.streamed, undefined);
-  assert.ok(inlineRead.data instanceof Uint8Array || Buffer.isBuffer(inlineRead.data));
-  assert.equal(Buffer.from(inlineRead.data).toString("utf8"), "cipher-inline");
-
-  const inlineWrite = await ipcMain.handlers.get(CHANNELS.syncWriteObject)(event, {
-    requestId: "sync-write-1",
-    providerId: "com.example.sync",
-    key: "vault",
-    data: Buffer.from("small"),
-  });
-  assert.deepEqual(inlineWrite, { created: true, revision: "r2" });
-
-  const begin = await ipcMain.handlers.get(CHANNELS.syncWriteBegin)(event, {
-    requestId: "sync-write-stream",
-    providerId: "com.example.sync",
-    key: "vault",
-    byteLength: 5,
-  });
-  assert.equal(typeof begin.transferId, "string");
-  await ipcMain.handlers.get(CHANNELS.syncWriteChunk)(event, {
-    requestId: "sync-write-stream",
-    transferId: begin.transferId,
-    sequence: 0,
-    chunk: Buffer.from("large"),
-  });
-  const committed = await ipcMain.handlers.get(CHANNELS.syncWriteCommit)(event, {
-    requestId: "sync-write-stream",
-    transferId: begin.transferId,
-  });
-  assert.deepEqual(committed, { created: true, revision: "r2" });
-  assert.equal(written.at(-1)?.preferStream, true);
-  assert.equal(written.at(-1)?.byteLength, 5);
-
-  const secret = await ipcMain.handlers.get(CHANNELS.syncPutSecret)(event, {
-    providerId: "com.example.sync",
-    key: "sync-credential",
-    value: "pw",
-  });
-  assert.deepEqual(secret, {
-    kind: "secret",
-    id: "sec-1",
-    key: "sync-credential",
-    pluginId: "com.example",
-    value: "pw",
-    created: true,
-  });
-});
-
-test("syncDeleteSecrets uses retained provider binding when contribution is missing", async () => {
-  const deleted = [];
-  const unbound = [];
-  const ipcMain = createIpcMain();
-  registerPluginBridge(ipcMain, {
-    manager: { async initialize() {} },
-    extensionProviderService: {
-      listProviders() {
-        return [];
-      },
-    },
-    secretStore: {
-      set() {
-        throw new Error("set should not run");
-      },
-      delete(pluginId, key) {
-        deleted.push([pluginId, key]);
-      },
-      deleteByKeyPrefix(pluginId, prefix) {
-        deleted.push([pluginId, `prefix:${prefix}`]);
-        return 2;
-      },
-      resolveSyncProviderPlugin(providerId) {
-        assert.equal(providerId, "com.example.sync");
-        return "com.example";
-      },
-      unbindSyncProviderPlugin(pluginId, providerId) {
-        unbound.push([pluginId, providerId]);
-      },
-    },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
-    isTrustedSender: () => true,
-  });
-  const event = { sender: { id: 99, once() {}, isDestroyed: () => false } };
-  const result = await ipcMain.handlers.get(CHANNELS.syncDeleteSecrets)(event, {
-    providerId: "com.example.sync",
-  });
-  assert.deepEqual(result, { deleted: 2 });
-  assert.deepEqual(deleted, [["com.example", "prefix:sync-credential"]]);
-  assert.deepEqual(unbound, [["com.example", "com.example.sync"]]);
+  const channels = [...ipcMain.handlers.keys()].filter((channel) => channel.startsWith("netcatty:plugins:sync-"));
+  assert.deepEqual(channels.sort(), [CHANNELS.syncSidecarsApply, CHANNELS.syncSidecarsCollect]);
+  assert.deepEqual(await ipcMain.handlers.get(CHANNELS.extensionProviders)(event, { kind: "sync" }), []);
+  await assert.rejects(ipcMain.handlers.get(CHANNELS.extensionInvoke)(event, {
+    kind: "sync", operation: "connect", requestId: "sync-1",
+  }), /unsupported sync provider/i);
 });
 
 test("missing OS vault does not block curated browsing and status exposes the limitation", async () => {

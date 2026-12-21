@@ -157,7 +157,7 @@ test('when the summary is too large, the session context points only to the curr
     const body = JSON.stringify(messages);
     assert.doesNotMatch(body, /Previous conversation summary|Tool output handles available|Compaction summary failed/);
     assert.ok(!body.includes(old.id) && !body.includes(result.trace.artifactHandleId));
-    assert.match(String(messages[0].content), /^\[Netcatty session context[\s\S]*tool_output_read/);
+    assert.match(String(messages[0].content), /^\[PiTTY session context[\s\S]*tool_output_read/);
     assert.equal(body.split(id).length, 2);
     assert.deepEqual(messages.slice(-latest.length), latest);
     assert.ok(computeTotalInputTokens({ ...budget, messages }) < computeCompactionThreshold(budget));

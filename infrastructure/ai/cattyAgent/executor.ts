@@ -140,7 +140,7 @@ export function createToolExecutor(
     if (!bridge) {
       return {
         toolCallId: toolCall.id,
-        content: 'Netcatty bridge is not available',
+        content: 'PiTTY bridge is not available',
         isError: true,
       };
     }

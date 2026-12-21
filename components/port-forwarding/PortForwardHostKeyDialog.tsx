@@ -1,4 +1,5 @@
 import React from "react";
+import { useI18n } from "../../application/i18n/I18nProvider";
 import type { KnownHost } from "../../domain/models";
 import { usePortForwardHostKeyVerification } from "../../application/state/usePortForwardHostKeyVerification";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
@@ -11,6 +12,7 @@ interface PortForwardHostKeyDialogProps {
 export const PortForwardHostKeyDialog: React.FC<PortForwardHostKeyDialogProps> = ({
   onAddKnownHost,
 }) => {
+  const { t } = useI18n();
   const {
     hostKeyVerification,
     rejectHostKeyVerification,
@@ -31,7 +33,7 @@ export const PortForwardHostKeyDialog: React.FC<PortForwardHostKeyDialogProps> =
         data-port-forward-host-key-dialog="true"
         hideCloseButton
       >
-        <DialogTitle className="sr-only">Confirm host key</DialogTitle>
+        <DialogTitle className="sr-only">{t("hostKey.confirmTitle")}</DialogTitle>
         {hostKeyVerification && (
           <TerminalHostKeyVerification
             hostKeyInfo={hostKeyVerification.hostKeyInfo}

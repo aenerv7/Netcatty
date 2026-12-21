@@ -22,7 +22,7 @@ const { fanoutSessionExit } = require("../terminalAttachRestore.cjs");
 // via `ctx`; `with (ctx)` exposes them as free identifiers.
 //
 // Unlike Mosh, the `et` client performs its own SSH bootstrap and ET protocol
-// handshake — Netcatty just spawns the bundled `et` binary as a PTY. Saved
+// handshake — PiTTY just spawns the bundled `et` binary as a PTY. Saved
 // credentials (password / passphrase / jump host) are injected into et's
 // internal ssh via a private ~/.ssh home + SSH_ASKPASS helper, since et drives
 // ssh itself rather than exposing the prompts for us to type into.
@@ -104,7 +104,7 @@ main();
 `;
 
     /**
-     * Resolve Netcatty's bundled `et` client. System `et` installs are
+     * Resolve PiTTY's bundled `et` client. System `et` installs are
      * intentionally ignored so dev, CI, and release builds exercise the same
      * binary (mirrors resolveBareMoshClient).
      */
@@ -334,7 +334,7 @@ main();
     }
 
     // ET's internal ssh is driven through SSH_ASKPASS, so secondary-factor
-    // prompts cannot be routed to Netcatty's renderer modal from this path.
+    // prompts cannot be routed to PiTTY's renderer modal from this path.
     function buildPreferredAuthentications({ authMethod, hasPassword = false, hasPublicKey = false }) {
       if (authMethod === "password") {
         return "password,keyboard-interactive";
@@ -421,7 +421,7 @@ main();
     function prepareEtSshEnvironment(sessionId, options) {
       const jumpHosts = Array.isArray(options.jumpHosts) ? options.jumpHosts : [];
       if (jumpHosts.length > 1) {
-        throw new Error("EternalTerminal currently supports at most one jump host in Netcatty.");
+        throw new Error("EternalTerminal currently supports at most one jump host in PiTTY.");
       }
 
       const tempDir = tempDirBridge.getTempFilePath(`et-ssh-home-${sessionId}`);
@@ -1147,7 +1147,7 @@ main();
      * @param {boolean} [execOpts.requireTrustedHost] When true, refuse unknown
      *   host keys (StrictHostKeyChecking=yes) using system + vault known_hosts
      *   instead of accept-new. Used for background stats/distro probes.
-     * @param {Array} [execOpts.knownHosts] Netcatty vault known hosts to merge
+     * @param {Array} [execOpts.knownHosts] PiTTY vault known hosts to merge
      *   into the strict known_hosts file (defaults to session.etStatsAuth).
      */
     function execOnEtSession(session, command, timeoutMs = 5000, execOpts = {}) {
@@ -1229,7 +1229,7 @@ main();
     }
 
     /**
-     * Start an EternalTerminal session using Netcatty's bundled `et` client.
+     * Start an EternalTerminal session using PiTTY's bundled `et` client.
      */
     async function startEtSession(event, options) {
       const sessionId =

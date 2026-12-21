@@ -26,16 +26,17 @@ export function reportSftpUploadResults({
   successMessage,
   targetPath,
 }: ReportSftpUploadResultsOptions): void {
+  const title = t("terminal.layer.sftp");
   const withTargetPath = (message: string): string => (
     targetPath ? `${message} (${targetPath})` : message
   );
   for (const result of results) {
     if (result.success && result.warning) {
-      (toast.warning ?? toast.info)(result.warning, "SFTP");
+      (toast.warning ?? toast.info)(result.warning, title);
     }
   }
   if (results.some((result) => result.cancelled)) {
-    toast.info(t("sftp.upload.cancelled"), "SFTP");
+    toast.info(t("sftp.upload.cancelled"), title);
     return;
   }
 
@@ -47,7 +48,7 @@ export function reportSftpUploadResults({
       const errorMsg = item.error ? ` - ${item.error}` : "";
       toast.error(
         `${t("sftp.error.uploadFailed")}: ${item.fileName || t("sftp.upload")}${errorMsg}`,
-        "SFTP",
+        title,
       );
     }
     // Also mention partial success when some files made it.
@@ -56,7 +57,7 @@ export function reportSftpUploadResults({
         withTargetPath(
           t("sftp.upload.partialSuccess", { success: succeeded.length, failed: failed.length }),
         ),
-        "SFTP",
+        title,
       );
     }
     return;
@@ -64,17 +65,17 @@ export function reportSftpUploadResults({
 
   if (succeeded.length === 0) {
     // Empty drop / no uploadable files — not a green "success".
-    toast.info(t("sftp.upload.noFiles"), "SFTP");
+    toast.info(t("sftp.upload.noFiles"), title);
     return;
   }
 
   if (successMessage) {
-    toast.success(withTargetPath(successMessage), "SFTP");
+    toast.success(withTargetPath(successMessage), title);
     return;
   }
 
   const message = succeeded.length === 1
     ? `${t("sftp.upload")}: ${succeeded[0]?.fileName ?? ""}`
     : `${t("sftp.uploadFiles")}: ${succeeded.length}`;
-  toast.success(withTargetPath(message), "SFTP");
+  toast.success(withTargetPath(message), title);
 }

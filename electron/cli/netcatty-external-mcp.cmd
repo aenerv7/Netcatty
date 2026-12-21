@@ -6,8 +6,8 @@ set "SERVER_SCRIPT=%SCRIPT_DIR%..\mcp\netcatty-external-mcp-server.cjs"
 set "APP_EXE="
 
 if defined NETCATTY_CLI_ELECTRON_EXEC_PATH if exist "%NETCATTY_CLI_ELECTRON_EXEC_PATH%" set "APP_EXE=%NETCATTY_CLI_ELECTRON_EXEC_PATH%"
-if not defined APP_EXE if exist "%SCRIPT_DIR%..\..\..\..\Netcatty.exe" set "APP_EXE=%SCRIPT_DIR%..\..\..\..\Netcatty.exe"
-if not defined APP_EXE if exist "%SCRIPT_DIR%..\..\..\..\netcatty.exe" set "APP_EXE=%SCRIPT_DIR%..\..\..\..\netcatty.exe"
+if not defined APP_EXE if exist "%SCRIPT_DIR%..\..\..\..\PiTTY.exe" set "APP_EXE=%SCRIPT_DIR%..\..\..\..\PiTTY.exe"
+if not defined APP_EXE if exist "%SCRIPT_DIR%..\..\..\..\pitty.exe" set "APP_EXE=%SCRIPT_DIR%..\..\..\..\pitty.exe"
 
 if defined APP_EXE (
   set "ELECTRON_RUN_AS_NODE=1"
@@ -21,7 +21,7 @@ if not errorlevel 1 (
   goto :runtime_exit
 )
 
-echo Failed to locate the bundled Netcatty runtime for netcatty-external-mcp. 1>&2
+echo Failed to locate the bundled PiTTY runtime for netcatty-external-mcp. 1>&2
 exit /b 1
 
 :runtime_exit

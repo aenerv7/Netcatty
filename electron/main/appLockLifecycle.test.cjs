@@ -233,6 +233,18 @@ test("handleActivateWithMainWindow refuses crashed main windows so activate can 
   assert.deepEqual(calls, ["destroy"]);
 });
 
+test("native quit always enters shutdown and never backgrounds the app", async () => {
+  const calls = [];
+  const options = {
+    event: { preventDefault() { calls.push("prevent"); } },
+    backgroundOnQuit() { assert.fail("Quit must not consult a background preference"); },
+    commitQuit() { calls.push("shutdown"); },
+  };
+  await handleBeforeQuit(options);
+  await handleBeforeQuit({ ...options, quitConfirmed: true });
+  assert.deepEqual(calls, ["prevent", "shutdown"]);
+});
+
 test("handleBeforeQuit commits quit after clean dirty-editor check and locks background", async () => {
   const calls = [];
   const mainWindow = {

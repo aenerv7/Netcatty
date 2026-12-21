@@ -72,7 +72,7 @@ export async function prepareConvergentSyncMigration(
     CloudProvider,
     ReturnType<CloudSyncManager['getProviderConnection']>,
   ]>)
-    .filter(([, connection]) => isProviderReadyForSync(connection))
+    .filter(([provider, connection]) => isProviderReadyForSync(connection, provider))
     .map(([provider]) => provider)
     .sort();
   const baselineByProvider = new Map<CloudProvider, SyncPayload | null>();

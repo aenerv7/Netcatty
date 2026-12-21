@@ -5,59 +5,31 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
-test("release notes include Arch pacman downloads for x64 and arm64", (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-release-note-"));
+function generateNotes(t, tag) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pitty-release-note-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-
   const script = path.join(__dirname, "..", ".github", "scripts", "generate-release-note.js");
   execFileSync(process.execPath, [script], {
     cwd: tmp,
-    env: {
-      ...process.env,
-      VERSION: "1.2.3",
-      GITHUB_REF_NAME: "v1.2.3",
-      GITHUB_REPOSITORY: "binaricat/Netcatty",
-      GITHUB_SHA: "0123456789abcdef",
-    },
+    env: { ...process.env, GITHUB_REF_NAME: tag, GITHUB_REPOSITORY: "aenerv7/PiTTY" },
     stdio: "pipe",
   });
+  return fs.readFileSync(path.join(tmp, "release_notes.md"), "utf8");
+}
 
-  const notes = fs.readFileSync(path.join(tmp, "release_notes.md"), "utf8");
-  assert.match(notes, /ArchPackage x64/);
-  assert.match(notes, /ArchPackage arm64/);
-  assert.match(
-    notes,
-    /https:\/\/github\.com\/binaricat\/Netcatty\/releases\/download\/v1\.2\.3\/Netcatty-1\.2\.3-linux-x64\.pacman/,
-  );
-  assert.match(
-    notes,
-    /https:\/\/github\.com\/binaricat\/Netcatty\/releases\/download\/v1\.2\.3\/Netcatty-1\.2\.3-linux-aarch64\.pacman/,
-  );
-  assert.match(notes, /Code signing policy/);
-  assert.doesNotMatch(notes, /Release Highlights/);
-  assert.match(
-    notes,
-    /Free code signing provided by SignPath\.io, certificate by SignPath Foundation/,
-  );
-  assert.match(
-    notes,
-    /https:\/\/github\.com\/binaricat\/Netcatty\/blob\/v1\.2\.3\/CODE_SIGNING_POLICY\.md/,
-  );
+test("release notes link only to the two PiTTY installers", (t) => {
+  const notes = generateNotes(t, "v1.2.3");
+  const base = "https://github.com/aenerv7/PiTTY/releases/download/v1.2.3";
+  assert.deepEqual(notes.match(/https:\/\/github\.com\/[^)\s]+/g).sort(), [
+    `${base}/PiTTY-1.2.3-mac-arm64.dmg`,
+    `${base}/PiTTY-1.2.3-win-x64.exe`,
+  ]);
+  assert.doesNotMatch(notes, /Netcatty|SignPath|Intel|Linux|Release Highlights/);
 });
 
-test("release-specific highlights precede downloads without replacing generated metadata", (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-release-note-"));
-  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-  const script = path.join(__dirname, "..", ".github", "scripts", "generate-release-note.js");
+test("release-specific highlights precede downloads", (t) => {
   const highlights = fs.readFileSync(path.join(__dirname, "..", ".github", "release-notes", "v1.1.84.md"), "utf8").trim();
-  execFileSync(process.execPath, [script], {
-    cwd: tmp,
-    env: { ...process.env, VERSION: "1.1.84", GITHUB_REF_NAME: "v1.1.84", GITHUB_REPOSITORY: "binaricat/Netcatty" },
-    stdio: "pipe",
-  });
-  const notes = fs.readFileSync(path.join(tmp, "release_notes.md"), "utf8");
-  assert.ok(notes.startsWith(`${highlights}\n\n## Download based on your OS:`));
-  assert.match(notes, /releases\/download\/v1\.1\.84\/Netcatty-1\.1\.84-win-x64\.exe/);
-  assert.match(notes, /blob\/v1\.1\.84\/CODE_SIGNING_POLICY\.md/);
-  assert.equal(notes.match(/## ✨ Release Highlights/g).length, 1);
+  const notes = generateNotes(t, "v1.1.84");
+  assert.ok(notes.startsWith(`${highlights}\n\n## Downloads`));
+  assert.match(notes, /releases\/download\/v1\.1\.84\/PiTTY-1\.1\.84-win-x64\.exe/);
 });

@@ -30,7 +30,7 @@
 
 普通 `powershell.exe`／`pwsh.exe` 交互启动接受 `-NoLogo`、`-NoProfile`、`-NoExit`。其余启动方式沿用用户原始参数，并显示集成状态。
 
-启动脚本由 Netcatty 管理的临时目录承载，使用 BOM UTF-8 兼容 PowerShell 5.1。加载遵循当前执行策略，profile、PSReadLine、PATH 和原 prompt 继续由用户环境管理。脚本在会话生命周期结束时清理。
+启动脚本由 PiTTY 管理的临时目录承载，使用 BOM UTF-8 兼容 PowerShell 5.1。加载遵循当前执行策略，profile、PSReadLine、PATH 和原 prompt 继续由用户环境管理。脚本在会话生命周期结束时清理。
 
 原 prompt 包装器读取 runspace 的 `CurrentLocation.ProviderPath`，保留 prompt 的命令状态和 `LASTEXITCODE`。FileSystem 位置形成原生目录报告；Registry／Environment 等 provider 清空旧文件系统位置和菜单，恢复 FileSystem 时重新建立状态。
 

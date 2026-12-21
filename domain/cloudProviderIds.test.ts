@@ -17,12 +17,12 @@ describe('cloudProviderIds', () => {
     }
   });
 
-  it('accepts namespaced plugin provider IDs without coercing them to built-ins', () => {
+  it('retains legacy storage keys without allowing plugin providers', () => {
     const id = 'com.example.backup.sync';
     assert.equal(isPluginCloudProviderId(id), true);
     assert.equal(isBuiltinCloudProvider(id), false);
     assert.equal(providerConnectionStorageKey(id), `netcatty_provider_plugin_v1:${id}`);
-    assert.equal(assertCloudProviderId(id), id);
+    assert.throws(() => assertCloudProviderId(id), /unsupported/i);
   });
 
   it('rejects empty or NUL-containing provider IDs', () => {

@@ -967,7 +967,7 @@ async function inspectRemoteRecoveryEntry(sftp, targetPath) {
     return await lstatAsync(sftp, targetPath);
   } catch (error) {
     // Some SFTP v3 servers expose lstat but reject the request at runtime.
-    // A Netcatty-created recovery artifact is always a regular file, so stat
+    // A PiTTY-created recovery artifact is always a regular file, so stat
     // remains a safe compatibility fallback for this narrow inspection.
     if (typeof sftp?.lstat === "function" && isRemoteUnsupportedError(error)) {
       return statAsync(sftp, targetPath);

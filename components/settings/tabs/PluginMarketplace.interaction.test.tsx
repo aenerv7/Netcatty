@@ -204,7 +204,7 @@ test('installing shows a spinner, same-version install hides Install and toggles
 });
 
 test('a mirror cannot claim another source installation or offer cross-source replacement', () => {
-  const mirror = { id: 'third-party:mirror', kind: 'third-party' as const, name: 'Netcatty', origin: 'https://mirror.example.com' };
+  const mirror = { id: 'third-party:mirror', kind: 'third-party' as const, name: 'PiTTY', origin: 'https://mirror.example.com' };
   const existing = { id: entries[0].id, activeVersion: '1.0.0', enabled: true, source: { id: 'official', kind: 'official', name: 'Official', origin: 'https://plugins.netcatty.app' } } as NetcattyInstalledPlugin;
   const list = renderToStaticMarkup(<I18nProvider locale="en"><PluginMarketplaceContent catalog={catalog}
     marketSource={mirror} selected={null} onSelect={() => {}} installed={[existing]} /></I18nProvider>);
@@ -218,8 +218,8 @@ test('a mirror cannot claim another source installation or offer cross-source re
 });
 
 test('catalog search matches name, author and description without case sensitivity', () => {
-  const sample = [{ id: 'a', name: 'Starter', author: 'Netcatty', description: 'Local greeting' }] as NetcattyPluginCatalogEntry[];
-  for (const query of ['starter', 'NETCATTY', ' greeting ']) assert.equal(filterPluginCatalog(sample, query).length, 1);
+  const sample = [{ id: 'a', name: 'Starter', author: 'PiTTY', description: 'Local greeting' }] as NetcattyPluginCatalogEntry[];
+  for (const query of ['starter', 'PITTY', ' greeting ']) assert.equal(filterPluginCatalog(sample, query).length, 1);
   assert.equal(filterPluginCatalog(sample, 'unrelated').length, 0);
   assert.equal(filterPluginCatalog(sample, '').length, 1);
 });

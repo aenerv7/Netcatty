@@ -2,7 +2,7 @@
 
 Packed downloads reduce the per-file transfer overhead when a remote folder
 contains many small files. The remote server streams a tar archive over SSH;
-Netcatty receives and validates it, then restores the selected files and folders
+PiTTY receives and validates it, then restores the selected files and folders
 inside the local destination. The server never creates an archive file.
 
 ## Usage
@@ -23,7 +23,7 @@ resume; after a failure or cancellation, start a new download from the selection
 They continue running during the close/quit confirmation; cancelling that prompt
 does not restart or expand the selected download.
 
-If any selected name already exists in the destination, Netcatty offers to
+If any selected name already exists in the destination, PiTTY offers to
 choose another destination folder or cancel. Packed downloads do not silently
 replace or merge existing files.
 
@@ -35,7 +35,7 @@ uses this temporary transfer format and restores the original layout locally.
 
 Packed downloads currently run on macOS and Linux clients. The connection must
 allow an SSH command channel and the server must support streaming tar output
-(`tar -cf -`). Netcatty uses gzip compression when `tar -czf -` is available;
+(`tar -cf -`). PiTTY uses gzip compression when `tar -czf -` is available;
 otherwise it can stream an uncompressed tar archive. Compatibility is checked
 on the connected server rather than inferred from its Linux distribution.
 
@@ -56,14 +56,14 @@ that could escape the selected content are rejected.
 
 ## Local staging and cleanup
 
-Netcatty keeps the received archive and extracted contents in a private workspace
+PiTTY keeps the received archive and extracted contents in a private workspace
 inside its managed temporary directory, including a custom location selected in
 **Settings > System**. Temporary-directory usage includes these files. Cleanup
 skips workspaces owned by a running transfer process.
 
 The temporary disk needs room for both the received archive and its extracted
 contents. If the destination is on the same filesystem, validated folders are
-published with a rename. On another filesystem, Netcatty copies the validated
+published with a rename. On another filesystem, PiTTY copies the validated
 contents into exclusively reserved final paths; those paths can be visible while
 copying. A failed or cancelled copy removes only the unchanged entries created by
 that operation and preserves any concurrently added files.

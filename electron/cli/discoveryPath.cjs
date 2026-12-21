@@ -5,7 +5,7 @@ const path = require("node:path");
 const CLI_STATE_DIR_NAME = "netcatty-tool-cli";
 const TOOL_CLI_DISCOVERY_ENV_VAR = "NETCATTY_TOOL_CLI_DISCOVERY_FILE";
 const TOOL_CLI_CHAT_SESSION_ENV_VAR = "NETCATTY_CLI_CHAT_SESSION_ID";
-const FALLBACK_APP_DATA_DIR_NAME = "netcatty";
+const FALLBACK_APP_DATA_DIR_NAME = "PiTTY";
 
 function toUnpackedAsarPath(filePath) {
   return filePath.replace(/app\.asar([\\/])/, "app.asar.unpacked$1");

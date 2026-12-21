@@ -2,6 +2,7 @@
 import {
   SYNC_CONSTANTS,
   SYNC_STORAGE_KEYS,
+  BUILTIN_CLOUD_PROVIDERS,
   isProviderReadyForSync,
 } from '../../../domain/sync';
 import { version as appVersion } from '../../../package.json';
@@ -36,7 +37,6 @@ import type {
   SyncPayload,
   SyncResult,
 } from '../../../domain/sync';
-// CloudProvider used when clearing dynamic plugin-provider bases/anchors.
 import {
   decryptLocalStorageValue,
   encryptLocalStorageValue,
@@ -465,7 +465,7 @@ export async function syncAllProvidersImpl(this: any,
       for (const [provider, connection] of Object.entries(
         this.state.providers as Record<CloudProvider, ProviderConnection>,
       )) {
-        if (!isProviderReadyForSync(connection)) continue;
+        if (!isProviderReadyForSync(connection, provider)) continue;
         results.set(provider as CloudProvider, {
           success: false,
           provider: provider as CloudProvider,
@@ -496,7 +496,7 @@ export async function syncAllProvidersImpl(this: any,
       this.state.providers as Record<CloudProvider, ProviderConnection>,
     )
       .filter(([provider, connection]) => {
-        if (!isProviderReadyForSync(connection)) return false;
+        if (!isProviderReadyForSync(connection, provider)) return false;
         if (connection.status === 'error') {
           this.state.providers[provider as CloudProvider].status = 'connected';
           this.state.providers[provider as CloudProvider].error = undefined;
@@ -1390,18 +1390,7 @@ export function clearSyncBaseImpl(this: any): Promise<void> {
       idbKeys.add(defaultSnapshotsKey);
       this.removeFromStorage(defaultSnapshotsKey);
     }
-    const providers = new Set<CloudProvider>([
-      'github', 'google', 'onedrive', 'webdav', 's3',
-    ]);
-    for (const id of Object.keys(this.state?.providers ?? {})) {
-      providers.add(id as CloudProvider);
-    }
-    if (typeof this.listRegisteredPluginProviderIds === 'function') {
-      for (const id of this.listRegisteredPluginProviderIds()) {
-        providers.add(id as CloudProvider);
-      }
-    }
-    for (const p of providers) {
+    for (const p of BUILTIN_CLOUD_PROVIDERS) {
       const baseKey = this.syncBaseKey(p);
       idbKeys.add(baseKey);
       this.removeFromStorage(baseKey);

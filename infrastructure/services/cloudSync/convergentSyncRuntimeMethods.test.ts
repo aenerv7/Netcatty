@@ -256,13 +256,13 @@ for (const overrideShrink of [false, true]) {
       const chats = Array.from({ length: 46 }, (_, index) => ({ ...chatSession(['message']), id: `chat-${index}` }));
       const local = { ...payload('base'), aiSessions: chats };
       const state = createConvergentSyncStateFromPayload(local, 'seed', NOW);
-      const github = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions: chats.slice(0, 7) })));
+      const s3 = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions: chats.slice(0, 7) })));
       const baseline: ConvergentProviderBaselineV2 = {
-        schemaVersion: 2, provider: 'github', remoteVersion: 1, remoteUpdatedAt: NOW,
+        schemaVersion: 2, provider: 's3', remoteVersion: 1, remoteUpdatedAt: NOW,
         remoteDeviceId: 'remote', materializedPayload: local, state,
       };
-      const baselines = { github: baseline };
-      const subject = manager(state, { github }, baselines);
+      const baselines = { s3: baseline };
+      const subject = manager(state, { s3 }, baselines);
       const savedBaselines: ConvergentProviderBaselineV2[] = [];
       const saveBaseline = subject.saveConvergentProviderBaseline;
       subject.saveConvergentProviderBaseline = async (saved) => {
@@ -274,7 +274,7 @@ for (const overrideShrink of [false, true]) {
         overrideShrink, now: () => NOW + 10, jitter: async () => {},
         applyPayload: async (_incoming, commit) => { applied = true; await commit(); },
       });
-      const result = results.get('github');
+      const result = results.get('s3');
       if (overrideShrink) {
         assert.equal(result?.success, true);
         assert.equal(applied, true);
@@ -285,10 +285,10 @@ for (const overrideShrink of [false, true]) {
         assert.equal(result?.finding?.entityType, 'aiSessions');
         assert.equal(result?.finding?.reason, 'large-shrink');
         assert.equal(subject.state.syncState, 'BLOCKED');
-        assert.equal(github.uploads, 0);
+        assert.equal(s3.uploads, 0);
         assert.equal(applied, false);
         assert.deepEqual(savedBaselines, []);
-        assert.equal(baselines.github, baseline);
+        assert.equal(baselines.s3, baseline);
       }
     } finally { encryption.restore(); }
   });
@@ -300,22 +300,22 @@ test('chat-only convergent changes merge both transcripts, apply them, and remai
     const basePayload = payload('base');
     const state = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
     const remoteChats = [chatSession(['first', 'remote'], NOW + 2)];
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions: remoteChats })));
-    const subject = manager(state, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions: remoteChats })));
+    const subject = manager(state, { s3 });
     const local = { ...basePayload, aiSessions: [chatSession(['first', 'local'], NOW + 1)] };
     let applied: SyncPayload | undefined;
     const results = await syncConvergentProvidersUnlockedImpl.call(subject, local, {
       now: () => NOW + 10, jitter: async () => {},
       applyPayload: async (incoming, commit) => { applied = incoming; await commit(); },
     });
-    assert.equal(results.get('github')?.success, true);
+    assert.equal(results.get('s3')?.success, true);
     assert.deepEqual(new Set(applied?.aiSessions?.[0].messages.map((message) => message.id)), new Set(['first', 'local', 'remote']));
-    const uploaded = await EncryptionService.decryptPayload(github.remote!, 'pw');
+    const uploaded = await EncryptionService.decryptPayload(s3.remote!, 'pw');
     assert.deepEqual(uploaded.aiSessions, applied?.aiSessions);
     assert.equal(uploaded.convergentSync?.state.collections.aiSessions, undefined, 'chats must not add an incompatible vault collection');
-    assert.equal(github.uploads, 1);
+    assert.equal(s3.uploads, 1);
     await syncConvergentProvidersUnlockedImpl.call(subject, applied!, { now: () => NOW + 20, jitter: async () => {}, applyPayload: applyAndCommit });
-    assert.equal(github.uploads, 1);
+    assert.equal(s3.uploads, 1);
   } finally { encryption.restore(); }
 });
 
@@ -324,17 +324,17 @@ test('convergent verification rejects an upload whose chat history was dropped',
   try {
     const local = { ...payload('base'), aiSessions: [chatSession(['local'])] };
     const state = createConvergentSyncStateFromPayload(local, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW })));
-    github.afterUpload = (file, transport) => {
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW })));
+    s3.afterUpload = (file, transport) => {
       const uploaded = encryption.payloads.get(file.payload)!;
       transport.remote = encryption.register({ ...uploaded, aiSessions: [] }, file.meta.version);
     };
-    const subject = manager(state, { github });
+    const subject = manager(state, { s3 });
     const results = await syncConvergentProvidersUnlockedImpl.call(subject, local, {
       now: () => NOW + 10, jitter: async () => {}, applyPayload: applyAndCommit,
     });
-    assert.equal(results.get('github')?.success, false);
-    assert.match(results.get('github')?.error ?? '', /expected chat history/);
+    assert.equal(results.get('s3')?.success, false);
+    assert.match(results.get('s3')?.error ?? '', /expected chat history/);
   } finally { encryption.restore(); }
 });
 
@@ -349,16 +349,16 @@ test('convergent downgrade retains cloud chats for an opted-out local device', a
     const local = payload('base');
     const state = createConvergentSyncStateFromPayload(local, 'seed', NOW);
     const aiSessions = [chatSession(['remote'])];
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions })));
-    const subject = manager(state, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(state, { syncedAt: NOW, aiSessions })));
+    const subject = manager(state, { s3 });
     let applied: SyncPayload | undefined;
     const results = await downgradeConvergentSyncImpl.call(subject, true, () => local, async (incoming, commit) => {
       applied = incoming;
       await commit();
     });
-    assert.equal(results.get('github')?.success, true);
+    assert.equal(results.get('s3')?.success, true);
     assert.deepEqual(applied?.aiSessions, aiSessions);
-    const uploaded = await EncryptionService.decryptPayload(github.remote!, 'pw');
+    const uploaded = await EncryptionService.decryptPayload(s3.remote!, 'pw');
     assert.deepEqual(uploaded.aiSessions, aiSessions);
     assert.equal(uploaded.convergentSync, undefined);
     assert.deepEqual(subject.legacyCommits[0].payload.aiSessions, aiSessions);
@@ -377,25 +377,25 @@ for (const uploadFails of [false, true]) {
       const state = createConvergentSyncStateFromPayload(local, 'seed', NOW);
       const remotePayload = { ...local, hosts: [{ ...local.hosts[0], label: 'Remote edit' }] };
       const deleted = remoteState(state, local, remotePayload, 'remote-device', NOW + 1);
-      const github = adapter(encryption.register(withConvergentSyncEnvelope(deleted, { syncedAt: NOW + 1 })));
-      github.failUpload = uploadFails;
-      const subject = manager(state, { github });
+      const s3 = adapter(encryption.register(withConvergentSyncEnvelope(deleted, { syncedAt: NOW + 1 })));
+      s3.failUpload = uploadFails;
+      const subject = manager(state, { s3 });
       subject.state.syncStrategy = 'smartMergePreserve';
       let applied: SyncPayload | undefined;
       const results = await syncConvergentProvidersUnlockedImpl.call(subject, local, {
         now: () => NOW + 10, jitter: async () => {},
         applyPayload: async (incoming, commit) => { applied = incoming; await commit(); },
       });
-      assert.equal(results.get('github')?.success, !uploadFails);
+      assert.equal(results.get('s3')?.success, !uploadFails);
       assert.deepEqual(applied?.hosts.map((host) => host.id).sort(), ['host-0', 'host-1']);
       assert.equal(applied?.hosts[0].label, 'Remote edit');
       const persisted = materializeSyncPayloadFromConvergentState(subject.persisted.at(-1)!, { syncedAt: NOW });
       assert.deepEqual(persisted.hosts, applied?.hosts, 'the durable replica must match the protected local apply');
       if (!uploadFails) {
-        const uploaded = await EncryptionService.decryptPayload(github.remote!, 'pw');
+        const uploaded = await EncryptionService.decryptPayload(s3.remote!, 'pw');
         assert.deepEqual(uploaded.hosts, applied?.hosts);
         await syncConvergentProvidersUnlockedImpl.call(subject, applied!, { now: () => NOW + 20, jitter: async () => {}, applyPayload: applyAndCommit });
-        assert.equal(github.uploads, 1);
+        assert.equal(s3.uploads, 1);
       }
     } finally { encryption.restore(); }
   });
@@ -406,14 +406,14 @@ test('unordered provider join preserves independent offline edits and persists b
   try {
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const githubState = remoteState(base, basePayload, payload('github-label'), 'github-device', NOW + 1);
-    const googleState = remoteState(base, basePayload, payload('base', 'ubuntu'), 'google-device', NOW + 2);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(githubState, { syncedAt: NOW }), 2, 'github-device'));
-    const google = adapter(encryption.register(withConvergentSyncEnvelope(googleState, { syncedAt: NOW }), 2, 'google-device'));
-    const subject = manager(base, { github, google });
+    const s3State = remoteState(base, basePayload, payload('s3-label'), 's3-device', NOW + 1);
+    const webdavState = remoteState(base, basePayload, payload('base', 'ubuntu'), 'webdav-device', NOW + 2);
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(s3State, { syncedAt: NOW }), 2, 's3-device'));
+    const webdav = adapter(encryption.register(withConvergentSyncEnvelope(webdavState, { syncedAt: NOW }), 2, 'webdav-device'));
+    const subject = manager(base, { s3, webdav });
     let persistedBeforeUpload = false;
-    const originalUpload = github.upload.bind(github);
-    github.upload = async (file) => {
+    const originalUpload = s3.upload.bind(s3);
+    s3.upload = async (file) => {
       persistedBeforeUpload = subject.persisted.length > 0;
       return originalUpload(file);
     };
@@ -425,11 +425,11 @@ test('unordered provider join preserves independent offline edits and persists b
     );
 
     assert.equal(persistedBeforeUpload, true);
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('google')?.success, true);
-    assert.equal(results.get('github')?.mergedPayloadApplied, true);
-    const merged = results.get('github')?.mergedPayload;
-    assert.equal(merged?.hosts[0]?.label, 'github-label');
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('webdav')?.success, true);
+    assert.equal(results.get('s3')?.mergedPayloadApplied, true);
+    const merged = results.get('s3')?.mergedPayload;
+    assert.equal(merged?.hosts[0]?.label, 's3-label');
     assert.equal(merged?.hosts[0]?.username, 'ubuntu');
     assert.equal(subject.state.convergentConflicts.length, 0);
   } finally {
@@ -449,12 +449,12 @@ test('a failed protected merged apply leaves the durable replica aligned with lo
       'remote-device',
       NOW + 1,
     );
-    const github = adapter(encryption.register(
+    const s3 = adapter(encryption.register(
       withConvergentSyncEnvelope(remote, { syncedAt: NOW + 1 }),
       2,
       'remote-device',
     ));
-    const subject = manager(base, { github });
+    const subject = manager(base, { s3 });
 
     await assert.rejects(
       () => syncConvergentProvidersUnlockedImpl.call(
@@ -476,7 +476,7 @@ test('a failed protected merged apply leaves the durable replica aligned with lo
       { syncedAt: NOW },
     );
     assert.equal(durable.hosts[0]?.username, 'root');
-    assert.equal(github.uploads, 0);
+    assert.equal(s3.uploads, 0);
     assert.equal(subject.state.syncState, 'ERROR');
     assert.equal(subject.state.pendingLocalSync, true);
   } finally {
@@ -489,12 +489,12 @@ test('an unchanged convergent check verifies without uploading or returning a pa
   try {
     const localPayload = payload('unchanged');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(
+    const s3 = adapter(encryption.register(
       withConvergentSyncEnvelope(base, { syncedAt: NOW }),
       3,
-      'github-device',
+      's3-device',
     ));
-    const subject = manager(base, { github });
+    const subject = manager(base, { s3 });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -502,10 +502,10 @@ test('an unchanged convergent check verifies without uploading or returning a pa
       { jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('github')?.mergedPayload, undefined);
-    assert.equal(github.uploads, 0);
-    assert.equal(github.remote?.meta.version, 3);
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('s3')?.mergedPayload, undefined);
+    assert.equal(s3.uploads, 0);
+    assert.equal(s3.remote?.meta.version, 3);
   } finally {
     encryption.restore();
   }
@@ -525,20 +525,20 @@ test('recovery preview joins providers without persisting or uploading state', a
     });
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const githubState = remoteState(base, basePayload, payload('remote-label'), 'github-device', NOW + 1);
-    const googleState = remoteState(base, basePayload, payload('base', 'remote-user'), 'google-device', NOW + 2);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(githubState, { syncedAt: NOW, aiSessions: [chatSession(['github'])] }), 2));
-    const google = adapter(encryption.register(withConvergentSyncEnvelope(googleState, { syncedAt: NOW, aiSessions: [chatSession(['google'], NOW + 1)] }), 2));
-    const subject = manager(base, { github, google });
+    const s3State = remoteState(base, basePayload, payload('remote-label'), 's3-device', NOW + 1);
+    const webdavState = remoteState(base, basePayload, payload('base', 'remote-user'), 'webdav-device', NOW + 2);
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(s3State, { syncedAt: NOW, aiSessions: [chatSession(['s3'])] }), 2));
+    const webdav = adapter(encryption.register(withConvergentSyncEnvelope(webdavState, { syncedAt: NOW, aiSessions: [chatSession(['webdav'], NOW + 1)] }), 2));
+    const subject = manager(base, { s3, webdav });
 
     const preview = await previewConvergentRecoveryImpl.call(subject);
 
     assert.equal(preview?.hosts[0]?.label, 'remote-label');
     assert.equal(preview?.hosts[0]?.username, 'remote-user');
-    assert.deepEqual(new Set(preview?.aiSessions?.[0].messages.map((message) => message.id)), new Set(['github', 'google']));
+    assert.deepEqual(new Set(preview?.aiSessions?.[0].messages.map((message) => message.id)), new Set(['s3', 'webdav']));
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
-    assert.equal(google.uploads, 0);
+    assert.equal(s3.uploads, 0);
+    assert.equal(webdav.uploads, 0);
     assert.equal(subject.events.length, 0);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
@@ -552,10 +552,10 @@ test('a concurrent provider write discovered during verification is rejoined and
   try {
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'github-device'));
-    const google = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'google-device'));
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 's3-device'));
+    const webdav = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'webdav-device'));
     let injected = false;
-    github.afterUpload = (file, target) => {
+    s3.afterUpload = (file, target) => {
       if (injected) return;
       injected = true;
       const outgoing = encryption.payloads.get(file.payload)!;
@@ -574,7 +574,7 @@ test('a concurrent provider write discovered during verification is rejoined and
         'racing-device',
       );
     };
-    const subject = manager(base, { github, google });
+    const subject = manager(base, { s3, webdav });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -582,18 +582,18 @@ test('a concurrent provider write discovered during verification is rejoined and
       { jitter: async () => {}, now: () => NOW + 30, applyPayload: applyAndCommit },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('google')?.success, true);
-    assert.equal(results.get('google')?.mergedPayload?.hosts[0]?.label, 'provider-race');
-    assert.ok(google.uploads >= 2, 'the concurrent write should trigger another propagation round');
-    const githubPayload = await EncryptionService.decryptPayload(github.remote!, 'pw');
-    const googlePayload = await EncryptionService.decryptPayload(google.remote!, 'pw');
-    const githubFinal = validateConvergentSyncPayload(github.remote!.meta, githubPayload)!;
-    const googleFinal = validateConvergentSyncPayload(google.remote!.meta, googlePayload)!;
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('webdav')?.success, true);
+    assert.equal(results.get('webdav')?.mergedPayload?.hosts[0]?.label, 'provider-race');
+    assert.ok(webdav.uploads >= 2, 'the concurrent write should trigger another propagation round');
+    const s3Payload = await EncryptionService.decryptPayload(s3.remote!, 'pw');
+    const webdavPayload = await EncryptionService.decryptPayload(webdav.remote!, 'pw');
+    const s3Final = validateConvergentSyncPayload(s3.remote!.meta, s3Payload)!;
+    const webdavFinal = validateConvergentSyncPayload(webdav.remote!.meta, webdavPayload)!;
     assert.equal(
       cloudSyncPayloadsEqual(
-        materializeSyncPayloadFromConvergentState(githubFinal, { syncedAt: NOW }),
-        materializeSyncPayloadFromConvergentState(googleFinal, { syncedAt: NOW }),
+        materializeSyncPayloadFromConvergentState(s3Final, { syncedAt: NOW }),
+        materializeSyncPayloadFromConvergentState(webdavFinal, { syncedAt: NOW }),
       ),
       true,
     );
@@ -607,10 +607,10 @@ test('a failed provider does not roll back a provider that verified successfully
   try {
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1));
-    const google = adapter(null);
-    google.failDownload = true;
-    const subject = manager(base, { github, google });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1));
+    const webdav = adapter(null);
+    webdav.failDownload = true;
+    const subject = manager(base, { s3, webdav });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -618,8 +618,8 @@ test('a failed provider does not roll back a provider that verified successfully
       { jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('google')?.success, false);
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('webdav')?.success, false);
     assert.equal(subject.state.syncState, 'IDLE');
     assert.equal(subject.state.pendingLocalSync, true);
   } finally {
@@ -640,13 +640,13 @@ test('total upload failure keeps downloaded remote edits out of the durable loca
       'remote-device',
       NOW + 1,
     );
-    const github = adapter(encryption.register(
+    const s3 = adapter(encryption.register(
       withConvergentSyncEnvelope(remote, { syncedAt: NOW + 1 }),
       2,
       'remote-device',
     ));
-    github.failUpload = true;
-    const subject = manager(base, { github });
+    s3.failUpload = true;
+    const subject = manager(base, { s3 });
 
     const failed = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -654,7 +654,7 @@ test('total upload failure keeps downloaded remote edits out of the durable loca
       { maxRounds: 1, jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(failed.get('github')?.success, false);
+    assert.equal(failed.get('s3')?.success, false);
     assert.equal(
       materializeSyncPayloadFromConvergentState(subject.persisted.at(-1)!, { syncedAt: NOW })
         .hosts[0]?.username,
@@ -666,8 +666,8 @@ test('total upload failure keeps downloaded remote edits out of the durable loca
       'local-write',
     );
 
-    github.failUpload = false;
-    subject.state.providers.github.status = 'connected';
+    s3.failUpload = false;
+    subject.state.providers.s3.status = 'connected';
     const retried = await syncConvergentProvidersUnlockedImpl.call(
       subject,
       localPayload,
@@ -679,14 +679,14 @@ test('total upload failure keeps downloaded remote edits out of the durable loca
       },
     );
 
-    assert.equal(retried.get('github')?.success, true);
-    assert.equal(retried.get('github')?.mergedPayload?.hosts[0]?.username, 'remote-user');
+    assert.equal(retried.get('s3')?.success, true);
+    assert.equal(retried.get('s3')?.mergedPayload?.hosts[0]?.username, 'remote-user');
   } finally {
     encryption.restore();
   }
 });
 
-test('convergent provider failures delegate expired OneDrive credentials to reauth handling', async () => {
+test('convergent sync ignores restored OneDrive credentials without reauth or cleanup', async () => {
   const encryption = installEncryptionDouble();
   try {
     const localPayload = payload('local');
@@ -714,11 +714,6 @@ test('convergent provider failures delegate expired OneDrive credentials to reau
         || !String(error).includes(ONEDRIVE_REAUTH_REQUIRED_MARKER)
       ) return false;
       reauthCalls += 1;
-      subject.state.providers.onedrive = {
-        provider: 'onedrive',
-        status: 'error',
-        error: 'OneDrive session expired, please reconnect.',
-      };
       return true;
     };
 
@@ -728,14 +723,10 @@ test('convergent provider failures delegate expired OneDrive credentials to reau
       { maxRounds: 1, jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('onedrive')?.success, false);
-    assert.equal(reauthCalls, 1);
-    assert.equal('tokens' in subject.state.providers.onedrive, false);
-    assert.equal(subject.state.providers.onedrive.status, 'error');
-    assert.equal(
-      subject.state.providers.onedrive.error,
-      'OneDrive session expired, please reconnect.',
-    );
+    assert.equal(results.has('onedrive'), false);
+    assert.equal(reauthCalls, 0);
+    assert.equal('tokens' in subject.state.providers.onedrive, true);
+    assert.equal(subject.state.providers.onedrive.status, 'connected');
   } finally {
     encryption.restore();
   }
@@ -746,8 +737,8 @@ test('legacy cloud writes without a trusted provider baseline fail closed', asyn
   try {
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(payload('legacy'), 2, 'old-device'));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(payload('legacy'), 2, 'old-device'));
+    const subject = manager(base, { s3 });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -755,9 +746,9 @@ test('legacy cloud writes without a trusted provider baseline fail closed', asyn
       { maxRounds: 1, jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.success, false);
-    assert.match(results.get('github')?.error ?? '', /no trusted convergent baseline/i);
-    assert.equal(github.uploads, 0);
+    assert.equal(results.get('s3')?.success, false);
+    assert.match(results.get('s3')?.error ?? '', /no trusted convergent baseline/i);
+    assert.equal(s3.uploads, 0);
   } finally {
     encryption.restore();
   }
@@ -768,17 +759,17 @@ test('a migration-seeded v1 baseline allows the first sync to publish v2', async
   try {
     const legacyPayload = payload('legacy');
     const replica = createConvergentSyncStateFromPayload(legacyPayload, 'local-device', NOW);
-    const github = adapter(encryption.register(legacyPayload, 7, 'legacy-device'));
+    const s3 = adapter(encryption.register(legacyPayload, 7, 'legacy-device'));
     const baseline: ConvergentProviderBaselineV2 = {
       schemaVersion: 2,
-      provider: 'github',
+      provider: 's3',
       remoteVersion: 7,
       remoteUpdatedAt: NOW,
       remoteDeviceId: 'legacy-device',
       materializedPayload: legacyPayload,
       state: replica,
     };
-    const subject = manager(replica, { github }, { github: baseline });
+    const subject = manager(replica, { s3 }, { s3: baseline });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -786,11 +777,11 @@ test('a migration-seeded v1 baseline allows the first sync to publish v2', async
       { jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(github.uploads > 0, true);
-    assert.equal(github.remote?.meta.syncSchemaVersion, 2);
-    const uploaded = await EncryptionService.decryptPayload(github.remote!, 'pw');
-    assert.ok(validateConvergentSyncPayload(github.remote!.meta, uploaded));
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(s3.uploads > 0, true);
+    assert.equal(s3.remote?.meta.syncSchemaVersion, 2);
+    const uploaded = await EncryptionService.decryptPayload(s3.remote!, 'pw');
+    assert.ok(validateConvergentSyncPayload(s3.remote!.meta, uploaded));
   } finally {
     encryption.restore();
   }
@@ -817,8 +808,8 @@ test('preferCloud adopts the joined remote replica without creating a local conf
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
     const remote = remoteState(base, basePayload, payload('cloud'), 'cloud-device', NOW + 1);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(remote, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(remote, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     subject.state.syncStrategy = 'preferCloud';
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
@@ -827,8 +818,8 @@ test('preferCloud adopts the joined remote replica without creating a local conf
       { jitter: async () => {}, now: () => NOW + 10, applyPayload: applyAndCommit },
     );
 
-    assert.equal(results.get('github')?.mergedPayload?.hosts[0]?.label, 'cloud');
-    assert.equal(results.get('github')?.convergentConflictCount, 0);
+    assert.equal(results.get('s3')?.mergedPayload?.hosts[0]?.label, 'cloud');
+    assert.equal(results.get('s3')?.convergentConflictCount, 0);
   } finally {
     encryption.restore();
   }
@@ -840,8 +831,8 @@ test('preferLocal creates a causal write that dominates a remote edit', async ()
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
     const remote = remoteState(base, basePayload, payload('cloud'), 'cloud-device', NOW + 1);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(remote, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(remote, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     subject.state.syncStrategy = 'preferLocal';
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
@@ -850,8 +841,8 @@ test('preferLocal creates a causal write that dominates a remote edit', async ()
       { jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.mergedPayload, undefined);
-    assert.equal(results.get('github')?.convergentConflictCount, 0);
+    assert.equal(results.get('s3')?.mergedPayload, undefined);
+    assert.equal(results.get('s3')?.convergentConflictCount, 0);
   } finally {
     encryption.restore();
   }
@@ -862,17 +853,17 @@ test('a trusted baseline converts an old-client v1 write into deterministic caus
   try {
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const github = adapter(encryption.register(payload('legacy-edit'), 2, 'old-device'));
+    const s3 = adapter(encryption.register(payload('legacy-edit'), 2, 'old-device'));
     const baseline: ConvergentProviderBaselineV2 = {
       schemaVersion: 2,
-      provider: 'github',
+      provider: 's3',
       remoteVersion: 1,
       remoteUpdatedAt: NOW,
       remoteDeviceId: 'old-device',
       materializedPayload: basePayload,
       state: base,
     };
-    const subject = manager(base, { github }, { github: baseline });
+    const subject = manager(base, { s3 }, { s3: baseline });
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
       subject,
@@ -880,8 +871,8 @@ test('a trusted baseline converts an old-client v1 write into deterministic caus
       { jitter: async () => {}, now: () => NOW + 10, applyPayload: applyAndCommit },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('github')?.mergedPayload?.hosts[0]?.label, 'legacy-edit');
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('s3')?.mergedPayload?.hosts[0]?.label, 'legacy-edit');
   } finally {
     encryption.restore();
   }
@@ -901,14 +892,14 @@ test('the production entry fails closed when another window owns the Web Lock', 
     });
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1));
+    const subject = manager(base, { s3 });
 
     const results = await syncAllProvidersConvergentlyImpl.call(subject, localPayload);
 
-    assert.equal(results.get('github')?.success, false);
-    assert.match(results.get('github')?.error ?? '', /already running in another window/i);
-    assert.equal(github.uploads, 0);
+    assert.equal(results.get('s3')?.success, false);
+    assert.match(results.get('s3')?.error ?? '', /already running in another window/i);
+    assert.equal(s3.uploads, 0);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
     else Reflect.deleteProperty(globalThis, 'navigator');
@@ -942,8 +933,8 @@ test('explicit downgrade replaces v2 only after a verified legacy write', async 
     });
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     const completeDowngrade = subject.completeConvergentSyncDowngrade;
     subject.completeConvergentSyncDowngrade = (confirmed: boolean) => {
       assert.equal(lockHeld, true);
@@ -962,16 +953,16 @@ test('explicit downgrade replaces v2 only after a verified legacy write', async 
       },
     );
 
-    assert.equal(results.get('github')?.success, true);
+    assert.equal(results.get('s3')?.success, true);
     assert.equal(appliedPayload?.hosts[0]?.label, 'local');
     assert.deepEqual(subject.completedDowngrades, [true]);
-    assert.equal(github.remote?.meta.syncSchemaVersion, undefined);
-    const verified = await EncryptionService.decryptPayload(github.remote!, 'pw');
+    assert.equal(s3.remote?.meta.syncSchemaVersion, undefined);
+    const verified = await EncryptionService.decryptPayload(s3.remote!, 'pw');
     assert.equal(verified.convergentSync, undefined);
     assert.equal(verified.hosts[0]?.label, 'local');
     assert.equal(subject.legacyCommits.length, 1);
-    assert.equal(subject.legacyCommits[0]?.provider, 'github');
-    assert.equal(subject.legacyCommits[0]?.remoteFile, github.remote);
+    assert.equal(subject.legacyCommits[0]?.provider, 's3');
+    assert.equal(subject.legacyCommits[0]?.remoteFile, s3.remote);
     assert.equal(subject.legacyCommits[0]?.payload.hosts[0]?.label, 'local');
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
@@ -994,8 +985,8 @@ test('downgrade reports cleanup failure instead of releasing a successful result
     });
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     subject.completeConvergentSyncDowngrade = () => {
       throw new Error('local cleanup failed');
     };
@@ -1009,9 +1000,9 @@ test('downgrade reports cleanup failure instead of releasing a successful result
       },
     );
 
-    assert.equal(results.get('github')?.success, false);
-    assert.match(results.get('github')?.error ?? '', /local cleanup failed/);
-    assert.equal(github.uploads, 1);
+    assert.equal(results.get('s3')?.success, false);
+    assert.match(results.get('s3')?.error ?? '', /local cleanup failed/);
+    assert.equal(s3.uploads, 1);
     assert.equal(subject.state.syncState, 'ERROR');
     assert.equal(subject.state.pendingLocalSync, true);
   } finally {
@@ -1151,13 +1142,13 @@ test('downgrade joins remote-only v2 edits before applying or writing v1', async
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
     const remote = remoteState(base, basePayload, payload('remote-only'), 'remote-device', NOW + 1);
-    const github = adapter(encryption.register(
+    const s3 = adapter(encryption.register(
       withConvergentSyncEnvelope(remote, { syncedAt: NOW + 1 }),
       4,
       'remote-device',
     ));
     const baselines: Partial<Record<CloudProvider, ConvergentProviderBaselineV2>> = {};
-    const subject = manager(base, { github }, baselines);
+    const subject = manager(base, { s3 }, baselines);
     let appliedPayload: SyncPayload | null = null;
 
     const results = await downgradeConvergentSyncImpl.call(
@@ -1170,17 +1161,17 @@ test('downgrade joins remote-only v2 edits before applying or writing v1', async
       },
     );
 
-    assert.equal(results.get('github')?.success, true);
+    assert.equal(results.get('s3')?.success, true);
     assert.equal(appliedPayload?.hosts[0]?.label, 'remote-only');
     assert.deepEqual(subject.completedDowngrades, [true]);
-    assert.equal(github.remote?.meta.syncSchemaVersion, undefined);
-    const verified = await EncryptionService.decryptPayload(github.remote!, 'pw');
+    assert.equal(s3.remote?.meta.syncSchemaVersion, undefined);
+    const verified = await EncryptionService.decryptPayload(s3.remote!, 'pw');
     assert.equal(verified.hosts[0]?.label, 'remote-only');
     assert.equal(
       materializeSyncPayloadFromConvergentState(subject.persisted.at(-1)!, { syncedAt: NOW }).hosts[0]?.label,
       'remote-only',
     );
-    assert.equal(baselines.github?.materializedPayload.hosts[0]?.label, 'remote-only');
+    assert.equal(baselines.s3?.materializedPayload.hosts[0]?.label, 'remote-only');
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
     else Reflect.deleteProperty(globalThis, 'navigator');
@@ -1210,12 +1201,12 @@ test('downgrade folds paused local edits into the joined provider state', async 
       'remote-device',
       NOW + 1,
     );
-    const github = adapter(encryption.register(
+    const s3 = adapter(encryption.register(
       withConvergentSyncEnvelope(remote, { syncedAt: NOW + 1 }),
       4,
       'remote-device',
     ));
-    const subject = manager(base, { github });
+    const subject = manager(base, { s3 });
     let appliedPayload: SyncPayload | null = null;
 
     const results = await downgradeConvergentSyncImpl.call(
@@ -1228,10 +1219,10 @@ test('downgrade folds paused local edits into the joined provider state', async 
       },
     );
 
-    assert.equal(results.get('github')?.success, true);
+    assert.equal(results.get('s3')?.success, true);
     assert.equal(appliedPayload?.hosts[0]?.label, 'paused-local');
     assert.equal(appliedPayload?.hosts[0]?.username, 'remote-user');
-    const verified = await EncryptionService.decryptPayload(github.remote!, 'pw');
+    const verified = await EncryptionService.decryptPayload(s3.remote!, 'pw');
     assert.equal(verified.hosts[0]?.label, 'paused-local');
     assert.equal(verified.hosts[0]?.username, 'remote-user');
     const persisted = materializeSyncPayloadFromConvergentState(
@@ -1261,10 +1252,10 @@ test('downgrade preflight failure writes neither local state nor another provide
     });
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const google = adapter(null);
-    google.failDownload = true;
-    const subject = manager(base, { github, google });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const webdav = adapter(null);
+    webdav.failDownload = true;
+    const subject = manager(base, { s3, webdav });
     let applied = false;
 
     const results = await downgradeConvergentSyncImpl.call(
@@ -1279,8 +1270,8 @@ test('downgrade preflight failure writes neither local state nor another provide
     assert.equal([...results.values()].every((result) => !result.success), true);
     assert.equal(applied, false);
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
-    assert.equal(google.uploads, 0);
+    assert.equal(s3.uploads, 0);
+    assert.equal(webdav.uploads, 0);
     assert.deepEqual(subject.completedDowngrades, []);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
@@ -1303,8 +1294,8 @@ test('failed protected downgrade apply uploads nothing and exits syncing state',
     });
     const localPayload = payload('local');
     const base = createConvergentSyncStateFromPayload(localPayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
 
     await assert.rejects(
       () => downgradeConvergentSyncImpl.call(
@@ -1319,7 +1310,7 @@ test('failed protected downgrade apply uploads nothing and exits syncing state',
     );
 
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
+    assert.equal(s3.uploads, 0);
     assert.equal(subject.state.syncState, 'ERROR');
     assert.equal(subject.state.pendingLocalSync, true);
     assert.deepEqual(subject.completedDowngrades, []);
@@ -1344,19 +1335,19 @@ test('downgrade preserves concurrent provider candidates and blocks legacy write
     });
     const basePayload = payload('base');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const githubState = remoteState(base, basePayload, payload('github-edit'), 'github-device', NOW + 1);
-    const googleState = remoteState(base, basePayload, payload('google-edit'), 'google-device', NOW + 2);
-    const github = adapter(encryption.register(
-      withConvergentSyncEnvelope(githubState, { syncedAt: NOW + 1 }),
+    const s3State = remoteState(base, basePayload, payload('s3-edit'), 's3-device', NOW + 1);
+    const webdavState = remoteState(base, basePayload, payload('webdav-edit'), 'webdav-device', NOW + 2);
+    const s3 = adapter(encryption.register(
+      withConvergentSyncEnvelope(s3State, { syncedAt: NOW + 1 }),
       2,
-      'github-device',
+      's3-device',
     ));
-    const google = adapter(encryption.register(
-      withConvergentSyncEnvelope(googleState, { syncedAt: NOW + 2 }),
+    const webdav = adapter(encryption.register(
+      withConvergentSyncEnvelope(webdavState, { syncedAt: NOW + 2 }),
       2,
-      'google-device',
+      'webdav-device',
     ));
-    const subject = manager(base, { github, google });
+    const subject = manager(base, { s3, webdav });
     let appliedPayload: SyncPayload | null = null;
 
     const results = await downgradeConvergentSyncImpl.call(
@@ -1374,8 +1365,8 @@ test('downgrade preserves concurrent provider candidates and blocks legacy write
     assert.equal(subject.state.convergentConflicts.length, 0);
     assert.equal(subject.state.syncState, 'CONFLICT');
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
-    assert.equal(google.uploads, 0);
+    assert.equal(s3.uploads, 0);
+    assert.equal(webdav.uploads, 0);
     assert.deepEqual(subject.completedDowngrades, []);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
@@ -1415,9 +1406,9 @@ test('conflict resolution and provider propagation share one Web Lock', async ()
       (entry) => entry.address.kind === 'entity-field' && entry.address.field === 'label',
     )!;
     const selected = conflict.candidates.find((candidate) => candidate.value === 'left')!;
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(conflicted, { syncedAt: NOW }), 2));
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(conflicted, { syncedAt: NOW }), 2));
     let injected = false;
-    github.afterUpload = (file, target) => {
+    s3.afterUpload = (file, target) => {
       if (injected) return;
       injected = true;
       const outgoingPayload = encryption.payloads.get(file.payload)!;
@@ -1439,7 +1430,7 @@ test('conflict resolution and provider propagation share one Web Lock', async ()
         'racing-device',
       );
     };
-    const subject = manager(conflicted, { github });
+    const subject = manager(conflicted, { s3 });
     const appliedPayloads: SyncPayload[] = [];
 
     const result = await resolveConvergentConflictAndSyncImpl.call(
@@ -1454,7 +1445,7 @@ test('conflict resolution and provider propagation share one Web Lock', async ()
     );
 
     assert.equal(lockCalls, 1);
-    assert.equal(result.results.get('github')?.success, true);
+    assert.equal(result.results.get('s3')?.success, true);
     assert.equal(result.payload.hosts[0]?.label, 'left');
     assert.equal(result.payload.hosts[0]?.username, 'remote-user');
     assert.equal(appliedPayloads.length, 2);
@@ -1489,8 +1480,8 @@ test('a failed protected apply publishes neither the resolution replica nor a pr
       (entry) => entry.address.kind === 'entity-field' && entry.address.field === 'label',
     )!;
     const selected = conflict.candidates[0]!;
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(conflicted, { syncedAt: NOW }), 2));
-    const subject = manager(conflicted, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(conflicted, { syncedAt: NOW }), 2));
+    const subject = manager(conflicted, { s3 });
 
     await assert.rejects(() => resolveConvergentConflictAndSyncImpl.call(
       subject,
@@ -1502,7 +1493,7 @@ test('a failed protected apply publishes neither the resolution replica nor a pr
     ), /protective apply failed/);
 
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
+    assert.equal(s3.uploads, 0);
     assert.equal(subject.state.convergentConflicts.length, 1);
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
@@ -1516,8 +1507,8 @@ test('suspicious local shrink is blocked before replica persistence or provider 
   try {
     const basePayload = payloadWithHostCount(6);
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     const emptied = { ...basePayload, hosts: [] };
 
     const results = await syncConvergentProvidersUnlockedImpl.call(
@@ -1526,9 +1517,9 @@ test('suspicious local shrink is blocked before replica persistence or provider 
       { jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.shrinkBlocked, true);
+    assert.equal(results.get('s3')?.shrinkBlocked, true);
     assert.equal(subject.persisted.length, 0);
-    assert.equal(github.uploads, 0);
+    assert.equal(s3.uploads, 0);
     assert.equal(subject.state.syncState, 'BLOCKED');
   } finally {
     encryption.restore();
@@ -1540,8 +1531,8 @@ test('one-shot shrink override produces causal deletions and verifies them', asy
   try {
     const basePayload = payloadWithHostCount(6);
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
-    const subject = manager(base, { github });
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 2));
+    const subject = manager(base, { s3 });
     subject.state.syncState = 'BLOCKED';
     subject.state.lastShrinkFinding = {
       suspicious: true,
@@ -1559,10 +1550,10 @@ test('one-shot shrink override produces causal deletions and verifies them', asy
       { overrideShrink: true, jitter: async () => {}, now: () => NOW + 10 },
     );
 
-    assert.equal(results.get('github')?.success, true);
-    assert.equal(results.get('github')?.mergedPayload, undefined);
-    const verifiedPayload = await EncryptionService.decryptPayload(github.remote!, 'pw');
-    const verifiedState = validateConvergentSyncPayload(github.remote!.meta, verifiedPayload)!;
+    assert.equal(results.get('s3')?.success, true);
+    assert.equal(results.get('s3')?.mergedPayload, undefined);
+    const verifiedPayload = await EncryptionService.decryptPayload(s3.remote!, 'pw');
+    const verifiedState = validateConvergentSyncPayload(s3.remote!.meta, verifiedPayload)!;
     assert.equal(
       materializeSyncPayloadFromConvergentState(verifiedState, { syncedAt: NOW }).hosts.length,
       0,
@@ -1574,7 +1565,7 @@ test('one-shot shrink override produces causal deletions and verifies them', asy
   }
 });
 
-test('all five provider adapters converge independent field edits into one replica', async () => {
+test('only WebDAV and S3 converge when legacy providers are also connected', async () => {
   const encryption = installEncryptionDouble();
   try {
     const basePayload = payload('base');
@@ -1603,11 +1594,11 @@ test('all five provider adapters converge independent field edits into one repli
     );
 
     assert.equal([...results.values()].every((result) => result.success), true);
-    assert.equal(results.size, 5);
-    const host = results.get('github')?.mergedPayload?.hosts[0];
-    assert.equal(host?.label, 'github-label');
-    assert.equal(host?.username, 'google-user');
-    assert.equal(host?.hostname, 'onedrive.example.com');
+    assert.deepEqual([...results.keys()].sort(), ['s3', 'webdav']);
+    const host = results.get('webdav')?.mergedPayload?.hosts[0];
+    assert.equal(host?.label, basePayload.hosts[0]?.label);
+    assert.equal(host?.username, basePayload.hosts[0]?.username);
+    assert.equal(host?.hostname, basePayload.hosts[0]?.hostname);
     assert.equal(host?.port, 2200);
     assert.deepEqual(host?.tags, ['s3-tag']);
   } finally {
@@ -1622,9 +1613,9 @@ test('targetProviders narrows convergent sync to the selected provider while sta
     const editedPayload = payload('local-edit');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
 
-    const initialGithubRemote = encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed');
+    const initialS3Remote = encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed');
     const initialWebdavRemote = encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed');
-    const github = adapter(initialGithubRemote);
+    const s3 = adapter(initialS3Remote);
     const webdav = adapter(initialWebdavRemote);
     let webdavDownloads = 0;
     const originalWebdavDownload = webdav.download;
@@ -1632,13 +1623,13 @@ test('targetProviders narrows convergent sync to the selected provider while sta
       webdavDownloads += 1;
       return originalWebdavDownload(opts);
     };
-    const subject = manager(base, { github, webdav });
+    const subject = manager(base, { s3, webdav });
 
     const narrowedResults = await syncConvergentProvidersUnlockedImpl.call(
       subject,
       editedPayload,
       {
-        targetProviders: ['github'],
+        targetProviders: ['s3'],
         jitter: async () => {},
         now: () => NOW + 10,
         applyPayload: applyAndCommit,
@@ -1646,15 +1637,15 @@ test('targetProviders narrows convergent sync to the selected provider while sta
     );
 
     assert.equal(narrowedResults.size, 1);
-    assert.equal(narrowedResults.get('github')?.success, true);
+    assert.equal(narrowedResults.get('s3')?.success, true);
     assert.equal(narrowedResults.has('webdav'), false);
-    assert.ok(github.uploads >= 1, 'targeted provider should upload the local edit');
+    assert.ok(s3.uploads >= 1, 'targeted provider should upload the local edit');
     assert.equal(webdav.uploads, 0, 'untargeted provider must not upload');
     assert.equal(webdavDownloads, 0, 'untargeted provider must not be downloaded');
     assert.equal(webdav.remote, initialWebdavRemote);
-    assert.equal(github.remote?.meta.syncSchemaVersion, 2);
-    const uploaded = await EncryptionService.decryptPayload(github.remote!, 'pw');
-    const uploadedState = validateConvergentSyncPayload(github.remote!.meta, uploaded);
+    assert.equal(s3.remote?.meta.syncSchemaVersion, 2);
+    const uploaded = await EncryptionService.decryptPayload(s3.remote!, 'pw');
+    const uploadedState = validateConvergentSyncPayload(s3.remote!.meta, uploaded);
     assert.ok(uploadedState, 'narrowed sync must stay on the convergent v2 envelope');
     assert.equal(
       materializeSyncPayloadFromConvergentState(uploadedState, { syncedAt: NOW }).hosts[0]?.label,
@@ -1662,9 +1653,9 @@ test('targetProviders narrows convergent sync to the selected provider while sta
     );
 
     // Confirm omitting targetProviders still fans out to all connected providers.
-    const fanOutGithub = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
+    const fanOutS3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
     const fanOutWebdav = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
-    const fanOutSubject = manager(base, { github: fanOutGithub, webdav: fanOutWebdav });
+    const fanOutSubject = manager(base, { s3: fanOutS3, webdav: fanOutWebdav });
 
     const fanOutResults = await syncConvergentProvidersUnlockedImpl.call(
       fanOutSubject,
@@ -1677,9 +1668,9 @@ test('targetProviders narrows convergent sync to the selected provider while sta
     );
 
     assert.equal(fanOutResults.size, 2);
-    assert.equal(fanOutResults.get('github')?.success, true);
+    assert.equal(fanOutResults.get('s3')?.success, true);
     assert.equal(fanOutResults.get('webdav')?.success, true);
-    assert.ok(fanOutGithub.uploads >= 1);
+    assert.ok(fanOutS3.uploads >= 1);
     assert.ok(fanOutWebdav.uploads >= 1);
   } finally {
     encryption.restore();
@@ -1708,37 +1699,37 @@ test('syncAllProvidersConvergentlyImpl scopes both success and lock-error paths 
     const editedPayload = payload('local-edit');
     const base = createConvergentSyncStateFromPayload(basePayload, 'seed', NOW);
 
-    const github = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
+    const s3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
     const webdav = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
-    const subject = manager(base, { github, webdav });
+    const subject = manager(base, { s3, webdav });
 
     const okResults = await syncAllProvidersConvergentlyImpl.call(subject, editedPayload, {
-      targetProviders: ['github'],
+      targetProviders: ['s3'],
       applyPayload: applyAndCommit,
     });
 
     assert.equal(okResults.size, 1);
-    assert.equal(okResults.get('github')?.success, true);
+    assert.equal(okResults.get('s3')?.success, true);
     assert.equal(okResults.has('webdav'), false);
-    assert.ok(github.uploads >= 1);
+    assert.ok(s3.uploads >= 1);
     assert.equal(webdav.uploads, 0);
-    assert.equal(github.remote?.meta.syncSchemaVersion, 2);
+    assert.equal(s3.remote?.meta.syncSchemaVersion, 2);
 
     lockAvailable = false;
-    const lockedGithub = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
+    const lockedS3 = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
     const lockedWebdav = adapter(encryption.register(withConvergentSyncEnvelope(base, { syncedAt: NOW }), 1, 'seed'));
-    const lockedSubject = manager(base, { github: lockedGithub, webdav: lockedWebdav });
+    const lockedSubject = manager(base, { s3: lockedS3, webdav: lockedWebdav });
 
     const lockResults = await syncAllProvidersConvergentlyImpl.call(lockedSubject, editedPayload, {
-      targetProviders: ['github'],
+      targetProviders: ['s3'],
       applyPayload: applyAndCommit,
     });
 
     assert.equal(lockResults.size, 1);
-    assert.equal(lockResults.get('github')?.success, false);
-    assert.match(lockResults.get('github')?.error ?? '', /already running/i);
+    assert.equal(lockResults.get('s3')?.success, false);
+    assert.match(lockResults.get('s3')?.error ?? '', /already running/i);
     assert.equal(lockResults.has('webdav'), false);
-    assert.equal(lockedSubject.state.providers.github.status, 'error');
+    assert.equal(lockedSubject.state.providers.s3.status, 'error');
     assert.equal(lockedSubject.state.providers.webdav.status, 'connected');
     assert.equal(
       lockedSubject.events.some((event) => (event as { provider?: CloudProvider }).provider === 'webdav'),

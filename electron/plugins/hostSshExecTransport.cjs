@@ -36,7 +36,7 @@ function loadVendorDetector() {
 /**
  * Host-owned pooled SSH exec transport for sandboxed plugins.
  *
- * - Reuses Netcatty's main-process SSH dialer (`portForwardingBridge.startPortForward`
+ * - Reuses PiTTY's main-process SSH dialer (`portForwardingBridge.startPortForward`
  *   with `reuseTransport: false` and `bindChannels`), inheriting jump hosts, proxies,
  *   passphrase prompts, FIDO2, and host-key verification while keeping plugin
  *   connections isolated in this transport's own `(runtimeId, hostId)` pool.

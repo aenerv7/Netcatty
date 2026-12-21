@@ -1230,7 +1230,7 @@ export const RdpCanvasView = React.memo(forwardRef<RemoteDesktopCanvasHandle, Rd
               negotiatedSecurityInfo = info;
             }),
           )
-          .extension(new mod.Extension('client_name', 'Netcatty'))
+          .extension(new mod.Extension('client_name', 'PiTTY'))
           // IronRDP defaults PerformanceFlags to DISABLE_FULLWINDOWDRAG, which makes
           // the RDP server draw only a wireframe while dragging windows and move the
           // window on release. Clear that bit (keep menu-animation suppression and
@@ -2280,7 +2280,7 @@ export const RdpCanvasView = React.memo(forwardRef<RemoteDesktopCanvasHandle, Rd
             tr(
               t,
               'remoteDesktop.clipboard.dropFolderUnsupported',
-              'Folders are not supported over RDP clipboard. Use SFTP or archive them as a .zip file.',
+              'Folders are not supported over RDP clipboard. Use File Manager or archive them as a .zip file.',
             ),
           );
         }

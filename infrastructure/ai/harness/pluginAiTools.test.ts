@@ -8,7 +8,7 @@ import type { PluginAISidebarToolSpec } from '../pluginAiSidebarTypes';
 const samplePluginTools: PluginAISidebarToolSpec[] = [
   {
     pluginId: 'com.binaricat.netcatty-database',
-    pluginName: 'Netcatty Database',
+    pluginName: 'PiTTY Database',
     name: 'db_create_bi_chart',
     qualifiedName: 'plugin_abc123_db_create_bi_chart',
     description: 'Run read-only SQL and render an inline BI chart',
@@ -22,7 +22,7 @@ const samplePluginTools: PluginAISidebarToolSpec[] = [
   },
   {
     pluginId: 'com.binaricat.netcatty-database',
-    pluginName: 'Netcatty Database',
+    pluginName: 'PiTTY Database',
     name: 'db_pin_chart_to_dashboard',
     qualifiedName: 'plugin_abc123_db_pin_chart_to_dashboard',
     description: 'Pin a BI chart card to the active connection dashboard',
@@ -119,7 +119,7 @@ test('createCattyToolsFromCatalog injects plugin tools, host-stamps artifacts, a
     {
       pluginTools: [{
         pluginId: 'com.binaricat.netcatty-database',
-        pluginName: 'Netcatty Database',
+        pluginName: 'PiTTY Database',
         name: 'db_run_readonly_sql',
         qualifiedName: 'plugin_abc123_db_run_readonly_sql',
         description: 'Run SQL',
@@ -189,12 +189,12 @@ test('buildCattyToolApproval enforces read vs write policies for dynamic plugin 
 test('buildSystemPrompt frames plugin context summary as untrusted data', () => {
   const prompt = buildSystemPrompt({
     scopeType: 'global',
-    scopeLabel: 'Netcatty Database',
+    scopeLabel: 'PiTTY Database',
     hosts: [],
     permissionMode: 'confirm',
     pluginContext: {
       pluginId: 'com.binaricat.netcatty-database',
-      pluginName: 'Netcatty Database',
+      pluginName: 'PiTTY Database',
       viewId: 'com.binaricat.netcatty-database.workbench',
       title: 'Sample SQLite',
       subtitle: '5 tables',
@@ -202,7 +202,7 @@ test('buildSystemPrompt frames plugin context summary as untrusted data', () => 
       tools: samplePluginTools,
     },
   });
-  assert.ok(prompt.includes('## Active Plugin View: Netcatty Database — Sample SQLite'));
+  assert.ok(prompt.includes('## Active Plugin View: PiTTY Database — Sample SQLite'));
   assert.ok(prompt.includes('<plugin-context-data>\nTables: orders, customers\n</plugin-context-data>'));
   assert.ok(prompt.includes('plugin_abc123_db_create_bi_chart'));
   assert.ok(prompt.includes('untrusted data'));

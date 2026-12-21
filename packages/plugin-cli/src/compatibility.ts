@@ -61,7 +61,7 @@ export function checkPluginCompatibility(
   if (apiVersion === "0.2.0" && !manifest.features?.required?.includes("views.host-drawn")) {
     errors.push("Semantic packages must require views.host-drawn");
   }
-  checkEngineVersion("Netcatty", target.netcattyVersion, manifest.engines.netcatty, errors);
+  checkEngineVersion("PiTTY", target.netcattyVersion, manifest.engines.netcatty, errors);
   checkEngineVersion("plugin API", apiVersion, manifest.engines.api, errors);
 
   const supportedFeatures = new Set(target.features ?? []);

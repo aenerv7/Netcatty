@@ -103,8 +103,8 @@ function buildFatMachO(slices) {
 }
 
 test("deriveUuid is deterministic and 16 bytes", () => {
-  const a = deriveUuid("com.netcatty.app");
-  const b = deriveUuid("com.netcatty.app");
+  const a = deriveUuid("github.aenerv7.pitty");
+  const b = deriveUuid("github.aenerv7.pitty");
   assert.equal(a.length, 16);
   assert.ok(a.equals(b));
 });
@@ -130,7 +130,7 @@ for (const [platform, arch, keep] of [
     const tempDir = getTempFilePath("native-prebuild-pruning");
     t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
     const resources = platform === "darwin"
-      ? path.join(tempDir, "Netcatty.app", "Contents", "Resources")
+      ? path.join(tempDir, "PiTTY.app", "Contents", "Resources")
       : path.join(tempDir, "resources");
     const unpacked = path.join(resources, "app.asar.unpacked");
     const payload = Buffer.from("preserved-packed-payload");
@@ -160,7 +160,7 @@ for (const [platform, arch, keep] of [
     const originalHeaderSize = writeFakeAsar(asarPath, header, payload);
     const context = {
       electronPlatformName: platform, arch, appOutDir: tempDir,
-      packager: { appInfo: { productFilename: "Netcatty" } },
+      packager: { appInfo: { productFilename: "PiTTY" } },
     };
     const removed = pruneNativePrebuilds(context);
     const updated = readAsarHeader(asarPath);
@@ -179,7 +179,7 @@ for (const [platform, arch, keep] of [
 }
 
 test("deriveUuid differs per appId and sets version/variant bits", () => {
-  const a = deriveUuid("com.netcatty.app");
+  const a = deriveUuid("github.aenerv7.pitty");
   const b = deriveUuid("com.example.other");
   assert.ok(!a.equals(b));
   assert.equal(a[6] & 0xf0, 0x50); // version 5
@@ -189,7 +189,7 @@ test("deriveUuid differs per appId and sets version/variant bits", () => {
 test("patchMachOBuffer rewrites LC_UUID in a thin Mach-O and leaves the rest intact", () => {
   const original = Buffer.alloc(16, 0x11);
   const buf = buildThinMachO(original);
-  const uuid = deriveUuid("com.netcatty.app");
+  const uuid = deriveUuid("github.aenerv7.pitty");
 
   const { patched, oldUuids } = patchMachOBuffer(buf, uuid);
 
@@ -207,7 +207,7 @@ test("patchMachOBuffer patches every slice of a fat binary", () => {
   const slice1 = buildThinMachO(Buffer.alloc(16, 0x22));
   const slice2 = buildThinMachO(Buffer.alloc(16, 0x33));
   const fat = buildFatMachO([slice1, slice2]);
-  const uuid = deriveUuid("com.netcatty.app");
+  const uuid = deriveUuid("github.aenerv7.pitty");
 
   const { patched } = patchMachOBuffer(fat, uuid);
 
@@ -224,14 +224,14 @@ test("patchMachOBuffer reports zero when there is no LC_UUID", () => {
   cmd.writeUInt32LE(16, 4);
   const buf = Buffer.concat([header, cmd]);
 
-  const { patched } = patchMachOBuffer(buf, deriveUuid("com.netcatty.app"));
+  const { patched } = patchMachOBuffer(buf, deriveUuid("github.aenerv7.pitty"));
   assert.equal(patched, 0);
 });
 
 test("adHocSignAppBundle signs the full app bundle on macOS hosts", () => {
   const calls = [];
 
-  const didSign = adHocSignAppBundle("/tmp/Netcatty.app", {
+  const didSign = adHocSignAppBundle("/tmp/PiTTY.app", {
     hostPlatform: "darwin",
     execFileSync: (bin, args, options) => {
       calls.push({ bin, args, options });
@@ -248,7 +248,7 @@ test("adHocSignAppBundle signs the full app bundle on macOS hosts", () => {
         "--sign",
         "-",
         "--timestamp=none",
-        "/tmp/Netcatty.app",
+        "/tmp/PiTTY.app",
       ],
       options: { stdio: ["ignore", "pipe", "pipe"] },
     },
@@ -258,7 +258,7 @@ test("adHocSignAppBundle signs the full app bundle on macOS hosts", () => {
 test("adHocSignAppBundle skips non-macOS hosts", () => {
   let called = false;
 
-  const didSign = adHocSignAppBundle("/tmp/Netcatty.app", {
+  const didSign = adHocSignAppBundle("/tmp/PiTTY.app", {
     hostPlatform: "linux",
     execFileSync: () => {
       called = true;
@@ -325,7 +325,7 @@ test("pruneCursorSdkPlatformPackages keeps only the target macOS arch package", 
   t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
   const cursorRoot = path.join(
     tempDir,
-    "Netcatty.app",
+    "PiTTY.app",
     "Contents",
     "Resources",
     "app.asar.unpacked",
@@ -334,7 +334,7 @@ test("pruneCursorSdkPlatformPackages keeps only the target macOS arch package", 
   );
   fs.mkdirSync(path.join(cursorRoot, "sdk-darwin-arm64"), { recursive: true });
   fs.mkdirSync(path.join(cursorRoot, "sdk-darwin-x64"), { recursive: true });
-  writeFakeAsar(path.join(tempDir, "Netcatty.app", "Contents", "Resources", "app.asar"), {
+  writeFakeAsar(path.join(tempDir, "PiTTY.app", "Contents", "Resources", "app.asar"), {
     files: {
       node_modules: {
         files: {
@@ -353,7 +353,7 @@ test("pruneCursorSdkPlatformPackages keeps only the target macOS arch package", 
     electronPlatformName: "darwin",
     arch: 3,
     appOutDir: tempDir,
-    packager: { appInfo: { productFilename: "Netcatty" } },
+    packager: { appInfo: { productFilename: "PiTTY" } },
   });
 
   assert.deepEqual(removed, ["sdk-darwin-x64"]);
@@ -361,7 +361,7 @@ test("pruneCursorSdkPlatformPackages keeps only the target macOS arch package", 
   assert.ok(!fs.existsSync(path.join(cursorRoot, "sdk-darwin-x64")));
 
   const { header } = readAsarHeader(
-    path.join(tempDir, "Netcatty.app", "Contents", "Resources", "app.asar"),
+    path.join(tempDir, "PiTTY.app", "Contents", "Resources", "app.asar"),
   );
   assert.ok(header.files.node_modules.files["@cursor"].files["sdk-darwin-arm64"]);
   assert.equal(header.files.node_modules.files["@cursor"].files["sdk-darwin-x64"], undefined);
@@ -375,7 +375,7 @@ test("pruneCursorSdkPlatformPackages keeps both macOS packages for universal bui
   t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
   const cursorRoot = path.join(
     tempDir,
-    "Netcatty.app",
+    "PiTTY.app",
     "Contents",
     "Resources",
     "app.asar.unpacked",
@@ -389,7 +389,7 @@ test("pruneCursorSdkPlatformPackages keeps both macOS packages for universal bui
     electronPlatformName: "darwin",
     arch: 4,
     appOutDir: tempDir,
-    packager: { appInfo: { productFilename: "Netcatty" } },
+    packager: { appInfo: { productFilename: "PiTTY" } },
   });
 
   assert.deepEqual(removed, []);

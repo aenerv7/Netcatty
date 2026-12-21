@@ -40,8 +40,9 @@ async function key(): Promise<CryptoKey> {
 }
 
 function manager(storage: Map<string, unknown>, derivedKey: CryptoKey) {
+  const providers: Record<string, Record<string, unknown>> = {};
   return {
-    state: { unlockedKey: { derivedKey } },
+    state: { unlockedKey: { derivedKey }, providers },
     loadFromStorage(storageKey: string) {
       return storage.get(storageKey) ?? null;
     },
@@ -94,7 +95,7 @@ function withProvider(
   subject: ReturnType<typeof manager>,
   config: Record<string, unknown>,
 ): void {
-  (subject.state as { providers?: Record<string, unknown> }).providers = { s3: { config } };
+  subject.state.providers = { s3: { config } };
 }
 
 test('convergent replica and provider baselines persist in IndexedDB', async () => {
@@ -250,16 +251,50 @@ test('clearing convergent sync state removes IndexedDB and legacy copies', async
     const subject = manager(storage, encryptionKey);
     const state = createConvergentSyncStateFromPayload(payload(), 'device-a', NOW);
     const baselineKey = subject.convergentProviderBaselineKey('s3');
+    const identityKey = convergentProviderBaselineIdentityKey('s3');
+    withProvider(subject, { bucket: 'vault' });
     await saveConvergentProviderBaselineImpl.call(subject, baselineRecord(state));
+    assert.ok(await idbGetSyncBlob(identityKey));
     await saveConvergentReplicaImpl.call(subject, { schemaVersion: 2, state, updatedAt: NOW });
     storage.set(baselineKey, 'legacy-ciphertext');
 
     await clearConvergentSyncStorageImpl.call(subject, true);
 
+    assert.equal(await idbGetSyncBlob(identityKey), null);
     assert.equal(await idbGetSyncBlob(baselineKey), null);
     assert.equal(await idbGetSyncBlob(SYNC_STORAGE_KEYS.CONVERGENT_REPLICA), null);
     assert.equal(storage.has(baselineKey), false);
     assert.equal(storage.has(SYNC_STORAGE_KEYS.CONVERGENT_REPLICA), false);
+  });
+});
+
+test('downgrade preserves offline baselines and rotation re-encrypts them without connecting', async () => {
+  await withFakeIndexedDb(async () => {
+    const plugin = 'com.example.backup.sync';
+    const storage = new Map<string, unknown>([[SYNC_STORAGE_KEYS.PLUGIN_CLOUD_PROVIDERS, [plugin]]]);
+    const oldKey = await key();
+    const newKey = await key();
+    const subject = manager(storage, oldKey);
+    const oldConfig: MasterKeyConfig = {
+      verificationHash: 'old', salt: 'old-salt', kdf: 'PBKDF2', createdAt: NOW,
+    };
+    storage.set(SYNC_STORAGE_KEYS.MASTER_KEY_CONFIG, oldConfig);
+    const legacyKey = subject.convergentProviderBaselineKey('github');
+    const pluginKey = subject.convergentProviderBaselineKey(plugin);
+    const state = createConvergentSyncStateFromPayload(payload(), 'device-a', NOW);
+    const legacyBaseline = { ...baselineRecord(state), provider: 'github' };
+    const pluginBaseline = { ...baselineRecord(state), provider: plugin };
+    storage.set(legacyKey, await encryptLocalStorageValue(legacyBaseline, oldKey));
+    await idbPutSyncBlob(pluginKey, await encryptLocalStorageValue(pluginBaseline, oldKey));
+
+    await clearConvergentSyncStorageImpl.call(subject, true);
+    await reencryptSyncStorageImpl.call(subject, oldKey, newKey, {
+      ...oldConfig, verificationHash: 'new', salt: 'new-salt',
+    });
+
+    assert.deepEqual(await decryptLocalStorageValue((await idbGetSyncBlob(legacyKey))!, newKey), legacyBaseline);
+    assert.deepEqual(await decryptLocalStorageValue((await idbGetSyncBlob(pluginKey))!, newKey), pluginBaseline);
+    assert.deepEqual(subject.state.providers, {});
   });
 });
 

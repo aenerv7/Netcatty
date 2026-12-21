@@ -1,12 +1,17 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { parse } = require("yaml");
 
 const buildWorkflow = fs.readFileSync(
   path.join(__dirname, "..", ".github", "workflows", "build.yml"),
   "utf8",
 );
+const workflow = parse(buildWorkflow);
+const { prepare, build, release } = workflow.jobs;
 const etLinuxScript = fs.readFileSync(path.join(__dirname, "build-et", "build-linux.sh"), "utf8");
 const etMacScript = fs.readFileSync(path.join(__dirname, "build-et", "build-macos.sh"), "utf8");
 
@@ -25,39 +30,107 @@ test("build workflow no longer installs removed legacy agent binaries", () => {
   }
 });
 
-test("build workflow uploads and releases Arch pacman artifacts", () => {
-  const releaseUploadPatterns = buildWorkflow.match(/release\/\*\.pacman/g) ?? [];
-  assert.equal(
-    releaseUploadPatterns.length,
-    3,
-    "mac/windows aggregate upload plus both Linux jobs must include release/*.pacman",
-  );
-  assert.ok(
-    buildWorkflow.includes("artifacts/*.pacman"),
-    "GitHub release file list must include downloaded pacman artifacts",
-  );
+test("only stable PiTTY tags can publish, never branch builds or PRs", () => {
+  assert.deepEqual(workflow.on.push.tags, ["v[0-9]+.[0-9]+.[0-9]+"]);
+  assert.equal(workflow.on.workflow_dispatch.inputs.publish_release.default, false);
+  assert.match(prepare.env.PUBLISH, /github.repository == 'aenerv7\/PiTTY'/);
+  assert.match(prepare.env.PUBLISH, /github.ref_type == 'tag'/);
+  assert.match(prepare.env.PUBLISH, /github.event_name == 'push' && !github.event.deleted && vars.MANUAL_RELEASE_TAG != github.ref_name/);
+  assert.match(prepare.env.PUBLISH, /github.event_name == 'workflow_dispatch' && inputs.publish_release/);
+  assert.equal(release.if, "needs.prepare.outputs.publish == 'true'");
+  assert.deepEqual(release.needs, ["prepare", "build"]);
+  assert.equal(workflow.permissions.contents, "read");
+  assert.equal(release.permissions.contents, "write");
 });
 
-test("build workflow installs bsdtar for Arch pacman packaging", () => {
-  // arm64 (Debian) uses libarchive-tools; x64 (AlmaLinux 8) uses libarchive.
-  // Both packages provide bsdtar for electron-builder pacman metadata.
-  assert.match(
-    buildWorkflow,
-    /build-linux-arm64:[\s\S]*libarchive-tools/,
-    "Linux arm64 package job must install libarchive-tools for pacman metadata generation",
-  );
-  assert.match(
-    buildWorkflow,
-    /build-linux-x64:[\s\S]*\blibarchive\b/,
-    "Linux x64 package job must install libarchive (bsdtar) for pacman metadata generation",
-  );
-  // Pin a filename that actually exists on archive.debian.org so CI does not
-  // 404 when AlmaLinux's libarchive RPM ships without /usr/bin/bsdtar.
-  assert.match(
-    buildWorkflow,
-    /libarchive-tools_3\.3\.3-4\+deb10u1_amd64\.deb/,
-    "Linux x64 job must download a published Buster libarchive-tools deb for bsdtar",
-  );
+test("release preflight checks tag format and ancestry on the matching version branch", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pitty-release-ref-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const step = prepare.steps.find(({ id }) => id === "version");
+  for (const [ref, valid] of [
+    ["refs/tags/v1.2.3", true], ["refs/tags/v1.2.4", false], ["refs/heads/v1.2.3", false],
+    ["refs/tags/v1.2.3-rc.1", false], ["refs/tags/v01.2.3", false], ["refs/tags/v1.2.3+fix", false],
+  ]) {
+    const result = spawnSync("bash", ["-eo", "pipefail", "-c", `
+      git() { [[ "$*" == 'merge-base --is-ancestor HEAD refs/remotes/origin/1.2.3' ]]; }
+      ${step.run}`], {
+      cwd: dir,
+      env: { ...process.env, PUBLISH: "true", GITHUB_REF: ref, GITHUB_REF_NAME: ref.split("/").pop(), GITHUB_OUTPUT: "output" },
+      encoding: "utf8",
+    });
+    assert.equal(result.status === 0, valid, `${ref}: ${result.stderr}`);
+    if (valid) {
+      assert.match(fs.readFileSync(path.join(dir, "output"), "utf8"), /version=1\.2\.3\npublish=true/);
+    }
+  }
+});
+
+test("manual rebuild uses only the configured version branch and never publishes", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pitty-manual-ref-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const step = prepare.steps.find(({ id }) => id === "version");
+  for (const [event, branch, tag, expected] of [
+    ["workflow_dispatch", "1.2.3", "v1.2.3", "1.2.3"],
+    ["workflow_dispatch", "1.2.4", "v1.2.3", "0.0.0-sha-abcdef0"],
+    ["workflow_dispatch", "feature", "vfeature", "0.0.0-sha-abcdef0"],
+    ["push", "1.2.3", "v1.2.3", "0.0.0-sha-abcdef0"],
+  ]) {
+    const output = path.join(dir, `${event}-${branch}`);
+    const result = spawnSync("bash", ["-e", "-c", step.run], {
+      env: {
+        ...process.env, PUBLISH: "false", MANUAL_RELEASE_TAG: tag, GITHUB_EVENT_NAME: event,
+        GITHUB_REF: `refs/heads/${branch}`, GITHUB_REF_NAME: branch,
+        GITHUB_OUTPUT: output, GITHUB_SHA: "abcdef0123",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.readFileSync(output, "utf8").trim(), `version=${expected}\npublish=false`);
+  }
+});
+
+test("only native Apple Silicon and x64 NSIS packages are built with upstream clients", () => {
+  assert.deepEqual(Object.keys(workflow.jobs), ["prepare", "build", "release"]);
+  assert.deepEqual(build.strategy.matrix.include.map(({ os, targets, client }) => [os, targets, client]), [
+    ["macos-latest", "--mac dmg zip --arm64", "--platform=darwin --arch=universal"],
+    ["windows-latest", "--win nsis --x64", "--platform=win32 --arch=x64"],
+  ]);
+  assert.equal(workflow.env.MOSH_BIN_OWNER, "binaricat");
+  assert.equal(workflow.env.MOSH_BIN_REPO, "MoshCatty");
+  assert.equal(workflow.env.ET_BIN_OWNER, "binaricat");
+  assert.equal(workflow.env.ET_BIN_REPO, "Netcatty-et-bin");
+  for (const client of ["mosh", "et"]) {
+    assert.ok(buildWorkflow.includes(`node scripts/resolve-${client}-bin-release.cjs`));
+    assert.ok(buildWorkflow.includes(`npm run fetch:${client} -- \${{ matrix.client }}`));
+  }
+  assert.doesNotMatch(buildWorkflow, /VITE_SYNC_|ALLOW_UNVERIFIED|RELEASE_TOKEN/);
+});
+
+test("only release packaging receives signing credentials; builder never publishes", () => {
+  const signing = build.steps.filter((step) => JSON.stringify(step).includes("secrets."));
+  assert.equal(signing.length, 1);
+  assert.equal(signing[0].if, "needs.prepare.outputs.publish == 'true'");
+  for (const name of ["MAC_CSC_LINK", "MAC_CSC_KEY_PASSWORD", "APPLE_ID", "APPLE_TEAM_ID", "APPLE_APP_SPECIFIC_PASSWORD", "WIN_CSC_LINK", "WIN_CSC_KEY_PASSWORD"]) {
+    assert.ok(JSON.stringify(signing[0].env).includes(`secrets.${name}`));
+  }
+  assert.match(signing[0].run, /forceCodeSigning=true/);
+  const packages = build.steps.filter(({ run }) => run?.includes("electron-builder --config"));
+  assert.equal(packages.length, 2);
+  for (const step of packages) {
+    assert.match(step.run, /\$\{\{ matrix.targets \}\} --publish=never/);
+  }
+});
+
+test("release asset allowlist includes only installers and their updater files", () => {
+  const upload = build.steps.find(({ uses }) => uses?.startsWith("actions/upload-artifact@"));
+  const publish = release.steps.find(({ uses }) => uses?.startsWith("softprops/action-gh-release@"));
+  assert.equal(upload.with["if-no-files-found"], "error");
+  assert.equal(publish.with.fail_on_unmatched_files, true);
+  const files = publish.with.files.trim().replaceAll("${{ needs.prepare.outputs.version }}", "1.2.3").split("\n");
+  assert.deepEqual(files.sort(), [
+    "latest-mac.yml", "latest.yml",
+    ...["mac-arm64.dmg", "mac-arm64.zip", "win-x64.exe"].flatMap((suffix) => [suffix, `${suffix}.blockmap`].map((file) => `PiTTY-1.2.3-${file}`)),
+  ].map((file) => `artifacts/${file}`).sort());
 });
 
 test("build workflow initializes MSVC before Windows packaging", () => {
@@ -66,78 +139,6 @@ test("build workflow initializes MSVC before Windows packaging", () => {
     buildWorkflow,
     msvcStep,
     "Windows package builds must initialize the MSVC developer prompt so cl.exe is available for the Windows Hello helper",
-  );
-});
-
-test("build workflow verifies RPM artifacts for both Linux architectures", () => {
-  assert.ok(
-    buildWorkflow.includes("bash scripts/verify-linux-rpm-artifact.sh x86_64"),
-    "Linux x64 package job must verify the RPM artifact",
-  );
-  assert.ok(
-    buildWorkflow.includes("bash scripts/verify-linux-rpm-artifact.sh aarch64"),
-    "Linux arm64 package job must verify the RPM artifact",
-  );
-});
-
-test("build workflow builds Linux x64 native modules in a glibc 2.28 container", () => {
-  // Keep x64 packages loadable on RHEL 8 / UOS / Deepin (see #2062).
-  // AlmaLinux 8 (glibc 2.28) replaces debian:buster so we still target the
-  // same glibc floor, but gcc-toolset-13 can compile Electron 42's -std=gnu++20
-  // (Buster's g++ 8 cannot).
-  const x64Job = buildWorkflow.match(
-    /build-linux-x64:[\s\S]*?(?=\n  build-linux-arm64:)/,
-  );
-  assert.ok(x64Job, "build-linux-x64 job must be present before build-linux-arm64");
-  assert.match(
-    x64Job[0],
-    /container:[\s\S]*?image:\s*quay\.io\/almalinuxorg\/almalinux:8/,
-    "Linux x64 package job must build inside the official AlmaLinux 8 image for glibc 2.28 + modern GCC",
-  );
-  assert.equal(
-    x64Job[0].includes("debian:buster"),
-    false,
-    "Linux x64 package job must not use debian:buster (g++ 8 cannot build gnu++20 natives)",
-  );
-  assert.equal(
-    x64Job[0].includes("ubuntu-22.04"),
-    false,
-    "Linux x64 package job must not build on the host ubuntu-22.04 glibc",
-  );
-  assert.equal(
-    x64Job[0].includes("actions/setup-node@"),
-    false,
-    "Linux x64 package job must install Node inside the container like arm64",
-  );
-  assert.match(
-    x64Job[0],
-    /gcc-toolset-13-gcc-c\+\+/,
-    "Linux x64 job must install gcc-toolset-13 for C++20 native rebuilds",
-  );
-  assert.match(
-    x64Job[0],
-    /static-libstdc\+\+/,
-    "Linux x64 job must static-link libstdc++ so RHEL 8 stock libstdc++ is enough",
-  );
-  assert.match(
-    x64Job[0],
-    /unset LD_LIBRARY_PATH/,
-    "Linux x64 job must wrap packaging tools to clear portable-fpm LD_LIBRARY_PATH",
-  );
-  assert.match(
-    x64Job[0],
-    /for cmd in rpmbuild bsdtar/,
-    "Linux x64 job must wrap both rpmbuild and bsdtar for rpm/pacman targets",
-  );
-  assert.match(
-    x64Job[0],
-    /python3\.11/,
-    "Linux x64 job must use Python >=3.8 for node-gyp 12",
-  );
-  assert.equal(
-    x64Job[0].includes("actions/setup-python@"),
-    false,
-    "Linux x64 job must not rely on actions/setup-python inside the glibc container",
   );
 });
 

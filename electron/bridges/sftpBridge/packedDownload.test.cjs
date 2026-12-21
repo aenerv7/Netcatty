@@ -134,7 +134,7 @@ test("valid parent-relative links fall back only after complete archive validati
       if (variant === "supported-fallback") assert.deepEqual(await download, { status: "fallback", reason: "unsupported" });
       else await assert.rejects(download, /incomplete|unexpected end|archive path/i);
       assert.deepEqual(await fsp.readdir(f.local), [], "no staged files or partially published directory");
-      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"], "fallback and errors clean managed scratch data");
+      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"], "fallback and errors clean managed scratch data");
     });
   }
 });
@@ -269,7 +269,7 @@ test("unsupported connections fall back before packed destination conflicts", as
     assert.equal(probes, ["sftp-only", "no-tar"].includes(kind) ? 1 : 0);
   }
   assert.equal(await fsp.readFile(path.join(f.local, "compose", "keep"), "utf8"), "original");
-  assert.deepEqual((await fsp.readdir(tempDirBridge.getTempDir())).filter(n => !n.startsWith(".netcatty")), []);
+  assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"]);
 });
 
 function simulateDifferentDisk(t, destination) {
@@ -364,7 +364,7 @@ test("packed download uses managed staging and cleans it after completion or can
       if (cancel) cancelActive(transferId);
       else { channel.emit("exit", 0); channel.end(data); }
       assert.deepEqual(await download, { status: cancel ? "cancelled" : "completed" });
-      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"]);
+      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"]);
       if (!cancel) assert.equal(await fsp.readFile(path.join(f.local, "compose", ".env"), "utf8"), "settings");
     });
   }
@@ -473,7 +473,7 @@ test("silent real SSH archive channels cancel promptly without closing the share
   ]).finally(() => clearTimeout(timer));
   assert.deepEqual(result, { status: "cancelled" });
   assert.deepEqual(await fsp.readdir(f.local), []);
-  assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"]);
+  assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"]);
   const output = await new Promise((resolve, reject) => ssh.exec("still-connected", (error, channel) => {
     if (error) { reject(error); return; }
     let stdout = "";
@@ -484,7 +484,7 @@ test("silent real SSH archive channels cancel promptly without closing the share
   assert.equal(output, "ok");
   assert.deepEqual(await request("next-download"), { status: "completed" });
   assert.equal(await fsp.readFile(path.join(f.local, "compose", ".env"), "utf8"), "settings");
-  assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"]);
+  assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"]);
 });
 
 test("valid POSIX child names with backslashes or control characters fall back only after full archive validation", { skip: process.platform === "win32" }, async t => {
@@ -524,7 +524,7 @@ test("valid POSIX child names with backslashes or control characters fall back o
         await assert.rejects(download, /incomplete|unexpected end|archive path/i);
       }
       assert.deepEqual(await fsp.readdir(f.local), [], "no staged files or partial directory published");
-      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"], "managed staging is always cleaned");
+      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"], "managed staging is always cleaned");
     });
   }
 });
@@ -570,7 +570,7 @@ test("selected root that turns into a symlink falls back only after full archive
         assert.deepEqual(await download, { status: "fallback", reason: "unsupported" });
       }
       assert.deepEqual(await fsp.readdir(f.local), [], "root symlink must not publish locally");
-      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".netcatty-managed-temp"], "managed staging is always cleaned");
+      assert.deepEqual(await fsp.readdir(tempDirBridge.getTempDir()), [".pitty-managed-temp"], "managed staging is always cleaned");
     });
   }
 });

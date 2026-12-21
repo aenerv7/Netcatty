@@ -57,7 +57,7 @@ export function usePluginManager() {
     plugins, available, statusKnown, busy, error, credentialStorageAvailable, refresh,
     importPackage: () => run(async (bridge) => {
       if (!bridge.selectFile || !bridge.installPluginPackage) throw new Error('Plugin import unavailable');
-      const path = await bridge.selectFile('Import plugin package', undefined, [{ name: 'Netcatty plugin', extensions: ['ncpkg'] }]);
+      const path = await bridge.selectFile('Import plugin package', undefined, [{ name: 'PiTTY plugin', extensions: ['ncpkg'] }]);
       if (path) await bridge.installPluginPackage(path, { enable: false });
     }),
     setEnabled: (id: string, enabled: boolean) => run(async (bridge) => {

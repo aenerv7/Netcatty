@@ -24,12 +24,12 @@ interview actions are out of scope for this adapter.
 
 ## Compatibility snapshot
 
-| Runtime | Native path and Netcatty status |
+| Runtime | Native path and PiTTY status |
 | --- | --- |
 | Grok ACP | Native question request wired through the shared SDK form. Streaming-JSON is not changed. |
 | Codex App Server | Native `item/tool/requestUserInput` is already routed. The per-agent opt-in enables `features.default_mode_request_user_input` for its conversation threads without changing sandbox or approval rules. Codex SDK is unchanged. |
 | Codex SDK | Do not assume App Server support applies to the SDK path. No equivalent reverse request is wired here. |
-| Claude Agent SDK | Native `AskUserQuestion` input and SDK tool callbacks exist. Netcatty currently disallows this tool in the Claude UI driver; a separate adapter must own its answer path before removing the block. |
+| Claude Agent SDK | Native `AskUserQuestion` input and SDK tool callbacks exist. PiTTY currently disallows this tool in the Claude UI driver; a separate adapter must own its answer path before removing the block. |
 | CodeBuddy | Existing MCP elicitation is unchanged. The separate per-agent opt-in exposes only native `AskUserQuestion`; the driver uses its typed answer callback before tool approval logic, including in Auto and Observer. |
 | GitHub Copilot SDK | SDK offers `onUserInputRequest` for `ask_user`; the current driver does not register it. Local CLI 1.0.117 reported protocol 4 while both the pinned SDK 1.0.0 and the separately tested 1.0.34 supported protocol 3. Fix transport compatibility before enabling a question adapter. |
 | OpenCode 1.x | Optional native questions use the local sidecar's `question.asked` and reply/reject APIs. The driver probes the API before sending a prompt, routes only the current session, and does not change edit, shell, or network policies. Verified with CLI 1.19.6. |

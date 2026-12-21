@@ -26,7 +26,7 @@ Read this for diagnostics, cancellation, or bounded recovery after a session can
   - `ready` means an idle prompt was observed on a tracked shell. `connected` with `shellReady: null` means readiness is unknown (for example a raw device CLI); inspect the appropriate protocol. Exec still applies its normal readiness/permission checks.
   - `needs_input`, `busy`, `unavailable`, `RECOVERY_CANCELLED`, `RECONNECT_LIMIT`, and `RECOVERY_LIMIT` stop automatic recovery for that dependency. Inspect authentication/host keys, the original job or terminal, or report the limit; continue independent authorized work. An explicit terminal Disconnect/Cancel is not undone by automatic recovery; a user UI Reconnect can clear that terminal stop.
   - Prompt recognition remains a heuristic. After an ambiguous command outcome, inspect its original job or durable result before continuing; `ready` does not authorize replay of that command.
-- Cancel outstanding Netcatty work for this chat scope:
+- Cancel outstanding PiTTY work for this chat scope:
   - `<netcatty-cli-prefix> cancel --json`
 - Re-enable execution for that same chat scope:
   - `<netcatty-cli-prefix> resume --json`
@@ -37,7 +37,7 @@ Read this for diagnostics, cancellation, or bounded recovery after a session can
 - A connected transport is not proof that the shell is ready. Prompt tracking is a heuristic; it cannot prove that every manually launched interactive application is idle. Raw network-device/serial CLIs and independent SSH exec channels use their separate protocol behavior.
 
 - `cancel` affects the current chat scope; it requests cancellation for in-flight `exec`, session-backed SFTP transfers, and running `job-start` work in that scope. Later `exec` calls in that scope stay blocked until `resume`.
-- Do not issue control commands concurrently with other Netcatty CLI commands for the same chat session.
+- Do not issue control commands concurrently with other PiTTY CLI commands for the same chat session.
 
 ## Bounded Recovery
 

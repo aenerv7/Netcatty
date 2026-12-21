@@ -1,8 +1,12 @@
 # Agent icons
 
+## PiTTY
+
+- `catty.svg` — silhouette from the [Fenix launcher foreground](https://github.com/aenerv7/fenix/blob/262051342106c526c54b4d260fc4476691483a30/mobile/android/fenix/app/src/main/res/drawable-nodpi/ic_launcher_rabbit_foreground.webp).
+
 ## Originally authored for netcatty
 
-- `catty.svg`, `terminal.svg`, `plus.svg`, and other generic UI glyphs.
+- `terminal.svg`, `plus.svg`, and other generic UI glyphs.
 - `mimo.svg` — placeholder mark for the MiMo Code CLI (Xiaomi). Original
   geometry, not a vendor logo; replace with an official asset if Xiaomi
   publishes one under a clear licence.

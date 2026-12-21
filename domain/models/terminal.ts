@@ -172,7 +172,7 @@ export interface TerminalSettings {
 
   // Mosh Connection
   // Legacy override retained for old settings payloads and internal callers.
-  // The normal UI path uses Netcatty's bundled mosh-client.
+  // The normal UI path uses PiTTY's bundled mosh-client.
   moshClientPath: string;
 
   // Server Stats Display (Linux only)
@@ -445,6 +445,22 @@ export const normalizeSshAutoReconnectInterval = (value: unknown): number => (
     ? Math.min(SSH_AUTO_RECONNECT_INTERVAL_MAX, Math.max(SSH_AUTO_RECONNECT_INTERVAL_MIN, Math.round(value)))
     : SSH_AUTO_RECONNECT_INTERVAL_MIN
 );
+
+// Apply the user's choice before normalization resolves conflicting saved modes.
+export function applyTerminalSetting<K extends keyof TerminalSettings>(
+  settings: TerminalSettings,
+  key: K,
+  value: TerminalSettings[K],
+): TerminalSettings {
+  const next = { ...settings, [key]: value };
+  if (key === 'autocompleteGhostText' && value === true) {
+    next.autocompletePopupMenu = false;
+  }
+  if (key === 'autocompletePopupMenu' && value === true) {
+    next.autocompleteGhostText = false;
+  }
+  return next;
+}
 
 export const normalizeTerminalSettings = (
   settings?: Partial<TerminalSettings> | null,

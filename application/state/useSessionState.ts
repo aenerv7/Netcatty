@@ -2,7 +2,9 @@ import { MouseEvent,useCallback,useEffect,useMemo,useRef,useState } from 'react'
 import { flushSync } from 'react-dom';
 import { ConnectionLog,Host,SerialConfig,Snippet,TerminalSession,Workspace,WorkspaceNode,WorkspaceViewMode } from '../../domain/models';
 import { addLogView, getLogViewTabId, removeLogView, type LogView } from './logViewState';
+import { getLocalShellDisplay } from '../../lib/useDiscoveredShells';
 import {
+  LOCAL_TERMINAL_HOST_ID,
   createHostTerminalSession,
   createLocalTerminalSession,
   createRemoteDesktopSession,
@@ -285,6 +287,11 @@ export function buildCopiedWorkspace(
   return { newSessions, newWorkspace };
 }
 
+function needsShellLabel(session: TerminalSession): boolean {
+  return session.protocol === 'local' && session.hostId === LOCAL_TERMINAL_HOST_ID
+    && !session.localShell && !session.localShellName && !session.customName;
+}
+
 export const useSessionState = ({
   persistSessionRestore = true,
 }: {
@@ -358,6 +365,32 @@ export const useSessionState = ({
       activeTabStore.setActiveTabId(initialRestoreState.activeTabId);
     }
   }, [initialRestoreState.activeTabId]);
+
+  // Cold starts and direct workspace opens can precede shell discovery.
+  // Backfill only unnamed system-default tabs, never the launch command.
+  const missingShellLabel = useMemo(() => sessions.some(needsShellLabel), [sessions]);
+  useEffect(() => {
+    if (!missingShellLabel) {
+      return;
+    }
+
+    let cancelled = false;
+    void netcattyBridge.get()?.getDefaultShell?.().then((command) => {
+      const display = getLocalShellDisplay(command, []);
+      if (cancelled || !display) {
+        return;
+      }
+      setSessions(prev => prev.map(session => needsShellLabel(session) ? {
+        ...session,
+        hostLabel: display.name,
+        localShellName: display.name,
+        localShellIcon: session.localShellIcon ?? display.icon,
+      } : session));
+    }).catch(() => {
+      // Keep the generic label when the bridge cannot identify the shell.
+    });
+    return () => { cancelled = true; };
+  }, [missingShellLabel]);
 
   // Keep open sessions' connection label in sync with the vault. Sessions
   // snapshot `hostLabel` at connect time, so renaming a host would otherwise

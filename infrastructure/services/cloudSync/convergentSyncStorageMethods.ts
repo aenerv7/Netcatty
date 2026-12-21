@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { LEGACY_CLOUD_PROVIDERS, isPluginCloudProviderId } from '../../../domain/cloudProviderIds';
 import {
+  BUILTIN_CLOUD_PROVIDERS,
   SYNC_STORAGE_KEYS,
   type CloudProvider,
   type ConvergentProviderBaselineV2,
@@ -24,13 +26,6 @@ import {
   idbPutSyncBlobIfAbsent,
   isSyncBlobIdbAvailable,
 } from './syncBlobIdbStorage';
-
-/** Built-ins plus any dynamic plugin providers currently in manager state. */
-function listedProviders(manager: any): CloudProvider[] {
-  const fromState = Object.keys(manager?.state?.providers ?? {}) as CloudProvider[];
-  if (fromState.length > 0) return fromState.sort();
-  return ['github', 'google', 'onedrive', 'webdav', 's3'];
-}
 
 export function convergentProviderBaselineKeyImpl(this: any, provider: CloudProvider): string {
   return `${SYNC_STORAGE_KEYS.CONVERGENT_PROVIDER_BASELINE}_${provider}`;
@@ -589,46 +584,36 @@ export async function loadConvergentProviderBaselineImpl(
   });
 }
 
-function convergentProviders(manager: any): CloudProvider[] {
-  const providers = new Set<CloudProvider>(listedProviders(manager));
-  if (typeof manager?.listRegisteredPluginProviderIds === 'function') {
-    for (const id of manager.listRegisteredPluginProviderIds()) {
-      providers.add(id as CloudProvider);
-    }
-  }
-  return [...providers];
-}
-
-function convergentStorageKeys(manager: any): string[] {
-  const keys = new Set<string>([SYNC_STORAGE_KEYS.CONVERGENT_REPLICA]);
-  for (const provider of convergentProviders(manager)) {
-    keys.add(manager.convergentProviderBaselineKey(provider));
-  }
-  return [...keys];
-}
-
-function convergentIdbStorageKeys(manager: any): string[] {
-  const keys = new Set<string>(convergentStorageKeys(manager));
-  for (const provider of convergentProviders(manager)) {
-    keys.add(convergentProviderBaselineIdentityKey(provider));
-  }
-  return [...keys];
-}
-
 export async function clearConvergentSyncStorageImpl(
   this: any,
   confirmed: boolean,
 ): Promise<void> {
   if (!confirmed) throw new Error('Explicit confirmation is required to remove convergent sync state');
-  const localKeys = convergentStorageKeys(this);
+  const localKeys = [
+    SYNC_STORAGE_KEYS.CONVERGENT_REPLICA,
+    ...BUILTIN_CLOUD_PROVIDERS.map(provider => this.convergentProviderBaselineKey(provider)),
+  ];
   for (const key of localKeys) {
     this.removeFromStorage(key);
   }
   // A confirmed downgrade must not report success while trusted v2 state can
   // still be read back, so surface IndexedDB deletion failures to the caller.
   if (isSyncBlobIdbAvailable()) {
-    await idbDeleteSyncBlobs(convergentIdbStorageKeys(this));
+    await idbDeleteSyncBlobs([
+      ...localKeys,
+      ...BUILTIN_CLOUD_PROVIDERS.map(convergentProviderBaselineIdentityKey),
+    ]);
   }
+}
+
+// Rotate offline backups too, without activating their providers or loading credentials.
+function rotationProviders(manager: any): Set<CloudProvider> {
+  const ids = manager.loadFromStorage?.(SYNC_STORAGE_KEYS.PLUGIN_CLOUD_PROVIDERS);
+  return new Set([
+    ...BUILTIN_CLOUD_PROVIDERS,
+    ...LEGACY_CLOUD_PROVIDERS,
+    ...(Array.isArray(ids) ? ids.filter(isPluginCloudProviderId) : []),
+  ]);
 }
 
 function idbBackedSyncStorageKeys(manager: any): string[] {
@@ -639,13 +624,7 @@ function idbBackedSyncStorageKeys(manager: any): string[] {
   if (typeof manager.syncSnapshotsKey === 'function') {
     keys.add(manager.syncSnapshotsKey());
   }
-  const providers = new Set<CloudProvider>(listedProviders(manager));
-  if (typeof manager?.listRegisteredPluginProviderIds === 'function') {
-    for (const id of manager.listRegisteredPluginProviderIds()) {
-      providers.add(id as CloudProvider);
-    }
-  }
-  for (const provider of providers) {
+  for (const provider of rotationProviders(manager)) {
     keys.add(manager.syncBaseKey(provider));
     if (typeof manager.convergentProviderBaselineKey === 'function') {
       keys.add(manager.convergentProviderBaselineKey(provider));
@@ -684,7 +663,7 @@ export async function reencryptSyncStorageImpl(
 
   const baselineProviderByKey = new Map<string, CloudProvider>();
   if (typeof this.convergentProviderBaselineKey === 'function') {
-    for (const provider of convergentProviders(this)) {
+    for (const provider of BUILTIN_CLOUD_PROVIDERS) {
       baselineProviderByKey.set(this.convergentProviderBaselineKey(provider), provider);
     }
   }

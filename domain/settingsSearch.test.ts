@@ -32,7 +32,7 @@ const EN: Record<string, string> = {
   "settings.system.networkProxy.description": "HTTP(S) proxy for cloud sync and AI",
   "settings.system.networkProxy.title": "Network Proxy",
   "settings.appLock.title": "App Lock",
-  "settings.appLock.description": "Require a local lock password when Netcatty opens",
+  "settings.appLock.description": "Require a local lock password when PiTTY opens",
   "ai.safety.permissionMode": "Permission mode",
   "ai.safety.permissionMode.description": "Control tool approvals",
   "ai.safety.title": "Safety",
@@ -52,7 +52,7 @@ const ZH: Record<string, string> = {
   "settings.system.networkProxy.mode": "代理模式",
   "settings.system.networkProxy.title": "网络代理",
   "settings.appLock.title": "应用锁定",
-  "settings.appLock.description": "在 Netcatty 打开、长时间无操作或手动锁定后，要求输入本地锁定密码。",
+  "settings.appLock.description": "在 PiTTY 打开、长时间无操作或手动锁定后，要求输入本地锁定密码。",
   "ai.safety.permissionMode": "权限模式",
 };
 
@@ -98,6 +98,12 @@ test("newly indexed gated settings retain visible parent destinations in search"
   }
   // The local start-directory row is always mounted in this UI.
   assert.equal(hits.find((hit) => hit.entry.id === "terminal-local-shell-start-dir")?.entry.fallbackAnchorId, undefined);
+});
+
+test("background settings search leads to the tray toggle only", () => {
+  assert.ok(!SETTINGS_SEARCH_CATALOG.some(({ id }) => id === "system-close-to-tray"));
+  const hits = filterSettingsSearchCatalog("后台运行", tZh);
+  assert.ok(hits.some(({ entry }) => entry.id === "system-show-tray-icon"));
 });
 
 test("filterSettingsSearchCatalog matches English labels", () => {

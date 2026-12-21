@@ -95,7 +95,7 @@ function getNetcattyInternalControlPorts() {
     }
   }
   // In the live Electron main process, every active TCP net.Server belongs to
-  // Netcatty's own internal bridges (MCP/CLI RPC, external MCP HTTP, OAuth, etc.).
+  // PiTTY's own internal bridges (MCP/CLI RPC, external MCP HTTP, OAuth, etc.).
   if (process.versions?.electron && typeof process._getActiveHandles === "function") {
     try {
       for (const handle of process._getActiveHandles()) {

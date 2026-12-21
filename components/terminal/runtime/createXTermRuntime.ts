@@ -722,7 +722,7 @@ export const createXTermRuntime = (ctx: CreateXTermRuntimeContext): XTermRuntime
     // ConPTY asks the frontend for Win32 INPUT_RECORD encoding with DECSET
     // 9001. Preserve browser key modifiers for native Windows applications
     // instead of collapsing them into legacy VT bytes.
-    // kittyKeyboard lets an app opt into xterm's CSI u. Netcatty's own
+    // kittyKeyboard lets an app opt into xterm's CSI u. PiTTY's own
     // handlers, when that setting is on, register later and consume those
     // sequences first, so the two parsers do not both apply the protocol.
     vtExtensions: {
@@ -2230,11 +2230,11 @@ export const createXTermRuntime = (ctx: CreateXTermRuntimeContext): XTermRuntime
       if (broadcastLegacyDataPending === identity) clearBroadcastLegacyDataPending();
       if (term.modes.win32InputMode) {
         // Broadcast peers may still need a paired Kitty release for a keydown
-        // consumed by a Netcatty action (notably the urgent Ctrl+C path).
+        // consumed by a PiTTY action (notably the urgent Ctrl+C path).
         releaseForwardedKittyPress(toKittyKeyboardEvent(releaseEvent));
         kittyForwardedKeys.delete(identity);
         // Only let xterm emit a Win32 key-up when its matching keydown was
-        // previously handed to xterm. Netcatty shortcuts, sudo controls and
+        // previously handed to xterm. PiTTY shortcuts, sudo controls and
         // autocomplete consume their keydown and must not leak an orphaned
         // native release into the PTY.
         if (!hasForwardedWin32KeyDown) {
@@ -3559,7 +3559,7 @@ export const createXTermRuntime = (ctx: CreateXTermRuntimeContext): XTermRuntime
     return true;
   });
 
-  // OSC 7337 — Netcatty external editor open request (narrowly scoped editor preset + remote path)
+  // OSC 7337 — PiTTY external editor open request (narrowly scoped editor preset + remote path)
   const oscExternalEditorDisposable = term.parser.registerOscHandler(EXTERNAL_EDITOR_OSC_CODE, (data) => {
     try {
       const request = parseExternalEditorOscPayload(data);

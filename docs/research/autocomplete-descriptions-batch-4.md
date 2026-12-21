@@ -115,7 +115,7 @@ on-demand spec load for the most common shell sessions.
 
 ## Platform coverage (GNU/Linux vs BSD/macOS)
 
-Netcatty sessions usually target Linux hosts, so GNU semantics were checked
+PiTTY sessions usually target Linux hosts, so GNU semantics were checked
 against `jaywcjlove/linux-command` (MIT, `master` fetched 2026-11-07) for every
 command in this batch that the reference covers (21 of 22; `readlink` is absent).
 That review changed four entries, confirmed the rest, and produced the GNU

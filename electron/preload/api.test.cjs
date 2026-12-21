@@ -16,6 +16,35 @@ function createMockIpc(overrides = {}) {
   return { ipcRenderer, invoked, sent };
 }
 
+for (const sourceSessionId of [undefined, "terminal"]) {
+  test(`SFTP ${sourceSessionId ? "session" : "direct"} open keeps negotiated SCP metadata on request`, async () => {
+    const result = { sftpId: "browse", fileProtocol: "scp", ...(sourceSessionId && { sourceSessionId }) };
+    const { ipcRenderer } = createMockIpc({ invoke: async () => ({ ...result, ok: true }) });
+    const api = createPreloadApi({ ipcRenderer, webUtils: {} });
+    const options = { fileProtocol: "auto" };
+    const open = (format) => sourceSessionId
+      ? api.openSftpForSession(sourceSessionId, options, format)
+      : api.openSftp(options, format);
+
+    assert.equal(await open(), result.sftpId);
+    assert.deepEqual(await open("metadata"), result);
+  });
+}
+
+test("metadata requests still close mismatched strict terminal sessions", async () => {
+  const closed = [];
+  const { ipcRenderer } = createMockIpc({ invoke: async (channel, payload) => {
+    if (channel === "netcatty:sftp:close") {
+      closed.push(payload.sftpId);
+      return;
+    }
+    return { sftpId: "wrong", fileProtocol: "sftp", sourceSessionId: "other" };
+  } });
+  const api = createPreloadApi({ ipcRenderer, webUtils: {} });
+  await assert.rejects(api.openSftpForSession("terminal", { requireExactSourceSession: true }, "metadata"), /no longer available/);
+  assert.deepEqual(closed, ["wrong"]);
+});
+
 test("native questions and Grok mode selection use distinct stream options", async () => {
   const { ipcRenderer, invoked } = createMockIpc();
   const api = createPreloadApi({ ipcRenderer, webUtils: {} });

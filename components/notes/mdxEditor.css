@@ -58,7 +58,7 @@
 
 /*
  * Image edit / insert dialog (MDX ImageDialog via Radix).
- * Match Netcatty popover / form tokens instead of stock MDX chrome.
+ * Match PiTTY popover / form tokens instead of stock MDX chrome.
  */
 .netcatty-mdx-editor [class*="_dialogOverlay_"] {
   background: hsl(var(--background) / 0.55) !important;

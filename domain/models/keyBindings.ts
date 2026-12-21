@@ -240,6 +240,8 @@ export const matchesKeyBinding = (e: KeyboardEvent, keyStr: string, isMac: boole
     else if (normalizedKey === 'Escape') normalizedKey = 'Esc';
     else if (normalizedKey === 'Backspace') normalizedKey = '⌫';
     else if (normalizedKey === 'Delete') normalizedKey = 'Del';
+    else if (normalizedKey === 'Enter') normalizedKey = '↵';
+    else if (normalizedKey === 'Tab') normalizedKey = '⇥';
     else if (normalizedKey === '[') normalizedKey = '[';
     else if (normalizedKey === ']') normalizedKey = ']';
     else if (normalizedKey === 'Del') normalizedKey = 'Del';
@@ -298,7 +300,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBinding[] = [
   // App Features
   { id: 'open-hosts', action: 'openHosts', label: 'Open Hosts Page', mac: 'Disabled', pc: 'Disabled', category: 'app' },
   { id: 'open-local', action: 'openLocal', label: 'Open Local Terminal', mac: '⌘ + L', pc: 'Disabled', category: 'app' },
-  { id: 'open-sftp', action: 'openSftp', label: 'Open SFTP', mac: '⌘ + Shift + O', pc: 'Ctrl + Shift + O', category: 'app' },
+  { id: 'open-sftp', action: 'openSftp', label: 'Open File Manager', mac: '⌘ + Shift + O', pc: 'Ctrl + Shift + O', category: 'app' },
   { id: 'port-forwarding', action: 'portForwarding', label: 'Open Port Forwarding', mac: '⌘ + P', pc: 'Ctrl + P', category: 'app' },
   { id: 'command-palette', action: 'commandPalette', label: 'Open Command Palette', mac: '⌘ + K', pc: 'Ctrl + K', category: 'app' },
   { id: 'quick-switch', action: 'quickSwitch', label: 'Quick Switch', mac: '⌘ + J', pc: 'Ctrl + J', category: 'app' },

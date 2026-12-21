@@ -18,7 +18,7 @@ export function useCodexConfigModel(agent: ExternalAgentConfig | undefined, isVi
       }).catch(() => null);
       return pending;
     };
-  // Reopening the panel refreshes config changed outside Netcatty.
+  // Reopening the panel refreshes config changed outside PiTTY.
   }, [agent, isVisible]);
   const [result, setResult] = useState<{ loadModel: typeof loadModel; model: string | null }>();
   useEffect(() => {

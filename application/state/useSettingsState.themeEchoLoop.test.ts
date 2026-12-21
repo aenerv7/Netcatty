@@ -8,6 +8,7 @@ import {
   STORAGE_KEY_ACCENT_MODE,
   STORAGE_KEY_TERM_FOLLOW_APP_THEME,
   STORAGE_KEY_TERM_FONT_FAMILY,
+  STORAGE_KEY_TERM_SETTINGS,
   STORAGE_KEY_TERM_THEME,
   STORAGE_KEY_TERM_THEME_DARK,
   STORAGE_KEY_TERM_THEME_LIGHT,
@@ -280,6 +281,36 @@ const withTwoSettingsWindows = async (
     }
   }
 };
+
+test("one autocomplete toggle persists and syncs the selected mode without an intermediate state", async () => {
+  await withTwoSettingsWindows(async (env) => {
+    const inline = "autocompleteGhostText";
+    const popup = "autocompletePopupMenu";
+    assert.equal(env.getSettings("A").terminalSettings[popup], true);
+
+    for (const [key, enabled, expected] of [
+      [inline, true, [true, false]],
+      [popup, true, [false, true]],
+      [popup, false, [false, false]],
+      [inline, true, [true, false]],
+      [inline, false, [false, false]],
+    ] as const) {
+      env.clearLogs();
+      await env.actInWindow("A", () => env.getSettings("A").updateTerminalSetting(key, enabled));
+      const current = env.getSettings("A").terminalSettings;
+      assert.deepEqual([current[inline], current[popup]], expected);
+
+      const writes = env.storageWritesBy.A.filter((entry) => entry.key === STORAGE_KEY_TERM_SETTINGS);
+      assert.equal(writes.length, 1);
+      const stored = JSON.parse(writes[0].value);
+      assert.deepEqual([stored[inline], stored[popup]], expected);
+
+      assert.equal((await env.drainAll()).hitCap, false);
+      const peer = env.getSettings("B").terminalSettings;
+      assert.deepEqual([peer[inline], peer[popup]], expected);
+    }
+  });
+});
 
 test("20 rapid app theme and UI palette switches across 2 windows produce zero echo broadcasts and converge cleanly (#4565)", async () => {
   await withTwoSettingsWindows(async (env) => {

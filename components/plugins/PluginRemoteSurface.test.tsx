@@ -636,7 +636,7 @@ test('PluginDataGrid FK jump, hiddenColumns, keyboard shortcuts, and PluginErCan
       await act(async () => {
         gridRoot.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'j', code: 'KeyJ', metaKey: true, bubbles: true, cancelable: true }));
       });
-      assert.deepEqual(hostActions, ['quickSwitch'], 'Cmd+J still opens Netcatty Quick Switcher');
+      assert.deepEqual(hostActions, ['quickSwitch'], 'Cmd+J still opens PiTTY Quick Switcher');
     } finally {
       dom.window.removeEventListener('keydown', onGlobalKey as unknown as EventListener, true);
     }

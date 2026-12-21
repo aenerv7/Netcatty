@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// Netcatty never configures Monaco's `vs/nls` `availableLanguages`, so the
+// PiTTY never configures Monaco's `vs/nls` `availableLanguages`, so the
 // pre-localized `nls.messages*.js.js` bundles (~1.63 MiB) are never loaded at
 // runtime. Keep `nls.messages-loader.js` and all other VS/worker/language files.
 const UNUSED_MONACO_NLS_BUNDLE_RE = /^nls\.messages(?:\.[^/\\]+)?\.js\.js$/;

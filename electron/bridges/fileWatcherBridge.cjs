@@ -333,7 +333,7 @@ async function syncFileChangeOnce(watchId, watchInfo) {
 
   if (watchInfo.stopped || activeWatchers.get(watchId) !== watchInfo) return;
   console.log(`[FileWatcher] Sync complete: ${remotePath}`);
-  showSystemNotification("Netcatty", warning || `File synced to remote: ${fileName}`);
+  showSystemNotification("PiTTY", warning || `File synced to remote: ${fileName}`);
   notifyWatchOwners(watchInfo, "netcatty:filewatch:synced", {
     watchId,
     localPath,
@@ -366,7 +366,7 @@ async function handleFileChange(watchId) {
         const message = err?.message || String(err);
         console.error(`[FileWatcher] Sync failed for ${watchInfo.localPath}:`, message);
         showSystemNotification(
-          "Netcatty",
+          "PiTTY",
           `Failed to sync ${path.basename(watchInfo.remotePath)}: ${message}`,
         );
         notifyWatchOwners(watchInfo, "netcatty:filewatch:error", {

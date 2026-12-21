@@ -19,8 +19,10 @@ const REMOTE_DESKTOP_DUPLICATE_EXCLUSIONS = [
  * @type {import('electron-builder').Configuration}
  */
 module.exports = {
-    appId: 'com.netcatty.app',
-    productName: 'Netcatty',
+    appId: 'github.aenerv7.pitty',
+    productName: 'PiTTY',
+    // Electron derives the macOS Safe Storage keychain identity from this name.
+    extraMetadata: { name: 'PiTTY' },
     artifactName: '${productName}-${version}-${os}-${arch}.${ext}',
     protocols: [
         {
@@ -38,7 +40,7 @@ module.exports = {
     ],
     electronLanguages: ['en', 'en-US', 'zh_CN', 'zh-CN', 'zh_TW', 'zh-TW', 'ru'],
     // Give the macOS build a unique Mach-O LC_UUID before signing, so macOS
-    // Local Network privacy treats Netcatty distinctly from every other
+    // Local Network privacy treats PiTTY distinctly from every other
     // Electron app (which all share Electron's prebuilt LC_UUID) — see #1040
     // and scripts/afterPackMacUuid.cjs. No-op on Windows/Linux.
     beforePack: './scripts/beforePackCursorSdk.cjs',
@@ -87,6 +89,7 @@ module.exports = {
         // smoke fixtures so no example plugin can be mistaken for an installed package).
         '!electron/plugins/fixtures/**/*',
         '!electron/**/fixtures/**/*',
+        '!electron/bridges/{github,google,onedrive}AuthBridge.cjs',
         '!electron/bridges/testSupport/**/*',
         '!electron/bridges/cliDiscoveryTestIsolation.cjs',
         '!electron/bridges/sshBridge/serverStatsTestHelpers.cjs',
@@ -192,7 +195,7 @@ module.exports = {
         // is not shipped twice in app.asar.
         ...REMOTE_DESKTOP_DUPLICATE_EXCLUSIONS,
         // web-streams-polyfill is only a Node < 16.5 fallback inside fetch-blob;
-        // Netcatty requires Node >= 22 / Electron 42 with native Web Streams.
+        // PiTTY requires Node >= 22 / Electron 42 with native Web Streams.
         '!node_modules/web-streams-polyfill/**/*',
         // tar-stream and events-universal declare bare-* packages only for the
         // Holepunch/Bare runtime ("bare" import/export condition). Node/Electron
@@ -241,7 +244,7 @@ module.exports = {
         // runtime.
         '!node_modules/typescript/**/*',
         // ── Exclude per-platform native agent binaries (~100s of MB each). ──
-        // Netcatty is "bring your own CLI": each SDK is pointed at the user's
+        // PiTTY is "bring your own CLI": each SDK is pointed at the user's
         // system-installed CLI via an absolute path override (claude
         // pathToClaudeCodeExecutable / codex codexPathOverride / copilot cliPath).
         // Only the SDKs' JS is bundled; the heavy per-arch binaries are dropped.
@@ -270,11 +273,11 @@ module.exports = {
         '!node_modules/opencode-{darwin,linux,linuxmusl,windows}-*/**/*',
         '!node_modules/opencode-ai/**/*',
         // CodeBuddy follows the same first-party integration model as the
-        // other coding agents: Netcatty discovers and passes the user's
+        // other coding agents: PiTTY discovers and passes the user's
         // installed CLI path to the SDK. Keep the small SDK wrapper, but do not
         // bundle the full CodeBuddy CLI payload (rg vendors + web UI).
         '!node_modules/@tencent-ai/agent-sdk/cli/**/*',
-        // Netcatty loads Cursor SDK through ESM dynamic import, so the duplicate
+        // PiTTY loads Cursor SDK through ESM dynamic import, so the duplicate
         // CommonJS build and type metadata are not needed at runtime.
         '!node_modules/@cursor/sdk/dist/cjs/**/*',
         '!node_modules/@cursor/sdk/dist/**/*.d.ts',
@@ -354,11 +357,11 @@ module.exports = {
         target: [
             {
                 target: 'dmg',
-                arch: ['arm64', 'x64']
+                arch: ['arm64']
             },
             {
                 target: 'zip',
-                arch: ['arm64', 'x64']
+                arch: ['arm64']
             }
         ],
         category: 'public.app-category.developer-tools',
@@ -367,9 +370,9 @@ module.exports = {
         entitlements: 'electron/entitlements.mac.plist',
         entitlementsInherit: 'electron/entitlements.mac.plist',
         extendInfo: {
-            NSCameraUsageDescription: 'Netcatty may use the camera for video calls',
-            NSMicrophoneUsageDescription: 'Netcatty may use the microphone for audio',
-            NSLocalNetworkUsageDescription: 'Netcatty needs local network access for SSH connections',
+            NSCameraUsageDescription: 'PiTTY may use the camera for video calls',
+            NSMicrophoneUsageDescription: 'PiTTY may use the microphone for audio',
+            NSLocalNetworkUsageDescription: 'PiTTY needs local network access for SSH connections',
             CFBundleDocumentTypes: [
                 {
                     CFBundleTypeName: 'Folder',
@@ -396,29 +399,21 @@ module.exports = {
     },
     win: {
         icon: 'public/icon-win.png',
-        // Do not hard-code arch here. pack:win-x64 / pack:win pass --x64/--arm64,
-        // and electron-builder unions config arch with the CLI set. Hard-coding
-        // ['x64', 'arm64'] made the official x64 CI job also emit win-arm64 and
-        // a universal win.exe whose 32-bit NSIS stub can mis-detect on ARM
-        // Windows, install to Program Files (x86), and leave Netcatty.exe
-        // missing (#2570). Keep official releases on pack:win-x64 until win32
-        // arm64 bundled mosh/et + native rebuilds are ready.
-        target: ['nsis', 'portable', 'zip'],
+        target: [{ target: 'nsis', arch: ['x64'] }],
         extraResources: [
             ...moshExtraResources('win32'),
             ...etExtraResources('win32'),
             ...(includeWindowsHelloHelper ? [{
-                from: 'electron/bridges/windowsHelloHelper/build/${arch}/NetcattyWindowsHello.exe',
-                to: 'windowsHello/NetcattyWindowsHello.exe',
+                from: 'electron/bridges/windowsHelloHelper/build/${arch}/PiTTYWindowsHello.exe',
+                to: 'windowsHello/PiTTYWindowsHello.exe',
                 filter: ['**/*']
             }] : [])
         ]
     },
-    portable: {
-        artifactName: '${productName}-${version}-portable-${os}-${arch}.${ext}',
-    },
     nsis: {
         include: 'build/installer.nsh',
+        // NSIS writes DisplayVersion separately on every install and update.
+        uninstallDisplayName: '${productName}',
         oneClick: false,
         perMachine: false,
         allowElevation: true,
@@ -427,7 +422,7 @@ module.exports = {
         // and updates never recreate a shortcut the user deleted or opted out of.
         createDesktopShortcut: false,
         createStartMenuShortcut: true,
-        shortcutName: 'Netcatty'
+        shortcutName: 'PiTTY'
     },
     linux: {
         // Linux .deb/.rpm/AppImage icons come from build/icons/* (see
@@ -481,8 +476,8 @@ module.exports = {
     publish: [
         {
             provider: 'github',
-            owner: 'binaricat',
-            repo: 'Netcatty',
+            owner: 'aenerv7',
+            repo: 'PiTTY',
             releaseType: 'release'
         }
     ]

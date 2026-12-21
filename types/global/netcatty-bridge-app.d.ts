@@ -6,6 +6,8 @@ declare global {
       available: boolean;
       supported?: boolean;
       checking?: boolean;
+      downloading?: boolean;
+      ready?: boolean;
       version?: string;
       releaseNotes?: string;
       releaseDate?: string | null;
@@ -63,8 +65,6 @@ declare global {
     openSshDebugLogDir?(): Promise<{ success: boolean; error?: string }>;
 
     // System Tray / Close to Tray
-    setCloseToTray?(enabled: boolean): Promise<{ success: boolean; enabled: boolean }>;
-    isCloseToTray?(): Promise<{ enabled: boolean }>;
     setShowTrayIcon?(enabled: boolean): Promise<{ success: boolean; enabled: boolean }>;
     isShowTrayIcon?(): Promise<{ enabled: boolean }>;
 

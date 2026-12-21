@@ -383,7 +383,7 @@ async function afterPack(context) {
 
   if (context.electronPlatformName !== "darwin") return;
 
-  const appId = context.packager.appInfo.id || "com.netcatty.app";
+  const appId = context.packager.appInfo.id || "github.aenerv7.pitty";
   const productFilename = context.packager.appInfo.productFilename;
   const appPath = path.join(context.appOutDir, `${productFilename}.app`);
   const exePath = path.join(

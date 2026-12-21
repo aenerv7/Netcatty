@@ -1,7 +1,7 @@
 "use strict";
 
 // Opt in with NETCATTY_FIDO_SIM=1. Uses a disposable SOFTWARE authenticator,
-// real OpenSSH keygen/agent/sk-helper/sshd and Netcatty's production auth helpers.
+// real OpenSSH keygen/agent/sk-helper/sshd and PiTTY's production auth helpers.
 // Requires Linux, a C compiler, OpenSSL headers and OpenSSH client/server.
 const test = require("node:test");
 const assert = require("node:assert/strict");

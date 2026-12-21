@@ -377,7 +377,7 @@ export const useSftpViewFileOps = ({
 
       const resolvedFullPath = fullPath ?? sftpRef.current.joinPath(conn.currentPath, entry.name);
       const settings = getExternalEditorSettingsSnapshot();
-      const editorLabel = getExternalEditorLabel(settings.defaultEditor);
+      const editorLabel = getExternalEditorLabel(settings.defaultEditor, t);
       const sftpId = getSftpIdForConnection?.(conn.id);
 
       void launchRemoteExternalEditor({

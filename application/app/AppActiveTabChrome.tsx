@@ -130,7 +130,9 @@ export function AppActiveTabChrome({
 
   const activeWindowTitle = useMemo(() => {
     if (activeTabId === 'vault') return 'Vaults';
-    if (activeTabId === 'sftp') return 'SFTP';
+    if (activeTabId === 'sftp') {
+      return t('terminal.layer.sftp');
+    }
     if (isEditorTabId(activeTabId)) {
       const editorTab = editorTabs.find((tab) => tab.id === fromEditorTabId(activeTabId));
       if (!editorTab) return 'Editor';
@@ -148,7 +150,7 @@ export function AppActiveTabChrome({
       const isLocal = logView.log.protocol === 'local' || logView.log.hostname === 'localhost';
       return `${t('tabs.logPrefix')} ${isLocal ? t('tabs.logLocal') : logView.log.hostname}`;
     }
-    return 'Netcatty';
+    return 'PiTTY';
   }, [activeTabId, editorTabFileNameCounts, editorTabs, logViews, sessionById, t, workspaceById]);
 
   useEffect(() => {

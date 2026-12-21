@@ -115,7 +115,7 @@ function applyTypedMessageCompression(
 
 function buildReinjectionMessages(reinjection?: PostCompactReinjection, archiveReference?: string): ModelMessage[] {
   if (!reinjection) return [];
-  const lines: string[] = ['[Netcatty session context — preserved after compaction]'];
+  const lines: string[] = ['[PiTTY session context — preserved after compaction]'];
   if (reinjection.permissionMode) {
     lines.push(`Permission mode: ${reinjection.permissionMode}`);
   }
@@ -364,7 +364,7 @@ export function extractLatestUserGoal(messages: ModelMessage[] | ChatMessage[]):
     }
     if (
       content
-      && !content.startsWith('[Netcatty session context')
+      && !content.startsWith('[PiTTY session context')
       && !content.startsWith(SYNTHETIC_REMOTE_SCREEN_MARKER)
     ) {
       return sliceHead(content, 500);

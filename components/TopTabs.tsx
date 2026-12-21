@@ -1,6 +1,6 @@
 import { Folder, FolderLock, Lock, Menu, Plus, Settings, Sparkles } from 'lucide-react';
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { activeTabStore, fromEditorTabId, isEditorTabId, toEditorTabId } from '../application/state/activeTabStore';
+import { activeTabStore, fromEditorTabId, isEditorTabId, toEditorTabId, useIsVaultActive } from '../application/state/activeTabStore';
 import { applySessionPresentation } from '../application/state/sessionPresentationStore';
 import { topTabsSessionsEqual } from '../domain/topTabsSessionsEqual';
 import { isHostTreeWorkTabSurface } from '../application/app/workTabSurface';
@@ -292,6 +292,7 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
   hostById,
 }) => {
   const { t } = useI18n();
+  const isVaultActive = useIsVaultActive();
   const { maximize, isFullscreen, onFullscreenChanged } = useWindowControls();
   const {
     hotkeyScheme,
@@ -864,7 +865,9 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
 
   const getOverflowTabs = (): OverflowTab[] => {
     const tabs: OverflowTab[] = [{ id: 'vault', label: 'Vaults' }];
-    if (showSftpTab) tabs.push({ id: 'sftp', label: 'SFTP' });
+    if (showSftpTab) {
+      tabs.push({ id: 'sftp', label: t('terminal.layer.sftp') });
+    }
     for (const item of orderedTabItems) {
       if (!item) continue;
       const { id } = item;
@@ -1175,7 +1178,7 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
           {showSftpTab && (
             <RootTopTab
               tabId="sftp"
-              label="SFTP"
+              label={t('terminal.layer.sftp')}
               icon={SFTP_TAB_ICON}
               className="rounded-t-md"
               compact={rootTabsCompact}
@@ -1312,21 +1315,25 @@ const TopTabsInner: React.FC<TopTabsProps> = ({
           style={dragRegionStyle}
           data-section="top-tabs-toolbar-actions"
         >
+          {!isVaultActive && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('topTabs.aiAssistant')}
+                  className="h-7 w-7 shrink-0 app-no-drag top-tab-utility-btn"
+                  style={{ color: 'var(--top-tabs-muted, hsl(var(--muted-foreground)))' }}
+                  onClick={() => window.dispatchEvent(new CustomEvent('netcatty:toggle-ai-panel', { cancelable: true }))}
+                >
+                  <Sparkles size={16} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t('topTabs.aiAssistant')}</TooltipContent>
+            </Tooltip>
+          )}
           <GlobalSftpTransferCenter />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0 app-no-drag top-tab-utility-btn"
-                style={{ color: 'var(--top-tabs-muted, hsl(var(--muted-foreground)))' }}
-                onClick={() => window.dispatchEvent(new CustomEvent('netcatty:toggle-ai-panel', { cancelable: true }))}
-              >
-                <Sparkles size={16} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t('topTabs.aiAssistant')}</TooltipContent>
-          </Tooltip>
           <SyncStatusButton
             onOpenSettings={onOpenSettings}
             onSyncNow={onSyncNow}

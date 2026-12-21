@@ -2,7 +2,7 @@
 # Reproducible build script for @netcatty/ironrdp-wasm.
 #
 # Clones (or updates) Devolutions/IronRDP at a pinned commit (dual-licensed
-# MIT OR Apache-2.0), applies Netcatty's minimal patches under
+# MIT OR Apache-2.0), applies PiTTY's minimal patches under
 # scripts/ironrdp-web-patches/, runs host unit tests, and compiles crates/ironrdp-web
 # with wasm-pack into packages/netcatty-ironrdp-wasm/.
 #
@@ -192,7 +192,7 @@ package_output() {
   "name": "@netcatty/ironrdp-wasm",
   "version": "0.1.0-ironrdp.${IRONRDP_SHORT}",
   "private": true,
-  "description": "Self-contained patched IronRDP WebAssembly build for Netcatty (Devolutions/IronRDP)",
+  "description": "Self-contained patched IronRDP WebAssembly build for PiTTY (Devolutions/IronRDP)",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./ironrdp_web.js",
@@ -238,7 +238,7 @@ EOF
   cat > "${OUT_DIR}/README.md" <<EOF
 # @netcatty/ironrdp-wasm
 
-Self-contained WebAssembly build of [Devolutions/IronRDP](https://github.com/Devolutions/IronRDP) \`crates/ironrdp-web\` for Netcatty's built-in RDP client.
+Self-contained WebAssembly build of [Devolutions/IronRDP](https://github.com/Devolutions/IronRDP) \`crates/ironrdp-web\` for PiTTY's built-in RDP client.
 
 - **Upstream commit:** \`${IRONRDP_COMMIT}\`
 - **License:** \`MIT OR Apache-2.0\` (see \`LICENSE-MIT\` and \`LICENSE-APACHE\`)

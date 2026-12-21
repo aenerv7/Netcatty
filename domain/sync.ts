@@ -2,7 +2,7 @@
  * Cloud Sync Domain Types & Interfaces
  *
  * Zero-Knowledge Encrypted Multi-Cloud Sync System
- * Supports: GitHub Gist, Google Drive, Microsoft OneDrive, WebDAV, S3 Compatible
+ * Supports: WebDAV, S3 Compatible
  */
 
 import type { ShrinkFinding } from './syncGuards';
@@ -223,18 +223,25 @@ export interface ProviderConnection {
  * existence for `config`; do not use truthiness (`||` / `Boolean`).
  */
 export const hasProviderConnectionData = (
-  connection: Pick<ProviderConnection, 'tokens' | 'config' | 'credential'>,
+  connection: Pick<ProviderConnection, 'tokens' | 'credential'> & { config?: unknown },
 ): boolean =>
   connection.tokens != null
   || Object.prototype.hasOwnProperty.call(connection, 'config')
   || connection.credential != null;
 
 export const isProviderReadyForSync = (
-  connection: Pick<ProviderConnection, 'status' | 'tokens' | 'config'>,
+  connection: Pick<ProviderConnection, 'status'> & { provider?: CloudProvider; config?: unknown },
+  provider = connection.provider,
 ): boolean =>
-  connection.status === 'connected'
-  || connection.status === 'syncing'
-  || (connection.status === 'error' && hasProviderConnectionData(connection));
+  provider !== undefined && isBuiltinCloudProvider(provider)
+  && (connection.provider === undefined || connection.provider === provider)
+  && (connection.status === 'connected'
+    || connection.status === 'syncing'
+    || (connection.status === 'error' && !!connection.config && typeof connection.config === 'object' && !Array.isArray(connection.config)));
+
+export function firstReadyProvider(providers: Record<CloudProvider, ProviderConnection>): BuiltinCloudProvider | undefined {
+  return BUILTIN_CLOUD_PROVIDERS.find((id) => providers[id] && isProviderReadyForSync(providers[id], id));
+}
 
 // ============================================================================
 // Encrypted Sync File Schema
@@ -881,12 +888,12 @@ export const generateDeviceId = (): string => {
  */
 export const getDefaultDeviceName = (): string => {
   const platform = navigator.platform || 'Unknown';
-  const hostname = 'Netcatty';
+  const hostname = 'PiTTY';
   return `${hostname} (${platform})`;
 };
 
 /**
- * Format a sync timestamp as `yyyymmdd hhmm` (e.g. `20250628 1430`).
+ * Format a local sync timestamp as `YYYY/MM/DD HH:mm`.
  */
 export const formatSyncDateTime = (timestamp: number): string => {
   const date = new Date(timestamp);
@@ -895,7 +902,7 @@ export const formatSyncDateTime = (timestamp: number): string => {
   const day = String(date.getDate()).padStart(2, '0');
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${year}${month}${day} ${hours}${minutes}`;
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
 };
 
 /**

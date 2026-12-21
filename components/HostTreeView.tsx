@@ -436,6 +436,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
   treePosInSet,
   treeSetSize,
 }) => {
+  const { t } = useI18n();
   const inlineEdit = useHostTreeInlineGroupEdit();
   const vaultTreeActions = useVaultHostTreeActions();
   const commitRename = commitInlineGroupRename ?? vaultTreeActions?.commitInlineGroupRename;
@@ -569,7 +570,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                 meta={isManaged && (
                   <span className="mr-1.5 inline-flex shrink-0 items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
                     <FileSymlink size={10} />
-                    Managed
+                    {t("vault.groups.managedBadge")}
                   </span>
                 )}
                 icon={isMultiSelectMode
@@ -579,7 +580,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                   : undefined}
                 labelActions={(
                   <span className="inline-flex items-center gap-1">
-                    <HostNotesIndicator notes={groupConfigs.find((config) => config.path === node.path)?.notes} label="Group notes" />
+                    <HostNotesIndicator notes={groupConfigs.find((config) => config.path === node.path)?.notes} label={t("vault.groups.notesIndicator")} />
                     {!isMultiSelectMode && (
                       <button
                         aria-label={`Edit ${node.name}`}

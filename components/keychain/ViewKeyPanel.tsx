@@ -54,7 +54,7 @@ export const ViewKeyPanel: React.FC<ViewKeyPanelProps> = ({
                                         onClick={() => void handleCopyPublicKey()}
                                         aria-label={
                                             copied
-                                                ? t('cloudSync.githubFlow.copied')
+                                                ? t('common.copied')
                                                 : t('action.copyPublicKey')
                                         }
                                     >
@@ -63,7 +63,7 @@ export const ViewKeyPanel: React.FC<ViewKeyPanelProps> = ({
                                 </TooltipTrigger>
                                 <TooltipContent side="left">
                                     {copied
-                                        ? t('cloudSync.githubFlow.copied')
+                                        ? t('common.copied')
                                         : t('action.copyPublicKey')}
                                 </TooltipContent>
                             </Tooltip>

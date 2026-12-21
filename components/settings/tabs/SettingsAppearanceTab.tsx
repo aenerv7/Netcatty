@@ -278,7 +278,8 @@ function SettingsAppearanceTab(props: {
             value={uiFontFamilyId}
             fonts={availableUIFonts}
             onChange={(v) => setUiFontFamilyId(v)}
-            className="w-48"
+            className="min-w-48 max-w-full"
+            autoWidth
             ariaLabel={t("settings.appearance.uiFont")}
           />
         </SettingRow>
@@ -555,7 +556,8 @@ function SettingsAppearanceTab(props: {
             value={resolveNoteFontSelectionId(noteFontOptions, noteFontFamily)}
             fonts={noteFontOptions}
             onChange={(v) => setNoteFontFamily(resolveNoteFontSelectionFamily(noteFontOptions, v))}
-            className="w-48"
+            className="min-w-48 max-w-full"
+            autoWidth
             ariaLabel={t('settings.vault.notesFont')}
           />
         </SettingRow>

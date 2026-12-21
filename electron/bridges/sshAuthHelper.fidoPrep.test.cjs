@@ -304,7 +304,7 @@ test("owned FIDO agent reference-counts identities: ssh-add -d only on the last 
   const deleted = [];
   let generation = 0;
 
-  // The owned agent is a Netcatty-managed singleton shared across concurrent
+  // The owned agent is a PiTTY-managed singleton shared across concurrent
   // sessions; releaseFidoAgent only drops one refcount and keeps it alive.
   fidoAgentManager.acquireFidoAgent = async () => {
     generation += 1;

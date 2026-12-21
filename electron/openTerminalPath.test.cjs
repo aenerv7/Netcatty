@@ -17,7 +17,7 @@ const {
 test("collectOpenTerminalPathArgs extracts explicit open terminal paths", () => {
   assert.deepEqual(
     collectOpenTerminalPathArgs([
-      "/Applications/Netcatty.app/Contents/MacOS/Netcatty",
+      "/Applications/PiTTY.app/Contents/MacOS/PiTTY",
       "--open-terminal-path",
       "/Users/alice/project",
       "--open-terminal-path=/tmp/demo",
@@ -30,7 +30,7 @@ test("collectOpenTerminalPathArgs extracts explicit open terminal paths", () => 
 test("collectOpenTerminalPathArgs accepts Electron-safe -- and equals forms", () => {
   assert.deepEqual(
     collectOpenTerminalPathArgs([
-      String.raw`C:\Program Files\Netcatty\Netcatty.exe`,
+      String.raw`C:\Program Files\PiTTY\PiTTY.exe`,
       "--",
       String.raw`--open-terminal-path=C:\Users\alice\project.`,
     ]),
@@ -94,7 +94,7 @@ test("resolveOpenTerminalPathsFromArgs resolves second-instance relative paths a
 
   assert.deepEqual(
     resolveOpenTerminalPathsFromArgs([
-      "/Applications/Netcatty.app/Contents/MacOS/Netcatty",
+      "/Applications/PiTTY.app/Contents/MacOS/PiTTY",
       "--open-terminal-path",
       ".",
     ], {
@@ -143,7 +143,7 @@ function directoryFs() {
 test("collectOpenTerminalRequests pairs a shell with a path in either order", () => {
   assert.deepEqual(
     collectOpenTerminalRequests([
-      "Netcatty.exe",
+      "PiTTY.exe",
       "--",
       "--open-terminal-shell=pwsh",
       "--open-terminal-path",

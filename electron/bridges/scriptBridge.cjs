@@ -521,7 +521,7 @@ async function runScriptOnSession({
       const defaultDir = electronModule?.app?.getPath?.("documents") || process.cwd();
       const filePath = logPath
         ? path.resolve(String(logPath))
-        : path.join(defaultDir, `netcatty-script-${Date.now()}.log`);
+        : path.join(defaultDir, `pitty-script-${Date.now()}.log`);
       const result = sessionLogStreamManager.startStreamToFile(sid, {
         filePath,
         hostLabel: session?.hostname || session?.hostLabel || "script",

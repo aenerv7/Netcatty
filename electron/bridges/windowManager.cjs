@@ -271,11 +271,72 @@ function getWindowBoundsState(win, overrideBounds) {
 }
 
 const MENU_LABELS = {
-  en: { edit: "Edit", view: "View", plugins: "Plugins", window: "Window", reload: "Reload", closeWindow: "Close Window" },
-  ru: { edit: "Правка", view: "Вид", plugins: "Плагины", window: "Окно", reload: "Перезагрузить", closeWindow: "Закрыть окно" },
-  "zh-CN": { edit: "编辑", view: "视图", plugins: "插件", window: "窗口", reload: "重新加载", closeWindow: "关闭窗口" },
-  "zh-TW": { edit: "編輯", view: "檢視", plugins: "外掛程式", window: "視窗", reload: "重新載入", closeWindow: "關閉視窗" },
-  ar: { edit: "تحرير", view: "عرض", plugins: "الإضافات", window: "النافذة", reload: "إعادة التحميل", closeWindow: "إغلاق النافذة" },
+  ar: {
+    about: "حول {app}", hide: "إخفاء {app}", hideOthers: "إخفاء التطبيقات الأخرى", unhide: "إظهار الكل", quit: "إنهاء {app}",
+    edit: "تحرير", undo: "تراجع", redo: "إعادة", cut: "قص", copy: "نسخ", paste: "لصق", selectAll: "تحديد الكل",
+    view: "عرض", reload: "إعادة التحميل", toggleDevTools: "إظهار أدوات المطور أو إخفاؤها",
+    resetZoom: "الحجم الفعلي", zoomIn: "تكبير", zoomOut: "تصغير", togglefullscreen: "تبديل وضع ملء الشاشة",
+    plugins: "الإضافات", window: "النافذة", minimize: "تصغير النافذة", zoom: "تكبير النافذة", closeWindow: "إغلاق النافذة", front: "إحضار الكل إلى المقدمة",
+    dock: {
+      openMainWindow: "فتح النافذة الرئيسية", newConnection: "اتصال جديد",
+      noSavedHosts: "لا توجد مضيفات محفوظة", untitledHost: "مضيف بلا اسم",
+    },
+  },
+  en: {
+    about: "About {app}", hide: "Hide {app}", hideOthers: "Hide Others", unhide: "Show All", quit: "Quit {app}",
+    edit: "Edit", undo: "Undo", redo: "Redo", cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select All",
+    view: "View", reload: "Reload", toggleDevTools: "Toggle Developer Tools",
+    resetZoom: "Actual Size", zoomIn: "Zoom In", zoomOut: "Zoom Out", togglefullscreen: "Toggle Full Screen",
+    plugins: "Plugins", window: "Window", minimize: "Minimize", zoom: "Zoom", closeWindow: "Close Window", front: "Bring All to Front",
+    dock: {
+      openMainWindow: "Open Main Window", newConnection: "New Connection",
+      noSavedHosts: "No Saved Hosts", untitledHost: "Untitled Host",
+    },
+  },
+  es: {
+    about: "Acerca de {app}", hide: "Ocultar {app}", hideOthers: "Ocultar las demás", unhide: "Mostrar todo", quit: "Salir de {app}",
+    edit: "Edición", undo: "Deshacer", redo: "Rehacer", cut: "Cortar", copy: "Copiar", paste: "Pegar", selectAll: "Seleccionar todo",
+    view: "Ver", reload: "Volver a cargar", toggleDevTools: "Mostrar u ocultar las herramientas de desarrollo",
+    resetZoom: "Tamaño real", zoomIn: "Ampliar", zoomOut: "Reducir", togglefullscreen: "Alternar pantalla completa",
+    plugins: "Complementos", window: "Ventana", minimize: "Minimizar", zoom: "Ajustar tamaño", closeWindow: "Cerrar ventana", front: "Traer todo al frente",
+    dock: {
+      openMainWindow: "Abrir ventana principal", newConnection: "Nueva conexión",
+      noSavedHosts: "No hay hosts guardados", untitledHost: "Host sin nombre",
+    },
+  },
+  ru: {
+    about: "О программе {app}", hide: "Скрыть {app}", hideOthers: "Скрыть остальные", unhide: "Показать все", quit: "Завершить {app}",
+    edit: "Правка", undo: "Отменить", redo: "Повторить", cut: "Вырезать", copy: "Скопировать", paste: "Вставить", selectAll: "Выбрать все",
+    view: "Вид", reload: "Перезагрузить", toggleDevTools: "Показать или скрыть инструменты разработчика",
+    resetZoom: "Фактический размер", zoomIn: "Увеличить", zoomOut: "Уменьшить", togglefullscreen: "Переключить полноэкранный режим",
+    plugins: "Плагины", window: "Окно", minimize: "Свернуть", zoom: "Изменить масштаб", closeWindow: "Закрыть окно", front: "Все окна на передний план",
+    dock: {
+      openMainWindow: "Открыть главное окно", newConnection: "Новое подключение",
+      noSavedHosts: "Нет сохранённых хостов", untitledHost: "Хост без имени",
+    },
+  },
+  "zh-CN": {
+    about: "关于 {app}", hide: "隐藏 {app}", hideOthers: "隐藏其他应用", unhide: "全部显示", quit: "退出 {app}",
+    edit: "编辑", undo: "撤销", redo: "重做", cut: "剪切", copy: "拷贝", paste: "粘贴", selectAll: "全选",
+    view: "视图", reload: "重新加载", toggleDevTools: "切换开发者工具",
+    resetZoom: "实际大小", zoomIn: "放大", zoomOut: "缩小", togglefullscreen: "切换全屏模式",
+    plugins: "插件", window: "窗口", minimize: "最小化", zoom: "缩放", closeWindow: "关闭窗口", front: "前置全部窗口",
+    dock: {
+      openMainWindow: "打开主窗口", newConnection: "新建连接",
+      noSavedHosts: "暂无已保存的主机", untitledHost: "未命名主机",
+    },
+  },
+  "zh-TW": {
+    about: "關於 {app}", hide: "隱藏 {app}", hideOthers: "隱藏其他應用程式", unhide: "全部顯示", quit: "結束 {app}",
+    edit: "編輯", undo: "還原", redo: "重做", cut: "剪下", copy: "拷貝", paste: "貼上", selectAll: "全選",
+    view: "檢視", reload: "重新載入", toggleDevTools: "切換開發者工具",
+    resetZoom: "實際大小", zoomIn: "放大", zoomOut: "縮小", togglefullscreen: "切換全螢幕模式",
+    plugins: "外掛程式", window: "視窗", minimize: "縮到最小", zoom: "縮放", closeWindow: "關閉視窗", front: "將所有視窗移至最前面",
+    dock: {
+      openMainWindow: "開啟主視窗", newConnection: "新增連線",
+      noSavedHosts: "尚無已儲存的主機", untitledHost: "未命名主機",
+    },
+  },
 };
 
 function tMenu(language, key) {
@@ -286,6 +347,10 @@ function tMenu(language, key) {
   const baseMatchKey = Object.keys(MENU_LABELS).find((k) => k === base || k.startsWith(`${base}-`));
   const baseMatch = baseMatchKey ? MENU_LABELS[baseMatchKey]?.[key] : undefined;
   return baseMatch ?? MENU_LABELS.en[key] ?? key;
+}
+
+function getDockMenuLabels() {
+  return tMenu(currentLanguage, "dock");
 }
 
 function rebuildApplicationMenu() {
@@ -1282,7 +1347,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     }
     const value = typeof title === "string" ? title.trim() : "";
     try {
-      win.setTitle(value || "Netcatty");
+      win.setTitle(value || "PiTTY");
       return true;
     } catch {
       return false;
@@ -1335,8 +1400,12 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   });
 
   ipcMain.handle("netcatty:setLanguage", (_event, language) => {
+    const previousLanguage = currentLanguage;
     currentLanguage = typeof language === "string" && language.length ? language : "en";
     rebuildApplicationMenu();
+    if (process.platform === "darwin" && previousLanguage !== currentLanguage) {
+      getGlobalShortcutBridge().onLanguageChanged();
+    }
     broadcastLanguageChanged();
     return true;
   });
@@ -1474,19 +1543,37 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
     // macOS 的 Cmd+W 先交给渲染层关闭标签页；没有标签页时渲染层再关闭窗口。
     requestWindowCommandClose(browserWindow) || requestWindowCommandClose(getMainWindow());
   };
+  // Keep native actions and shortcuts, but use the app language instead of macOS defaults.
+  const nativeItem = (role) => {
+    if (!isMac) {
+      return { role };
+    }
+    const label = tMenu(language, role).replace("{app}", () => app.name);
+    return { role, label };
+  };
+
   const template = [
     ...(isMac
       ? [
         {
           label: app.name,
           submenu: [
-            { role: "about" },
+            nativeItem("about"),
             { type: "separator" },
-            { role: "hide" },
-            { role: "hideOthers" },
-            { role: "unhide" },
+            nativeItem("hide"),
+            nativeItem("hideOthers"),
+            nativeItem("unhide"),
             { type: "separator" },
-            { role: "quit" },
+            {
+              // A native quit role would bypass click and terminate on Cmd+Q.
+              label: nativeItem("quit").label,
+              accelerator: "Command+Q",
+              click: () => {
+                if (!getGlobalShortcutBridge().hideToMenuBar()) {
+                  app.quit();
+                }
+              },
+            },
           ],
         },
       ]
@@ -1494,13 +1581,13 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
     {
       label: tMenu(language, "edit"),
       submenu: [
-        { role: "undo" },
-        { role: "redo" },
+        nativeItem("undo"),
+        nativeItem("redo"),
         { type: "separator" },
-        { role: "cut" },
-        { role: "copy" },
-        { role: "paste" },
-        { role: "selectAll" },
+        nativeItem("cut"),
+        nativeItem("copy"),
+        nativeItem("paste"),
+        nativeItem("selectAll"),
       ],
     },
     {
@@ -1517,7 +1604,7 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
           },
         },
         {
-          label: "Toggle Developer Tools",
+          label: tMenu(language, "toggleDevTools"),
           accelerator: "Alt+CommandOrControl+I",
           click: (_, win) => {
             try {
@@ -1527,11 +1614,11 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
           },
         },
         { type: "separator" },
-        { role: "resetZoom" },
-        { role: "zoomIn" },
-        { role: "zoomOut" },
+        nativeItem("resetZoom"),
+        nativeItem("zoomIn"),
+        nativeItem("zoomOut"),
         { type: "separator" },
-        { role: "togglefullscreen" },
+        nativeItem("togglefullscreen"),
       ],
     },
     ...(() => {
@@ -1568,8 +1655,8 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
     {
       label: tMenu(language, "window"),
       submenu: [
-        { role: "minimize" },
-        { role: "zoom" },
+        nativeItem("minimize"),
+        nativeItem("zoom"),
         ...(isMac
           ? [
             { type: "separator" },
@@ -1578,7 +1665,7 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
               accelerator: "CommandOrControl+W",
               click: closeFocusedWindow,
             },
-            { role: "front" },
+            nativeItem("front"),
           ]
           : [{ role: "close" }]),
       ],
@@ -1616,6 +1703,9 @@ function getSettingsWindow() {
  */
 function showAndFocusMainWindow(win) {
   if (!win || win.isDestroyed?.()) return false;
+  if (process.platform === "darwin") {
+    getGlobalShortcutBridge().restoreMenuWindows(win);
+  }
   if (win.isMinimized?.()) {
     try {
       win.restore();
@@ -1666,6 +1756,7 @@ module.exports = {
   prewarmSettingsWindow,
   buildAppMenu,
   getCurrentLanguage,
+  getDockMenuLabels,
   setPluginApplicationMenuProvider,
   getMainWindow,
   getMainWindows: getMainWindowList,

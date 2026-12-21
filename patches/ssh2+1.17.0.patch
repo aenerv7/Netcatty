@@ -1125,7 +1125,7 @@ index 811e631b8..a1ce49013 100644
 +        || name === 'sntrup761x25519-sha512@openssh.com'
 +      ))) {
 +        message += '. This server offers only post-quantum key exchange methods'
-+          + ' that Netcatty cannot negotiate. In a local terminal, use a'
++          + ' that PiTTY cannot negotiate. In a local terminal, use a'
 +          + ' system OpenSSH client whose `ssh -Q kex` output includes any of'
 +          + ' the offered methods (' + [...new Set(methods)].join(', ') + ').';
 +      }

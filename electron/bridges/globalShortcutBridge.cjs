@@ -18,19 +18,14 @@ let ensureMainWindow = null;
 let sendWhenRendererReady = null;
 let getSystemMenuMainWindow = null;
 let tray = null;
-let closeToTray = false;
-// User preference for whether the tray/menu bar icon is shown at all.
-// Independent of close-to-tray: the app keeps running in the background with
-// the icon hidden, and window close still hides (not quits) when close-to-tray
-// was explicitly enabled.
+// Only a visible tray can provide a way back after closing the last window.
 let showTrayIcon = true;
+let menuHiddenWindows = null;
 let windowsTrayScaleListener = null;
 let currentHotkey = null;
 let hotkeyEnabled = false;
 // True while a hidden auto-launch cold start has no visible window yet.
-// Keeps the tray alive even if the user's separate close-to-tray preference
-// is off, so a --hidden login-item launch is never a windowless, trayless
-// zombie process. Released once the main window is actually shown.
+// Keep a recovery icon until the first show, even if the user hides the tray.
 let hiddenLaunchTrayPinned = false;
 
 const STATUS_TEXT = {
@@ -57,7 +52,6 @@ let trayPanelWindow = null;
 let appLockController = null;
 /** @type {null | (() => void)} */
 let unsubscribeAppLockRuntime = null;
-/** Queued tray port-forward toggles deferred while the runtime is locked. */
 let pendingPortForwardToggles = [];
 /** Dock host connections deferred until App Lock is unlocked. */
 let pendingHostConnections = [];
@@ -313,11 +307,76 @@ function startPendingFullscreenHideWatchdog(win) {
   }, FULLSCREEN_LEAVE_WATCHDOG_MS);
 }
 
+function hasUsableTray() {
+  return showTrayIcon && Boolean(tray) && !tray.isDestroyed?.();
+}
+
+// Only the Mac application menu may turn Quit into a background request.
+function hideToMenuBar() {
+  if (process.platform !== "darwin" || !hasUsableTray()) {
+    return false;
+  }
+
+  hideTrayPanel();
+  menuHiddenWindows ??= new Set();
+  for (const win of electronModule.BrowserWindow.getAllWindows()) {
+    if (win === trayPanelWindow || win.isDestroyed() || !win.isVisible()) {
+      continue;
+    }
+    menuHiddenWindows.add(win);
+    if (!pendingFullscreenHideByWindow.has(win)) {
+      hideWindowRespectingMacFullscreen(win);
+    }
+  }
+  lockAppForBackground();
+  electronModule.app.dock?.hide?.();
+  return true;
+}
+
+// Reopen only windows hidden by Quit, never a prewarmed settings window.
+function restoreMenuWindows(target) {
+  if (!menuHiddenWindows) {
+    return;
+  }
+  const windows = menuHiddenWindows;
+  menuHiddenWindows = null;
+  void electronModule.app.dock?.show?.();
+  for (const win of windows) {
+    clearPendingFullscreenHide(win);
+    if (win === target || win.isDestroyed()) {
+      continue;
+    }
+    win.show();
+    notifyAppLockReopen(win);
+  }
+}
+
+function requestTrayQuit() {
+  // Use the normal quit guard so unsaved editors can still cancel shutdown.
+  electronModule.app.quit();
+  return { success: true };
+}
+
 function bringMainWindowToForeground(win) {
   if (!win || win.isDestroyed?.()) return false;
+  if (process.platform === "darwin" && !menuHiddenWindows) {
+    try {
+      void electronModule?.app?.dock?.show?.();
+    } catch {
+      // Dock may be unavailable in development/test environments.
+    }
+  }
   clearPendingFullscreenHide(win);
   const windowManager = require("./windowManager.cjs");
   const focused = windowManager.showAndFocusMainWindow?.(win) ?? false;
+  if (!focused) {
+    try {
+      win.show();
+      win.focus();
+    } catch {
+      // The window may have closed during foregrounding.
+    }
+  }
   notifyAppLockReopen(win);
   try {
     electronModule?.app?.focus?.({ steal: true });
@@ -899,7 +958,7 @@ function hideWindowRespectingMacFullscreen(win) {
     // Strategy: wait for `leave-full-screen`, then wait for the trailing
     // `show` that follows it (or a short timeout), and only then hide.
     // All legitimate "bring the window back" entry points (openMainWindow,
-    // toggleWindowVisibility, setCloseToTray(false), app.on("activate"),
+    // toggleWindowVisibility, setShowTrayIcon(false), app.on("activate"),
     // closed) explicitly call clearPendingFullscreenHide so we never race
     // with genuine user intent.
     const pending = {
@@ -1000,11 +1059,15 @@ function toElectronAccelerator(hotkeyStr) {
 /**
  * Toggle the main window visibility
  */
-function toggleWindowVisibility() {
-  const win = getMainWindow();
-  if (!win) return;
-
+async function toggleWindowVisibility() {
   try {
+    const { win, created } = await getOrCreateMainWindow();
+    if (!win) return;
+    if (created || menuHiddenWindows || pendingFullscreenHideByWindow.has(win)) {
+      bringMainWindowToForeground(win);
+      return;
+    }
+
     // Check if window is minimized first - minimized windows may still report isVisible() = true
     if (win.isMinimized()) {
       bringMainWindowToForeground(win);
@@ -1126,7 +1189,7 @@ function createTray() {
     }
 
     tray = new Tray(trayIcon || nativeImage.createEmpty());
-    tray.setToolTip("Netcatty");
+    tray.setToolTip("PiTTY");
 
     // Build and set initial context menu
     updateTrayMenu();
@@ -1257,19 +1320,20 @@ function buildTrayMenuTemplate() {
   menuTemplate.push({
     label: "Quit",
     click: () => {
-      closeToTray = false;
-      app.quit();
+      requestTrayQuit();
     },
   });
 
   return menuTemplate;
 }
 
-function getDockHostLabel(host) {
+function getDockHostLabel(host, fallback) {
   const label = typeof host?.label === "string" ? host.label.trim() : "";
-  if (label) return label;
+  if (label) {
+    return label;
+  }
   const hostname = typeof host?.hostname === "string" ? host.hostname.trim() : "";
-  return hostname || "Untitled Host";
+  return hostname || fallback;
 }
 
 function getDockHostLastConnectedAt(host) {
@@ -1277,7 +1341,7 @@ function getDockHostLastConnectedAt(host) {
   return Number.isFinite(value) ? value : 0;
 }
 
-function getDockMenuHosts() {
+function getDockMenuHosts(untitledHost) {
   return (Array.isArray(trayMenuData.hosts) ? trayMenuData.hosts : [])
     .filter((host) => host && typeof host.id === "string" && host.id.length > 0)
     .slice()
@@ -1285,13 +1349,17 @@ function getDockMenuHosts() {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
       const recentDiff = getDockHostLastConnectedAt(b) - getDockHostLastConnectedAt(a);
       if (recentDiff !== 0) return recentDiff;
-      return getDockHostLabel(a).localeCompare(getDockHostLabel(b), undefined, { sensitivity: "base" });
+      const label = getDockHostLabel(a, untitledHost);
+      return label.localeCompare(getDockHostLabel(b, untitledHost), undefined, { sensitivity: "base" });
     });
 }
 
 function buildDockMenuTemplate() {
-  const hostItems = (isAppRuntimeLocked() ? [] : getDockMenuHosts()).map((host) => ({
-    label: getDockHostLabel(host),
+  // Read the current locale on every rebuild, including lock and host changes.
+  const labels = require("./windowManager.cjs").getDockMenuLabels();
+  const hosts = isAppRuntimeLocked() ? [] : getDockMenuHosts(labels.untitledHost);
+  const hostItems = hosts.map((host) => ({
+    label: getDockHostLabel(host, labels.untitledHost),
     click: async () => {
       await connectToHostFromSystemMenu(host.id);
     },
@@ -1299,18 +1367,18 @@ function buildDockMenuTemplate() {
 
   return [
     {
-      label: "Open Main Window",
+      label: labels.openMainWindow,
       click: async () => {
         await openMainWindowReady();
       },
     },
     { type: "separator" },
     {
-      label: "New Connection",
+      label: labels.newConnection,
       enabled: hostItems.length > 0,
       submenu: hostItems.length > 0
         ? hostItems
-        : [{ label: "No Saved Hosts", enabled: false }],
+        : [{ label: labels.noSavedHosts, enabled: false }],
     },
   ];
 }
@@ -1387,28 +1455,7 @@ function destroyTray() {
   }
 }
 
-/**
- * Set close-to-tray behavior
- */
-function setCloseToTray(enabled) {
-  closeToTray = !!enabled;
-
-  if (closeToTray) {
-    // Tray visibility is controlled separately by showTrayIcon.
-    if (!tray && showTrayIcon) {
-      createTray();
-    }
-  } else {
-    clearPendingFullscreenHide(getMainWindow());
-  }
-
-  return { success: true, enabled: closeToTray };
-}
-
-/**
- * Force-create the tray for a hidden auto-launch cold start and keep it
- * alive even if close-to-tray is later disabled, until the pin is released.
- */
+/** Keep a hidden login launch reachable until its first window is shown. */
 function pinTrayForHiddenLaunch() {
   hiddenLaunchTrayPinned = true;
   if (!tray) {
@@ -1428,11 +1475,6 @@ function releaseHiddenLaunchTrayPin() {
   }
 }
 
-/**
- * Show or hide the tray icon without changing close-to-tray behavior. The
- * app keeps running in the background while the icon is hidden; close-to-tray
- * still hides the window on close.
- */
 function setShowTrayIcon(enabled) {
   showTrayIcon = !!enabled;
 
@@ -1440,27 +1482,15 @@ function setShowTrayIcon(enabled) {
     if (!tray) {
       createTray();
     }
-  } else if (!hiddenLaunchTrayPinned) {
-    // A hidden auto-launch cold start keeps its safety pin until its window
-    // is shown once, so a trayless zombie never appears without consent.
-    destroyTray();
+  } else {
+    restoreMenuWindows();
+    clearPendingFullscreenHide(getMainWindow());
+    if (!hiddenLaunchTrayPinned) {
+      destroyTray();
+    }
   }
 
   return { success: true, enabled: showTrayIcon };
-}
-
-/**
- * Check if the tray icon is currently meant to be shown
- */
-function isShowTrayIconEnabled() {
-  return showTrayIcon;
-}
-
-/**
- * Check if close-to-tray is enabled
- */
-function isCloseToTrayEnabled() {
-  return closeToTray;
 }
 
 /**
@@ -1477,15 +1507,14 @@ function getHotkeyStatus() {
  * Handle window close event - hide to tray instead of closing
  */
 function handleWindowClose(event, win) {
-  // With the tray icon hidden by preference there is no `tray` object, but a
-  // user who enabled close-to-tray still expects the window to hide (app
-  // stays in the background), not to quit.
-  if (closeToTray && (tray || !showTrayIcon)) {
-    event.preventDefault();
-    hideWindowRespectingMacFullscreen(win);
-    return true; // Prevented close
+  // A hidden-launch pin or failed tray creation must not strand the window.
+  if (!hasUsableTray()) {
+    return false;
   }
-  return false; // Allow close
+
+  event.preventDefault();
+  hideWindowRespectingMacFullscreen(win);
+  return true;
 }
 
 /**
@@ -1508,17 +1537,7 @@ function registerHandlers(ipcMain) {
     return getHotkeyStatus();
   });
 
-  // Set close-to-tray behavior
-  ipcMain.handle("netcatty:tray:setCloseToTray", async (_event, { enabled }) => {
-    return setCloseToTray(enabled);
-  });
-
-  // Get close-to-tray status
-  ipcMain.handle("netcatty:tray:isCloseToTray", async () => {
-    return { enabled: closeToTray };
-  });
-
-  // Show/hide the tray icon itself (independent of close-to-tray)
+  // Tray visibility also determines whether the last non-Mac window hides.
   ipcMain.handle("netcatty:tray:setShowTrayIcon", async (_event, { enabled }) => {
     return setShowTrayIcon(enabled);
   });
@@ -1585,12 +1604,7 @@ function registerHandlers(ipcMain) {
       : { success: false, error: "Main window is not available" };
   });
 
-  ipcMain.handle("netcatty:trayPanel:quitApp", async () => {
-    const { app } = electronModule;
-    closeToTray = false;
-    app.quit();
-    return { success: true };
-  });
+  ipcMain.handle("netcatty:trayPanel:quitApp", async () => requestTrayQuit());
 
   console.log("[GlobalShortcut] IPC handlers registered");
 }
@@ -1599,6 +1613,7 @@ function registerHandlers(ipcMain) {
  * Cleanup on app quit
  */
 function cleanup() {
+  menuHiddenWindows = null;
   unregisterGlobalHotkey();
   unbindWindowsTrayScaleListener();
   destroyTray();
@@ -1638,9 +1653,14 @@ module.exports = {
   init,
   registerHandlers,
   handleWindowClose,
+  hideToMenuBar,
+  restoreMenuWindows,
   clearPendingFullscreenHide,
   cleanup,
   createTray,
+  onLanguageChanged() {
+    updateDockMenu();
+  },
   updateTrayIcon: applyWindowsTrayImage,
   __cropTransparentMarginForTests: cropTransparentMargin,
   pinTrayForHiddenLaunch,

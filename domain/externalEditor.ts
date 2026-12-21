@@ -186,7 +186,13 @@ export function normalizeExternalEditorSettings(
   };
 }
 
-export function getExternalEditorLabel(id: ExternalEditorPresetId): string {
+export function getExternalEditorLabel(
+  id: ExternalEditorPresetId,
+  t?: (key: string) => string,
+): string {
+  if (id === 'custom' && t) {
+    return t('settings.externalEditor.preset.custom');
+  }
   return EXTERNAL_EDITOR_PRESETS[id]?.label ?? 'External Editor';
 }
 
@@ -236,7 +242,7 @@ function fnv1aHex(input: string): string {
 }
 
 /**
- * Produce a DNS-safe, OpenSSH-safe `*.netcatty` hostname for a Netcatty host.
+ * Produce a DNS-safe, OpenSSH-safe `*.netcatty` hostname for a PiTTY host.
  * Strictly `[a-z0-9-]{1,50}.netcatty` — zero shell metacharacters or whitespace.
  *
  * Includes both the vault profile `hostId` (when present) and the effective
@@ -487,7 +493,7 @@ export function buildExternalEditorLaunchSpec(input: BuildEditorLaunchSpecInput)
 }
 
 // ---------------------------------------------------------------------------
-// Custom OSC 7337 protocol (Remote terminal -> Netcatty)
+// Custom OSC 7337 protocol (Remote terminal -> PiTTY)
 // ---------------------------------------------------------------------------
 
 export interface ExternalEditorOscRequest {
@@ -633,8 +639,8 @@ export function formatExternalEditorOscSequence(
 // Remote shell integration snippets (bash/zsh & fish)
 // ---------------------------------------------------------------------------
 
-export const EXTERNAL_EDITOR_SHELL_MARKER_START = '# >>> Netcatty external editor integration >>>';
-export const EXTERNAL_EDITOR_SHELL_MARKER_END = '# <<< Netcatty external editor integration <<<';
+export const EXTERNAL_EDITOR_SHELL_MARKER_START = '# >>> PiTTY external editor integration >>>';
+export const EXTERNAL_EDITOR_SHELL_MARKER_END = '# <<< PiTTY external editor integration <<<';
 
 export type RemoteShellKind = 'posix' | 'fish';
 
@@ -693,7 +699,7 @@ export function buildExternalEditorShellSnippet(
       '    end',
       '  end',
       '  if test -z "$abs"',
-      '    echo "netcatty: cannot resolve path: $target" >&2',
+      '    echo "PiTTY: cannot resolve path: $target" >&2',
       '    return 1',
       '  end',
       '  set -l b64 (printf "%s" "$abs" | base64 | tr -d "\\r\\n" | tr "+/" "-_" | tr -d "=")',
@@ -738,7 +744,7 @@ export function buildExternalEditorShellSnippet(
     '    fi',
     '  fi',
     '  if [ -z "$_nc_abs" ]; then',
-    '    printf "netcatty: cannot resolve path: %s\\n" "$_nc_target" >&2',
+    '    printf "PiTTY: cannot resolve path: %s\\n" "$_nc_target" >&2',
     '    return 1',
     '  fi',
     '  _nc_b64=$(printf "%s" "$_nc_abs" | base64 | tr -d "\\r\\n" | tr "+/" "-_" | tr -d "=")',
@@ -772,8 +778,8 @@ export const EXTERNAL_EDITOR_REMOTE_BIN_DIR = '$HOME/.netcatty/bin';
 /**
  * Build a standalone POSIX `#!/bin/sh` executable wrapper for `~/.netcatty/bin/<cmd>`.
  *
- * Scoped strictly to Netcatty terminal sessions: requires `NETCATTY_EXTERNAL_EDITOR=1`
- * (exported only inside that Netcatty window's shell) and emits OSC 7337 (with tmux
+ * Scoped strictly to PiTTY terminal sessions: requires `NETCATTY_EXTERNAL_EDITOR=1`
+ * (exported only inside that PiTTY window's shell) and emits OSC 7337 (with tmux
  * DCS passthrough when `$TMUX` is set).
  */
 export function buildExternalEditorBinWrapperScript(
@@ -784,9 +790,9 @@ export function buildExternalEditorBinWrapperScript(
   const safeName = /^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(commandName) ? commandName : 'ncedit';
   return [
     '#!/bin/sh',
-    '# Netcatty session-scoped external editor helper (OSC 7337)',
+    '# PiTTY session-scoped external editor helper (OSC 7337)',
     'if [ -z "${NETCATTY_EXTERNAL_EDITOR:-}" ]; then',
-    `  printf 'netcatty: %s helper is only active inside a Netcatty terminal session\\n' '${safeName}' >&2`,
+    `  printf 'PiTTY: %s helper is only active inside a PiTTY terminal session\\n' '${safeName}' >&2`,
     '  exit 1',
     'fi',
     `_nc_editor='${safeEditor}'`,
@@ -810,7 +816,7 @@ export function buildExternalEditorBinWrapperScript(
     '  fi',
     'fi',
     'if [ -z "$_nc_abs" ]; then',
-    '  printf \'netcatty: cannot resolve path: %s\\n\' "$_nc_target" >&2',
+    '  printf \'PiTTY: cannot resolve path: %s\\n\' "$_nc_target" >&2',
     '  exit 1',
     'fi',
     '_nc_b64=$(printf \'%s\' "$_nc_abs" | base64 | tr -d \'\\r\\n\' | tr \'+/\' \'-_\' | tr -d \'=\')',
@@ -872,7 +878,7 @@ function encodeUtf8Base64(input: string): string {
  * to install standalone executable editor helpers into `~/.netcatty/bin/`.
  *
  * IMPORTANT: Never modifies `~/.bashrc`, `~/.zshrc`, or `config.fish`. Commands are
- * activated strictly per Netcatty terminal window by prepending `~/.netcatty/bin` to
+ * activated strictly per PiTTY terminal window by prepending `~/.netcatty/bin` to
  * that session's `PATH` and exporting `NETCATTY_EXTERNAL_EDITOR=1`.
  */
 export function buildExternalEditorAutoSetupCommand(
@@ -942,7 +948,7 @@ export function parseExternalEditorAutoSetupShell(stdout: string | undefined): R
 
 /**
  * Build a leading-space, session-only command that prepends `~/.netcatty/bin` to `PATH`
- * and exports `NETCATTY_EXTERNAL_EDITOR=1` for the current Netcatty terminal window
+ * and exports `NETCATTY_EXTERNAL_EDITOR=1` for the current PiTTY terminal window
  * (and any tmux/subshells spawned inside it). Leading space keeps it out of shell history
  * when `HISTCONTROL=ignorespace`/`ignoreboth` (bash), `HIST_IGNORE_SPACE` (zsh), or fish is used.
  */

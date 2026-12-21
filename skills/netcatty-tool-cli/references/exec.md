@@ -26,6 +26,6 @@ After `--`, pass exactly one shell-ready command string. Preserve any quoting in
   - `<netcatty-cli-prefix> job-poll --job <job-id> --offset <offset> --json`
   - if the user asks to stop it: `<netcatty-cli-prefix> job-stop --job <job-id> --json`
 - Prefer one straightforward command over temporary scripts or multi-step shell orchestration.
-- Avoid shell command substitution such as `$()` and backticks, because Netcatty safety policy may block them.
+- Avoid shell command substitution such as `$()` and backticks, because PiTTY safety policy may block them.
 - Avoid wrapping simple commands in `sh -c`, `bash -c`, or similar shell launchers unless truly necessary.
 - Only write a script when the task genuinely needs branching, loops, or structured parsing that cannot fit cleanly in one direct command.

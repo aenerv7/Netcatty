@@ -28,7 +28,6 @@ import {
   encryptLocalStorageValue,
 } from './encryptedLocalStorage.ts';
 import {
-  SYNC_BLOB_IDB_STORE_NAME,
   commitSyncBaseline,
   idbGetSyncBlob,
   idbPutSyncBlob,
@@ -483,8 +482,14 @@ test('clearSyncBase removes IndexedDB records and legacy keys for provider-suffi
 
     await clearSyncBaseImpl.call(manager);
 
-    assert.deepEqual(fakeIdb.db.dumpStore(SYNC_BLOB_IDB_STORE_NAME), []);
     for (const provider of providers) {
+      if (provider && provider !== 'webdav' && provider !== 's3') {
+        assert.equal(legacyStorage.has(manager.syncBaseKey(provider)), true);
+        assert.equal(legacyStorage.has(manager.syncSnapshotsKey(provider)), true);
+        assert.ok(await idbGetSyncBlob(manager.syncBaseKey(provider)));
+        assert.ok(await idbGetSyncBlob(manager.syncSnapshotsKey(provider)));
+        continue;
+      }
       assert.equal(legacyStorage.has(manager.syncBaseKey(provider)), false);
       assert.equal(legacyStorage.has(manager.syncSnapshotsKey(provider)), false);
       assert.equal(await loadSyncBaseImpl.call(manager, provider), null);
@@ -504,17 +509,17 @@ test('unawaited clearSyncBase and clearProviderMergeState serialize before subse
     const legacyStorage = new Map<string, unknown>();
     const { manager } = createHarness(key, { legacyStorage });
 
-    await saveSyncBaseImpl.call(manager, makePayload('google-host'), 'google');
-    await saveSyncBaseImpl.call(manager, makePayload('github-host'), 'github');
+    await saveSyncBaseImpl.call(manager, makePayload('webdav-host'), 'webdav');
+    await saveSyncBaseImpl.call(manager, makePayload('s3-host'), 's3');
 
-    // Clear only google via clearProviderMergeStateImpl without awaiting first.
-    void clearProviderMergeStateImpl.call(manager, 'google');
-    assert.equal(await loadSyncBaseImpl.call(manager, 'google'), null);
-    assert.deepEqual(await loadSyncBaseImpl.call(manager, 'github'), makePayload('github-host'));
+    // Clear only webdav via clearProviderMergeStateImpl without awaiting first.
+    void clearProviderMergeStateImpl.call(manager, 'webdav');
+    assert.equal(await loadSyncBaseImpl.call(manager, 'webdav'), null);
+    assert.deepEqual(await loadSyncBaseImpl.call(manager, 's3'), makePayload('s3-host'));
 
     // Clear all without awaiting; immediate read must still observe deletion.
     void clearSyncBaseImpl.call(manager);
-    assert.equal(await loadSyncBaseImpl.call(manager, 'github'), null);
+    assert.equal(await loadSyncBaseImpl.call(manager, 's3'), null);
   } finally {
     resetSyncBlobIdbForTests();
     fakeIdb.restore();

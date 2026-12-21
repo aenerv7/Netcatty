@@ -4,6 +4,7 @@ import '@fontsource/mona-sans/400.css';
 import '@fontsource/mona-sans/500.css';
 import '@fontsource/mona-sans/600.css';
 import '@fontsource/mona-sans/700.css';
+import '@fontsource/mona-sans/latin-900.css';
 import '@fontsource/space-grotesk/400.css';
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/600.css';

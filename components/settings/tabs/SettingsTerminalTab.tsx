@@ -255,20 +255,6 @@ function SettingsTerminalTab(props: {
     }))
   ), [t]);
 
-  const handleAutocompleteGhostTextChange = useCallback((enabled: boolean) => {
-    updateTerminalSetting("autocompleteGhostText", enabled);
-    if (enabled) {
-      updateTerminalSetting("autocompletePopupMenu", false);
-    }
-  }, [updateTerminalSetting]);
-
-  const handleAutocompletePopupMenuChange = useCallback((enabled: boolean) => {
-    updateTerminalSetting("autocompletePopupMenu", enabled);
-    if (enabled) {
-      updateTerminalSetting("autocompleteGhostText", false);
-    }
-  }, [updateTerminalSetting]);
-
   // Import .itermcolors file
   const importFileRef = useRef<HTMLInputElement>(null);
   const handleImportItermcolors = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -572,7 +558,8 @@ function SettingsTerminalTab(props: {
             )}
             fonts={availableFonts}
             onChange={(id) => setTerminalFontFamilyId(id)}
-            className="w-48"
+            className="min-w-48 max-w-full"
+            autoWidth
             ariaLabel={t("settings.terminal.font.family")}
           />
         </SettingRow>
@@ -1580,7 +1567,7 @@ function SettingsTerminalTab(props: {
         >
           <Toggle
             checked={terminalSettings.autocompleteGhostText}
-            onChange={handleAutocompleteGhostTextChange}
+            onChange={(v) => updateTerminalSetting("autocompleteGhostText", v)}
             disabled={!terminalSettings.autocompleteEnabled}
           />
         </SettingRow>
@@ -1591,7 +1578,7 @@ function SettingsTerminalTab(props: {
         >
           <Toggle
             checked={terminalSettings.autocompletePopupMenu}
-            onChange={handleAutocompletePopupMenuChange}
+            onChange={(v) => updateTerminalSetting("autocompletePopupMenu", v)}
             disabled={!terminalSettings.autocompleteEnabled}
           />
         </SettingRow>

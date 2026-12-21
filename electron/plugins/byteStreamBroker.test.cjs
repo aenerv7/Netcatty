@@ -329,14 +329,14 @@ test("real TLS validates trust and the original hostname against a pinned IP", a
   await assert.rejects(wrong.connect(wrongEndpoint, context()), { code: RPC_ERRORS.unavailable });
 });
 
-test("dynamic local opt-in allows loopback when approved but unconditionally blocks Netcatty internal control ports and metadata IPs", async (t) => {
+test("dynamic local opt-in allows loopback when approved but unconditionally blocks PiTTY internal control ports and metadata IPs", async (t) => {
   const peer = await server(t, (socket) => socket.on("data", (bytes) => socket.write(bytes)));
   const port = peer.address().port;
   const endpoint = `tcp://127.0.0.1:${port}`;
   const { instance } = broker(t, null, {
     isInternalControlPort: (_address, targetPort) => targetPort === port,
   });
-  // Even with localApproved: true, Netcatty's own internal control port is unconditionally blocked.
+  // Even with localApproved: true, PiTTY's own internal control port is unconditionally blocked.
   await assert.rejects(
     instance.connect(endpoint, context(), undefined, { localApproved: true, skipPermissionAuthorize: true }),
     { code: RPC_ERRORS.permissionDenied },

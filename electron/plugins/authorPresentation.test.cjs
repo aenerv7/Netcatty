@@ -52,7 +52,7 @@ test("v2 avatars use verified same-origin bytes and the shared image cache witho
   const entry = snapshot.entries[0];
   const values = await Promise.all([r.service.author(entry.id, entry.selectionToken), r.service.author(entry.id, entry.selectionToken)]);
   assert.deepEqual(values[0], values[1]); assert.match(values[0].avatar, /^data:image\/png;base64,/);
-  assert.equal(values[0].officialMaintained, true); assert.equal(values[0].author, "Netcatty");
+  assert.equal(values[0].officialMaintained, true); assert.equal(values[0].author, catalog[0].author);
   assert.equal(r.requests.filter((url) => new URL(url).pathname === avatar.path).length, 1);
   assert.ok(r.requests.every((url) => new URL(url).origin === OFFICIAL_SOURCE.origin));
   await r.service.author(entry.id, entry.selectionToken);

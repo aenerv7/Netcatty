@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildSystemPrompt } from './systemPrompt';
 
+test('system prompt identifies the host application', () => {
+  const prompt = buildSystemPrompt({ scopeType: 'terminal', hosts: [], permissionMode: 'confirm' });
+  assert.match(prompt, /built into PiTTY\b/);
+});
+
 test('system prompt tells Catty how to import unknown attached host lists safely', () => {
   const prompt = buildSystemPrompt({
     scopeType: 'terminal',

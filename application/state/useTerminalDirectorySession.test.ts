@@ -34,7 +34,7 @@ const options = (id: string, protocol = 'local', shellType = 'posix'): SessionPr
 
 for (const wrapper of ['wsl-Ubuntu', 'git-bash', 'cygwin']) {
   test(`Windows ${wrapper} reports directory navigation unavailable and performs no reads`, async t => {
-    const bridge = installBridge(t, async () => ({ name: 'Netcatty', version: 'test', platform: 'win32' }));
+    const bridge = installBridge(t, async () => ({ name: 'PiTTY', version: 'test', platform: 'win32' }));
     const id = 'windows-' + wrapper;
     let model!: ReturnType<typeof useComposeDirectoryPicker>;
     function Harness() {
@@ -56,7 +56,7 @@ for (const wrapper of ['wsl-Ubuntu', 'git-bash', 'cygwin']) {
 }
 
 test('a discovered Cygwin terminal registers its own POSIX directory controller', async t => {
-  installBridge(t, async () => ({ name: 'Netcatty', version: 'test', platform: 'win32' }), async () => [
+  installBridge(t, async () => ({ name: 'PiTTY', version: 'test', platform: 'win32' }), async () => [
     { id: 'cygwin', name: 'Cygwin', command: 'C:/cygwin64/bin/bash.exe', args: ['--login', '-i'], icon: 'cygwin' },
   ]);
   const props = options('cygwin-tab');
@@ -70,7 +70,7 @@ test('a discovered Cygwin terminal registers its own POSIX directory controller'
 
 for (const platform of ['linux', 'darwin']) {
   test(`local POSIX directory controller registers on ${platform}`, async t => {
-    installBridge(t, async () => ({ name: 'Netcatty', version: 'test', platform }));
+    installBridge(t, async () => ({ name: 'PiTTY', version: 'test', platform }));
     const id = 'local-' + platform;
     function Harness() { useTerminalDirectorySession(options(id)); return null; }
     let root!: ReactTestRenderer;
@@ -81,7 +81,7 @@ for (const platform of ['linux', 'darwin']) {
 }
 
 test('Windows native shells register independent Win32 controllers alongside a Bash session', async t => {
-  installBridge(t, async () => ({ name: 'Netcatty', version: 'test', platform: 'win32' }));
+  installBridge(t, async () => ({ name: 'PiTTY', version: 'test', platform: 'win32' }));
   function NativeShells() {
     useTerminalDirectorySession(options('native-powershell', 'local', 'powershell'));
     useTerminalDirectorySession(options('native-cmd', 'local', 'cmd'));
@@ -106,7 +106,7 @@ test('Windows native shells register independent Win32 controllers alongside a B
 
 test('Windows SSH sessions do not inherit the local cwd platform limitation', async t => {
   let platformQueries = 0;
-  installBridge(t, async () => { platformQueries++; return { name: 'Netcatty', version: 'test', platform: 'win32' }; });
+  installBridge(t, async () => { platformQueries++; return { name: 'PiTTY', version: 'test', platform: 'win32' }; });
   const id = 'windows-ssh';
   function Harness() { useTerminalDirectorySession(options(id, 'ssh')); return null; }
   let root!: ReactTestRenderer;
@@ -126,7 +126,7 @@ test('a late platform query cannot register a disconnected terminal', async t =>
   let root!: ReactTestRenderer;
   await act(async () => { root = create(React.createElement(Harness, { status: 'connected' })); });
   await act(async () => { root.update(React.createElement(Harness, { status: 'disconnected' })); });
-  await act(async () => { finish({ name: 'Netcatty', version: 'test', platform: 'linux' }); });
+  await act(async () => { finish({ name: 'PiTTY', version: 'test', platform: 'linux' }); });
   assert.equal(getTerminalDirectory(id), null);
   await act(async () => { root.unmount(); });
 });

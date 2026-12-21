@@ -610,7 +610,7 @@ test("not_sent requires explicit evidence; an unexplained failure is never repor
     "Network device session has no writable PTY stream for command execution",
     "Serial file transfer is already in progress",
     "AI execution is not supported for this local shell executable.",
-    'Another Netcatty command is already running for chat session "c".',
+    'Another PiTTY command is already running for chat session "c".',
   ]) {
     assert.equal(classifyHostResult({ ok: false, error }).status, "not_sent", error);
   }
