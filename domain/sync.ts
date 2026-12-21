@@ -893,7 +893,7 @@ export const getDefaultDeviceName = (): string => {
 };
 
 /**
- * Format a sync timestamp as `yyyymmdd hhmm` (e.g. `20250628 1430`).
+ * Format a local sync timestamp as `YYYY/MM/DD HH:mm`.
  */
 export const formatSyncDateTime = (timestamp: number): string => {
   const date = new Date(timestamp);
@@ -902,7 +902,7 @@ export const formatSyncDateTime = (timestamp: number): string => {
   const day = String(date.getDate()).padStart(2, '0');
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${year}${month}${day} ${hours}${minutes}`;
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
 };
 
 /**

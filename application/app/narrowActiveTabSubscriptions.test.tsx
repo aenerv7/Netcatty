@@ -354,6 +354,12 @@ test('useShowHostTreeToggle and TopTabs avoid re-renders when switching between 
     const hostTreeToggleSlot = document.querySelector('[data-section="top-tabs-host-tree-toggle"]')!;
     assert.equal(hostTreeToggleSlot.getAttribute('data-visible'), 'true');
 
+    const transfer = document.querySelector('[data-section="global-sftp-transfer-toggle"]')!;
+    const actions = transfer.closest('[data-section="top-tabs-toolbar-actions"]')!;
+    const firstAction = () => actions.querySelector('button');
+    const assistant = () => actions.querySelector('button[aria-label="AI Assistant"]');
+    const sessionActionCount = actions.querySelectorAll('button').length;
+
     await act(async () => {
       activeTabStore.setActiveTabId('session-2');
       await flushTabStore();
@@ -368,6 +374,16 @@ test('useShowHostTreeToggle and TopTabs avoid re-renders when switching between 
       act,
       () => hostTreeToggleSlot.getAttribute('data-visible') === 'false',
     );
+    assert.equal(actions.querySelectorAll('button').length, sessionActionCount - 1);
+    assert.equal(assistant(), null);
+    assert.equal(firstAction(), transfer);
+
+    await act(async () => {
+      activeTabStore.setActiveTabId('session-1');
+      await flushTabStore();
+    });
+    assert.ok(assistant());
+    assert.equal(firstAction(), assistant());
   } finally {
     await act(async () => {
       root.unmount();
