@@ -100,6 +100,12 @@ test("newly indexed gated settings retain visible parent destinations in search"
   assert.equal(hits.find((hit) => hit.entry.id === "terminal-local-shell-start-dir")?.entry.fallbackAnchorId, undefined);
 });
 
+test("background settings search leads to the tray toggle only", () => {
+  assert.ok(!SETTINGS_SEARCH_CATALOG.some(({ id }) => id === "system-close-to-tray"));
+  const hits = filterSettingsSearchCatalog("后台运行", tZh);
+  assert.ok(hits.some(({ entry }) => entry.id === "system-show-tray-icon"));
+});
+
 test("filterSettingsSearchCatalog matches English labels", () => {
   const hits = filterSettingsSearchCatalog("copy on select", tEn);
   assert.ok(hits.some((hit) => hit.entry.id === "terminal-copy-on-select"));

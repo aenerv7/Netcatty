@@ -233,24 +233,16 @@ test("handleActivateWithMainWindow refuses crashed main windows so activate can 
   assert.deepEqual(calls, ["destroy"]);
 });
 
-test("native quit can background without checking editors, but updates and committed quits bypass it", async () => {
+test("native quit always enters shutdown and never backgrounds the app", async () => {
   const calls = [];
   const options = {
     event: { preventDefault() { calls.push("prevent"); } },
-    backgroundOnQuit() { calls.push("hide"); return true; },
+    backgroundOnQuit() { assert.fail("Quit must not consult a background preference"); },
     commitQuit() { calls.push("shutdown"); },
   };
   await handleBeforeQuit(options);
-  assert.deepEqual(calls, ["hide", "prevent"]);
-
-  calls.length = 0;
-  await handleBeforeQuit({
-    ...options,
-    backgroundOnQuit() { calls.push("skip-update"); return false; },
-    windowManager: { isQuittingForUpdate: () => true },
-  });
   await handleBeforeQuit({ ...options, quitConfirmed: true });
-  assert.deepEqual(calls, ["skip-update", "prevent", "shutdown"]);
+  assert.deepEqual(calls, ["prevent", "shutdown"]);
 });
 
 test("handleBeforeQuit commits quit after clean dirty-editor check and locks background", async () => {

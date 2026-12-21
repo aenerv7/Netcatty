@@ -1818,11 +1818,7 @@ function createPreloadApi(ctx) {
   getGlobalHotkeyStatus: () =>
     ipcRenderer.invoke("netcatty:globalHotkey:status"),
 
-  // System Tray / Close to Tray
-  setCloseToTray: (enabled) =>
-    ipcRenderer.invoke("netcatty:tray:setCloseToTray", { enabled }),
-  isCloseToTray: () =>
-    ipcRenderer.invoke("netcatty:tray:isCloseToTray"),
+  // System tray
   setShowTrayIcon: (enabled) =>
     ipcRenderer.invoke("netcatty:tray:setShowTrayIcon", { enabled }),
   isShowTrayIcon: () =>

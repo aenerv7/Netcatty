@@ -4,7 +4,8 @@ import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { JSDOM } from 'jsdom';
 
-import { STORAGE_KEY_WINDOW_BACKGROUND_BLUR } from '../../infrastructure/config/storageKeys';
+import { STORAGE_KEY_CLOSE_TO_TRAY, STORAGE_KEY_SHOW_TRAY_ICON, STORAGE_KEY_WINDOW_BACKGROUND_BLUR } from '../../infrastructure/config/storageKeys';
+import { useSettingsState } from './useSettingsState';
 import { DEFAULT_HTTP_NETWORK_PROXY } from '../../domain/httpNetworkProxy';
 import { useSystemSettingsEffects } from './systemSettingsEffects';
 
@@ -43,7 +44,6 @@ function setUp(enabled: boolean, windowBackgroundBlur: boolean): Harness {
     enabled,
     toggleWindowHotkey: '',
     globalHotkeyEnabled: false,
-    closeToTray: false,
     showTrayIcon: false,
     autoLaunchEnabled: false,
     windowOpacityRecord: { opacity: 0.7, preferredOpacity: 0.7, version: 1 },
@@ -76,6 +76,36 @@ function setUp(enabled: boolean, windowBackgroundBlur: boolean): Harness {
     },
   };
 }
+
+test('only tray visibility is applied; legacy close preference is a fallback', async () => {
+  for (const [legacy, icon, expected] of [
+    [null, null, true], ['false', null, false], ['true', 'false', false], ['false', 'true', true],
+  ] as const) {
+    const { dom, restore } = setUp(true, false);
+    const storage = dom.window.localStorage;
+    if (legacy !== null) { storage.setItem(STORAGE_KEY_CLOSE_TO_TRAY, legacy); }
+    if (icon !== null) { storage.setItem(STORAGE_KEY_SHOW_TRAY_ICON, icon); }
+    const calls: unknown[] = [];
+    Object.assign(dom.window.netcatty!, {
+      setCloseToTray: async () => { calls.push('obsolete'); },
+      setShowTrayIcon: async (value: boolean) => { calls.push(value); },
+    });
+    function TrayProbe() {
+      useSettingsState();
+      return null;
+    }
+    let renderer: ReactTestRenderer | undefined;
+    try {
+      await act(async () => { renderer = create(React.createElement(TrayProbe)); });
+      assert.deepEqual(calls, [expected]);
+      assert.equal(storage.getItem(STORAGE_KEY_SHOW_TRAY_ICON), String(expected));
+      assert.equal(storage.getItem(STORAGE_KEY_CLOSE_TO_TRAY), legacy);
+    } finally {
+      await act(async () => { renderer?.unmount(); });
+      restore();
+    }
+  }
+});
 
 const Probe = (props: Parameters<typeof useSystemSettingsEffects>[0]) => {
   useSystemSettingsEffects(props);

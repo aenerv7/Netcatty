@@ -18,19 +18,13 @@ let ensureMainWindow = null;
 let sendWhenRendererReady = null;
 let getSystemMenuMainWindow = null;
 let tray = null;
-let closeToTray = false;
-// User preference for whether the tray/menu bar icon is shown at all.
-// Independent of close-to-tray: the app keeps running in the background with
-// the icon hidden; on Windows, closing the last main window still hides it
-// when background mode is enabled.
+// Only a visible tray can provide a way back after closing the last window.
 let showTrayIcon = true;
 let windowsTrayScaleListener = null;
 let currentHotkey = null;
 let hotkeyEnabled = false;
 // True while a hidden auto-launch cold start has no visible window yet.
-// Keeps the tray alive even if the user's separate close-to-tray preference
-// is off, so a --hidden login-item launch is never a windowless, trayless
-// zombie process. Released once the main window is actually shown.
+// Keep a recovery icon until the first show, even if the user hides the tray.
 let hiddenLaunchTrayPinned = false;
 
 const STATUS_TEXT = {
@@ -58,8 +52,6 @@ let appLockController = null;
 /** @type {null | (() => void)} */
 let unsubscribeAppLockRuntime = null;
 let pendingPortForwardToggles = [];
-/** Dock/menu-bar quit may keep the live renderer windows running in background. */
-const backgroundWindows = new Set();
 /** Dock host connections deferred until App Lock is unlocked. */
 let pendingHostConnections = [];
 
@@ -314,59 +306,14 @@ function startPendingFullscreenHideWatchdog(win) {
   }, FULLSCREEN_LEAVE_WATCHDOG_MS);
 }
 
-function restoreBackgroundWindows(preferredWindow = null) {
-  for (const win of backgroundWindows) {
-    if (win.isDestroyed?.()) {
-      backgroundWindows.delete(win);
-      continue;
-    }
-    try {
-      clearPendingFullscreenHide(win);
-      win.show();
-      if (win === preferredWindow) win.focus();
-    } catch {
-      // Ignore windows destroyed during restore.
-    }
-    backgroundWindows.delete(win);
-  }
-}
-
-function backgroundApplication() {
-  const windows = electronModule?.BrowserWindow?.getAllWindows?.() ?? [];
-  for (const win of windows) {
-    if (!win || win === trayPanelWindow || win.isDestroyed?.() || !win.isVisible?.()) continue;
-    backgroundWindows.add(win);
-    try {
-      hideWindowRespectingMacFullscreen(win);
-    } catch {
-      // A closing window is already leaving the foreground.
-    }
-  }
-
-  if (process.platform === "darwin") {
-    try {
-      void electronModule?.app?.dock?.hide?.();
-    } catch {
-      // Dock may be unavailable in development/test environments.
-    }
-  }
-  lockAppForBackground();
-  return true;
-}
-
 function requestTrayQuit() {
-  if (closeToTray) {
-    backgroundApplication();
-    hideTrayPanel();
-    return { success: true, background: true };
-  }
-  electronModule?.app?.quit?.();
-  return { success: true, background: false };
+  // Use the normal quit guard so unsaved editors can still cancel shutdown.
+  electronModule.app.quit();
+  return { success: true };
 }
 
 function bringMainWindowToForeground(win) {
   if (!win || win.isDestroyed?.()) return false;
-  restoreBackgroundWindows(win);
   if (process.platform === "darwin") {
     try {
       void electronModule?.app?.dock?.show?.();
@@ -966,7 +913,7 @@ function hideWindowRespectingMacFullscreen(win) {
     // Strategy: wait for `leave-full-screen`, then wait for the trailing
     // `show` that follows it (or a short timeout), and only then hide.
     // All legitimate "bring the window back" entry points (openMainWindow,
-    // toggleWindowVisibility, setCloseToTray(false), app.on("activate"),
+    // toggleWindowVisibility, setShowTrayIcon(false), app.on("activate"),
     // closed) explicitly call clearPendingFullscreenHide so we never race
     // with genuine user intent.
     const pending = {
@@ -1071,7 +1018,7 @@ async function toggleWindowVisibility() {
   try {
     const { win, created } = await getOrCreateMainWindow();
     if (!win) return;
-    if (created || pendingFullscreenHideByWindow.has(win) || backgroundWindows.has(win)) {
+    if (created || pendingFullscreenHideByWindow.has(win)) {
       bringMainWindowToForeground(win);
       return;
     }
@@ -1463,28 +1410,7 @@ function destroyTray() {
   }
 }
 
-/**
- * Set close-to-tray behavior
- */
-function setCloseToTray(enabled) {
-  closeToTray = !!enabled;
-
-  if (closeToTray) {
-    // Tray visibility is controlled separately by showTrayIcon.
-    if (!tray && showTrayIcon) {
-      createTray();
-    }
-  } else {
-    clearPendingFullscreenHide(getMainWindow());
-  }
-
-  return { success: true, enabled: closeToTray };
-}
-
-/**
- * Force-create the tray for a hidden auto-launch cold start. Keep it alive
- * even if close-to-tray is later disabled, until the pin is released.
- */
+/** Keep a hidden login launch reachable until its first window is shown. */
 function pinTrayForHiddenLaunch() {
   hiddenLaunchTrayPinned = true;
   if (!tray) {
@@ -1504,11 +1430,6 @@ function releaseHiddenLaunchTrayPin() {
   }
 }
 
-/**
- * Show or hide the tray icon without changing close-to-tray behavior. The
- * app keeps running in the background while the icon is hidden; close-to-tray
- * still hides the window on close.
- */
 function setShowTrayIcon(enabled) {
   showTrayIcon = !!enabled;
 
@@ -1516,27 +1437,14 @@ function setShowTrayIcon(enabled) {
     if (!tray) {
       createTray();
     }
-  } else if (!hiddenLaunchTrayPinned) {
-    // A hidden auto-launch cold start keeps its safety pin until its window
-    // is shown once, so a trayless zombie never appears without consent.
-    destroyTray();
+  } else {
+    clearPendingFullscreenHide(getMainWindow());
+    if (!hiddenLaunchTrayPinned) {
+      destroyTray();
+    }
   }
 
   return { success: true, enabled: showTrayIcon };
-}
-
-/**
- * Check if the tray icon is currently meant to be shown
- */
-function isShowTrayIconEnabled() {
-  return showTrayIcon;
-}
-
-/**
- * Check if close-to-tray is enabled
- */
-function isCloseToTrayEnabled() {
-  return closeToTray;
 }
 
 /**
@@ -1553,13 +1461,14 @@ function getHotkeyStatus() {
  * Handle window close event - hide to tray instead of closing
  */
 function handleWindowClose(event, win) {
-  // A hidden tray icon still allows background mode via the global hotkey.
-  if (closeToTray && (tray || !showTrayIcon)) {
-    event.preventDefault();
-    hideWindowRespectingMacFullscreen(win);
-    return true; // Prevented close
+  // A hidden-launch pin or failed tray creation must not strand the window.
+  if (!showTrayIcon || !tray || tray.isDestroyed?.()) {
+    return false;
   }
-  return false; // Allow close
+
+  event.preventDefault();
+  hideWindowRespectingMacFullscreen(win);
+  return true;
 }
 
 /**
@@ -1582,17 +1491,7 @@ function registerHandlers(ipcMain) {
     return getHotkeyStatus();
   });
 
-  // Set close-to-tray behavior
-  ipcMain.handle("netcatty:tray:setCloseToTray", async (_event, { enabled }) => {
-    return setCloseToTray(enabled);
-  });
-
-  // Get close-to-tray status
-  ipcMain.handle("netcatty:tray:isCloseToTray", async () => {
-    return { enabled: closeToTray };
-  });
-
-  // Show/hide the tray icon itself (independent of close-to-tray)
+  // Tray visibility also determines whether the last non-Mac window hides.
   ipcMain.handle("netcatty:tray:setShowTrayIcon", async (_event, { enabled }) => {
     return setShowTrayIcon(enabled);
   });
@@ -1673,7 +1572,6 @@ function cleanup() {
   destroyTray();
   pendingPortForwardToggles = [];
   pendingHostConnections = [];
-  backgroundWindows.clear();
   if (typeof unsubscribeAppLockRuntime === "function") {
     try {
       unsubscribeAppLockRuntime();
@@ -1709,9 +1607,6 @@ module.exports = {
   registerHandlers,
   handleWindowClose,
   clearPendingFullscreenHide,
-  backgroundOnQuit: () => closeToTray,
-  backgroundApplication,
-  restoreBackgroundWindows,
   cleanup,
   createTray,
   onLanguageChanged() {

@@ -1661,17 +1661,10 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
     sectionKey: "settings.globalHotkey.title",
   },
   {
-    id: "system-close-to-tray",
-    tab: "system",
-    labelKey: "settings.globalHotkey.closeToTray",
-    descriptionKey: "settings.globalHotkey.closeToTrayDesc",
-    sectionKey: "settings.globalHotkey.title",
-  },
-  {
     id: "system-show-tray-icon",
     tab: "system",
     labelKey: "settings.globalHotkey.showTrayIcon",
-    descriptionKey: "settings.globalHotkey.showTrayIconDesc",
+    keywords: ["background", "close to tray", "后台运行", "背景執行", "退出", "Dock", "segundo plano", "в фоне"],
     sectionKey: "settings.globalHotkey.title",
   },
 

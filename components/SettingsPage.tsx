@@ -701,8 +701,6 @@ const SettingsPageContent: React.FC<{ settings: SettingsState; appLock?: AppLock
                                 setStartupLanding={settings.setStartupLanding}
                                 toggleWindowHotkey={settings.toggleWindowHotkey}
                                 setToggleWindowHotkey={settings.setToggleWindowHotkey}
-                                closeToTray={settings.closeToTray}
-                                setCloseToTray={settings.setCloseToTray}
                                 showTrayIcon={settings.showTrayIcon}
                                 setShowTrayIcon={settings.setShowTrayIcon}
                                 autoLaunchEnabled={settings.autoLaunchEnabled}

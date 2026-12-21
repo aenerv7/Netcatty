@@ -159,8 +159,6 @@ interface SettingsSystemTabProps {
   setStartupLanding: (landing: "vault" | "local-terminal") => void;
   toggleWindowHotkey: string;
   setToggleWindowHotkey: (hotkey: string) => void;
-  closeToTray: boolean;
-  setCloseToTray: (enabled: boolean) => void;
   showTrayIcon: boolean;
   setShowTrayIcon: (enabled: boolean) => void;
   autoLaunchEnabled: boolean;
@@ -225,8 +223,6 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   setStartupLanding,
   toggleWindowHotkey,
   setToggleWindowHotkey,
-  closeToTray,
-  setCloseToTray,
   showTrayIcon,
   setShowTrayIcon,
   autoLaunchEnabled,
@@ -1785,34 +1781,18 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
                 )}
               </div>
 
-              {/* Close to Tray */}
-              <SettingRow
-                anchorId="system-close-to-tray"
-                label={t("settings.globalHotkey.closeToTray")}
-                description={t("settings.globalHotkey.closeToTrayDesc")}
-              >
-                <Toggle
-                  checked={closeToTray}
-                  onChange={setCloseToTray}
-                />
-              </SettingRow>
-
               {/* Show System Tray Icon */}
               <SettingRow
                 anchorId="system-show-tray-icon"
                 label={t("settings.globalHotkey.showTrayIcon")}
-                description={t("settings.globalHotkey.showTrayIconDesc")}
+                description={t(isMac ? "settings.globalHotkey.showTrayIconMacDesc" : "settings.globalHotkey.showTrayIconDesc")}
               >
                 <Toggle
+                  ariaLabel={t("settings.globalHotkey.showTrayIcon")}
                   checked={showTrayIcon}
                   onChange={setShowTrayIcon}
                 />
               </SettingRow>
-              {!showTrayIcon && (
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.globalHotkey.showTrayIconHiddenHint")}
-                </p>
-              )}
             </SettingCard>
 
             <SettingHint>
