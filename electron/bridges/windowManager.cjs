@@ -1553,7 +1553,16 @@ function buildAppMenu(Menu, app, isMac, language = currentLanguage, options = {}
             nativeItem("hideOthers"),
             nativeItem("unhide"),
             { type: "separator" },
-            nativeItem("quit"),
+            {
+              // A native quit role would bypass click and terminate on Cmd+Q.
+              label: nativeItem("quit").label,
+              accelerator: "Command+Q",
+              click: () => {
+                if (!getGlobalShortcutBridge().hideToMenuBar()) {
+                  app.quit();
+                }
+              },
+            },
           ],
         },
       ]
@@ -1683,6 +1692,9 @@ function getSettingsWindow() {
  */
 function showAndFocusMainWindow(win) {
   if (!win || win.isDestroyed?.()) return false;
+  if (process.platform === "darwin") {
+    getGlobalShortcutBridge().restoreMenuWindows(win);
+  }
   if (win.isMinimized?.()) {
     try {
       win.restore();

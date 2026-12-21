@@ -380,7 +380,7 @@ export const ruCoreMessages: Messages = {
   'settings.globalHotkey.reset': 'Сбросить по умолчанию',
   'settings.globalHotkey.showTrayIcon': 'Показывать значок в трее/строке меню',
   'settings.globalHotkey.showTrayIconDesc': 'Если значок виден, после закрытия последнего главного окна PiTTY работает в фоне. Чтобы выйти, выберите «Выйти из PiTTY» в трее. Если значок скрыт, закрытие последнего окна завершает работу PiTTY.',
-  'settings.globalHotkey.showTrayIconMacDesc': 'После закрытия окна PiTTY остаётся в Dock. Для выхода выберите «Завершить PiTTY» в меню приложения или нажмите ⌘Q.',
+  'settings.globalHotkey.showTrayIconMacDesc': 'После закрытия окна PiTTY остаётся в Dock. Если значок в строке меню виден, команда «Завершить» (⌘Q) скрывает окна и значок в Dock. Для выхода выберите «Завершить PiTTY» через значок в строке меню. Без него ⌘Q завершает приложение.',
   'settings.globalHotkey.enabled': 'Включить глобальную горячую клавишу',
   'settings.globalHotkey.enabledDesc': 'Регистрировать системные сочетания клавиш. Когда отключено, все глобальные горячие клавиши снимаются с регистрации.',
   'settings.globalHotkey.hint': 'Глобальная горячая клавиша работает на уровне всей системы и позволяет быстро показывать или скрывать окно (терминал в стиле Quake).',

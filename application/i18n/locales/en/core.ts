@@ -381,7 +381,7 @@ export const enCoreMessages: Messages = {
   'settings.globalHotkey.reset': 'Reset to default',
   'settings.globalHotkey.showTrayIcon': 'Show System Tray/Menu Bar Icon',
   'settings.globalHotkey.showTrayIconDesc': 'With the icon visible, closing the last main window keeps PiTTY running in the background. Choose Quit PiTTY in the tray to exit. With the icon hidden, closing the last window quits PiTTY.',
-  'settings.globalHotkey.showTrayIconMacDesc': 'Closing the window leaves PiTTY in the Dock. Choose Quit PiTTY from the application menu or press ⌘Q to quit.',
+  'settings.globalHotkey.showTrayIconMacDesc': 'Closing a window leaves PiTTY in the Dock. With the menu bar icon shown, Quit (⌘Q) hides the windows and Dock icon. Choose Quit PiTTY from the menu bar icon to exit. Without the icon, ⌘Q quits the app.',
   'settings.globalHotkey.enabled': 'Enable Global Hotkey',
   'settings.globalHotkey.enabledDesc': 'Register system-wide keyboard shortcuts. When disabled, all global hotkeys are unregistered.',
   'settings.globalHotkey.hint': 'Global hotkey works system-wide to quickly show or hide the window (Quake-style terminal).',

@@ -302,6 +302,105 @@ for (const platform of ["darwin", "win32", "linux"]) {
   });
 }
 
+function macQuitItem(electron) {
+  const manager = require("./windowManager.cjs");
+  const menu = manager.buildAppMenu(electron.Menu, electron.app, true, "en");
+  const quit = menu.template[0].submenu.at(-1);
+  assert.equal(quit.accelerator, "Command+Q");
+  return quit;
+}
+
+test("macOS menu Quit hides to a live tray, but tray Quit always requests shutdown", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const main = new FakeWindow();
+    const peer = new FakeWindow();
+    const hidden = new FakeWindow();
+    hidden.visible = false;
+    electron.BrowserWindow.getAllWindows = () => [main, peer, hidden];
+    const calls = [];
+    electron.app.quit = () => calls.push("quit");
+    electron.app.dock.hide = () => calls.push("hide");
+    electron.app.dock.show = async () => calls.push("show");
+    const lock = createAppLockControllerStub();
+    const { ipcMain } = await enableCloseToTray(bridge, electron, { getAppLockController: () => lock });
+    try {
+      const quit = macQuitItem(electron);
+      const tray = bridge.getTray();
+      quit.click();
+      assert.deepEqual(calls, ["hide"]);
+      assert.equal(bridge.getTray(), tray);
+      assert.equal(main.visible, false);
+      assert.equal(peer.visible, false);
+      assert.equal(lock.state.locked, true);
+      await ipcMain.handlers.get("netcatty:trayPanel:openMainWindow")();
+      assert.deepEqual(calls, ["hide", "show"]);
+      assert.equal(main.visible, true);
+      assert.equal(peer.visible, true);
+      assert.equal(hidden.visible, false);
+
+      quit.click();
+      await ipcMain.handlers.get("netcatty:trayPanel:quitApp")();
+      assert.deepEqual(calls, ["hide", "show", "hide", "quit"]);
+    } finally {
+      bridge.cleanup();
+    }
+  });
+});
+
+test("macOS menu Quit uses guarded shutdown without a usable tray, including hidden launch", async () => {
+  await withPlatform("darwin", async () => {
+    const bridge = loadBridge();
+    const electron = createElectronStub();
+    const main = new FakeWindow();
+    electron.BrowserWindow.getAllWindows = () => [main];
+    let quits = 0;
+    electron.app.quit = () => { quits++; };
+    const { ipcMain } = await enableCloseToTray(bridge, electron);
+    try {
+      const quit = macQuitItem(electron);
+      bridge.getTray().isDestroyed = () => true;
+      quit.click();
+      await ipcMain.handlers.get("netcatty:tray:setShowTrayIcon")(null, { enabled: false });
+      quit.click();
+      bridge.pinTrayForHiddenLaunch();
+      quit.click();
+      assert.equal(quits, 3);
+      assert.equal(main.visible, true);
+    } finally {
+      bridge.cleanup();
+    }
+  });
+});
+
+test("macOS hotkey restores all windows during fullscreen exit after menu Quit", async () => {
+  await withPatchedTimers(async () => {
+    await withPlatform("darwin", async () => {
+      const bridge = loadBridge();
+      const electron = createElectronStub();
+      const main = new FakeWindow({ fullscreen: true });
+      const peer = new FakeWindow({ fullscreen: true });
+      electron.BrowserWindow.getAllWindows = () => [main, peer];
+      let toggle;
+      electron.globalShortcut.register = (_, handler) => { toggle = handler; return true; };
+      const { ipcMain } = await enableCloseToTray(bridge, electron);
+      try {
+        await ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + A" });
+        macQuitItem(electron).click();
+        assert.equal(peer.listenerCount("leave-full-screen"), 1);
+        await toggle();
+        for (const win of [main, peer]) {
+          assert.equal(win.listenerCount("leave-full-screen"), 0);
+          assert.equal(win.visible, true);
+        }
+      } finally {
+        bridge.cleanup();
+      }
+    });
+  });
+});
+
 test("macOS hotkey without a tray opens a new main window beside Settings", async () => {
   await withPlatform("darwin", async () => {
     const bridge = loadBridge();

@@ -20,6 +20,7 @@ let getSystemMenuMainWindow = null;
 let tray = null;
 // Only a visible tray can provide a way back after closing the last window.
 let showTrayIcon = true;
+let menuHiddenWindows = null;
 let windowsTrayScaleListener = null;
 let currentHotkey = null;
 let hotkeyEnabled = false;
@@ -306,6 +307,50 @@ function startPendingFullscreenHideWatchdog(win) {
   }, FULLSCREEN_LEAVE_WATCHDOG_MS);
 }
 
+function hasUsableTray() {
+  return showTrayIcon && Boolean(tray) && !tray.isDestroyed?.();
+}
+
+// Only the Mac application menu may turn Quit into a background request.
+function hideToMenuBar() {
+  if (process.platform !== "darwin" || !hasUsableTray()) {
+    return false;
+  }
+
+  hideTrayPanel();
+  menuHiddenWindows ??= new Set();
+  for (const win of electronModule.BrowserWindow.getAllWindows()) {
+    if (win === trayPanelWindow || win.isDestroyed() || !win.isVisible()) {
+      continue;
+    }
+    menuHiddenWindows.add(win);
+    if (!pendingFullscreenHideByWindow.has(win)) {
+      hideWindowRespectingMacFullscreen(win);
+    }
+  }
+  lockAppForBackground();
+  electronModule.app.dock?.hide?.();
+  return true;
+}
+
+// Reopen only windows hidden by Quit, never a prewarmed settings window.
+function restoreMenuWindows(target) {
+  if (!menuHiddenWindows) {
+    return;
+  }
+  const windows = menuHiddenWindows;
+  menuHiddenWindows = null;
+  void electronModule.app.dock?.show?.();
+  for (const win of windows) {
+    clearPendingFullscreenHide(win);
+    if (win === target || win.isDestroyed()) {
+      continue;
+    }
+    win.show();
+    notifyAppLockReopen(win);
+  }
+}
+
 function requestTrayQuit() {
   // Use the normal quit guard so unsaved editors can still cancel shutdown.
   electronModule.app.quit();
@@ -314,7 +359,7 @@ function requestTrayQuit() {
 
 function bringMainWindowToForeground(win) {
   if (!win || win.isDestroyed?.()) return false;
-  if (process.platform === "darwin") {
+  if (process.platform === "darwin" && !menuHiddenWindows) {
     try {
       void electronModule?.app?.dock?.show?.();
     } catch {
@@ -1018,7 +1063,7 @@ async function toggleWindowVisibility() {
   try {
     const { win, created } = await getOrCreateMainWindow();
     if (!win) return;
-    if (created || pendingFullscreenHideByWindow.has(win)) {
+    if (created || menuHiddenWindows || pendingFullscreenHideByWindow.has(win)) {
       bringMainWindowToForeground(win);
       return;
     }
@@ -1438,6 +1483,7 @@ function setShowTrayIcon(enabled) {
       createTray();
     }
   } else {
+    restoreMenuWindows();
     clearPendingFullscreenHide(getMainWindow());
     if (!hiddenLaunchTrayPinned) {
       destroyTray();
@@ -1462,7 +1508,7 @@ function getHotkeyStatus() {
  */
 function handleWindowClose(event, win) {
   // A hidden-launch pin or failed tray creation must not strand the window.
-  if (!showTrayIcon || !tray || tray.isDestroyed?.()) {
+  if (!hasUsableTray()) {
     return false;
   }
 
@@ -1567,6 +1613,7 @@ function registerHandlers(ipcMain) {
  * Cleanup on app quit
  */
 function cleanup() {
+  menuHiddenWindows = null;
   unregisterGlobalHotkey();
   unbindWindowsTrayScaleListener();
   destroyTray();
@@ -1606,6 +1653,8 @@ module.exports = {
   init,
   registerHandlers,
   handleWindowClose,
+  hideToMenuBar,
+  restoreMenuWindows,
   clearPendingFullscreenHide,
   cleanup,
   createTray,

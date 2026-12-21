@@ -388,7 +388,7 @@ export const zhTWCoreMessages: Messages = {
   'settings.globalHotkey.reset': '恢復預設',
   'settings.globalHotkey.showTrayIcon': '顯示系統匣/選單列圖示',
   'settings.globalHotkey.showTrayIconDesc': '開啟後，關閉最後一個主視窗時 PiTTY 會在背景執行。若要完全結束，請在系統匣選擇「結束 PiTTY」。關閉此設定後，關閉視窗即結束程式。',
-  'settings.globalHotkey.showTrayIconMacDesc': '關閉視窗後，PiTTY 仍會留在 Dock。若要結束，請在應用程式選單選擇「結束 PiTTY」或按 ⌘Q。',
+  'settings.globalHotkey.showTrayIconMacDesc': '關閉視窗後 PiTTY 仍會留在 Dock。顯示選單列圖示時，應用程式選單的「結束」或 ⌘Q 只會隱藏視窗和 Dock 圖示；要完全結束，請從選單列圖示選擇「結束 PiTTY」。不顯示圖示時，⌘Q 會直接結束。',
   'settings.globalHotkey.enabled': '啟用全域快速鍵',
   'settings.globalHotkey.enabledDesc': '註冊系統級鍵盤快速鍵。停用後將取消所有全域快速鍵註冊。',
   'settings.globalHotkey.hint': '全域快速鍵在系統範圍內工作，可快速顯示或隱藏視窗（下拉式終端風格）。',

@@ -381,7 +381,7 @@ export const esCoreMessages: Messages = {
   'settings.globalHotkey.reset': 'Restablecer al valor predeterminado',
   'settings.globalHotkey.showTrayIcon': 'Mostrar icono de bandeja/menú',
   'settings.globalHotkey.showTrayIconDesc': 'Si el icono está visible, al cerrar la última ventana principal PiTTY sigue en segundo plano. Para salir, elige Salir de PiTTY en la bandeja. Si ocultas el icono, cerrar la última ventana cierra la aplicación.',
-  'settings.globalHotkey.showTrayIconMacDesc': 'Al cerrar la ventana, PiTTY permanece en el Dock. Elige Salir de PiTTY en el menú de la aplicación o pulsa ⌘Q para salir.',
+  'settings.globalHotkey.showTrayIconMacDesc': 'Al cerrar la ventana, PiTTY permanece en el Dock. Con el icono de la barra de menús visible, Salir (⌘Q) oculta las ventanas y el icono del Dock. Para salir, elige Salir de PiTTY desde el icono de la barra de menús. Sin ese icono, ⌘Q cierra la aplicación.',
   'settings.globalHotkey.enabled': 'Activar tecla de acceso global',
   'settings.globalHotkey.enabledDesc': 'Registra atajos de teclado a nivel de todo el sistema. Cuando está desactivado, todas las teclas de acceso global se desregistran.',
   'settings.globalHotkey.hint': 'La tecla de acceso global funciona en todo el sistema para mostrar u ocultar la ventana rápidamente (terminal estilo Quake).',

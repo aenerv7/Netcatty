@@ -388,7 +388,7 @@ export const zhCNCoreMessages: Messages = {
   'settings.globalHotkey.reset': '恢复默认',
   'settings.globalHotkey.showTrayIcon': '显示托盘/菜单栏图标',
   'settings.globalHotkey.showTrayIconDesc': '开启后，关闭最后一个主窗口时 PiTTY 会在后台运行。要完全退出，请在托盘中选择“退出 PiTTY”。关闭此项后，关闭最后一个窗口即退出。',
-  'settings.globalHotkey.showTrayIconMacDesc': '关闭窗口后，PiTTY 仍驻留在 Dock。要完全退出，请在应用菜单中选择“退出 PiTTY”或按 ⌘Q。',
+  'settings.globalHotkey.showTrayIconMacDesc': '关窗后 PiTTY 仍驻留 Dock。显示菜单栏图标时，应用菜单「退出」或 ⌘Q 只隐藏窗口和 Dock；要彻底退出，请从菜单栏图标选择「退出 PiTTY」。不显示图标时，⌘Q 直接退出。',
   'settings.globalHotkey.enabled': '启用全局快捷键',
   'settings.globalHotkey.enabledDesc': '注册系统级键盘快捷键。禁用后将取消所有全局快捷键注册。',
   'settings.globalHotkey.hint': '全局快捷键在系统范围内工作，可快速显示或隐藏窗口（下拉式终端风格）。',

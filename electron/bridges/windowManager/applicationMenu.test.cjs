@@ -12,7 +12,7 @@ function labels(menu) {
   ]);
 }
 
-test("macOS application menu follows language changes without losing native roles", () => {
+test("macOS menu preserves the localized Quit shortcut across language changes", () => {
   const handlers = new Map();
   manager.registerWindowHandlers({ handle: (key, fn) => handlers.set(key, fn), on() {} }, {});
   const setLanguage = handlers.get("netcatty:setLanguage");
@@ -26,8 +26,12 @@ test("macOS application menu follows language changes without losing native role
       ["hide", "隐藏 PiTTY Beta"],
       ["hideOthers", "隐藏其他应用"],
       ["unhide", "全部显示"],
-      ["quit", "退出 PiTTY Beta"],
     ]);
+    const quit = application.submenu.at(-1);
+    assert.equal(quit.label, "退出 PiTTY Beta");
+    assert.equal(quit.accelerator, "Command+Q");
+    assert.equal(quit.role, undefined, "a native quit role would bypass the menu click handler");
+    assert.equal(typeof quit.click, "function");
     assert.equal(edit.submenu.find((item) => item.role === "copy").label, "拷贝");
     assert.equal(view.submenu.find((item) => item.accelerator === "Alt+CommandOrControl+I").label, "切换开发者工具");
     assert.equal(window.submenu.find((item) => item.role === "minimize").label, "最小化");
